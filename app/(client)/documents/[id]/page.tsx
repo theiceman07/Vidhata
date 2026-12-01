@@ -19,7 +19,8 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Icon } from "@/components/shared/icon";
 import { PipelineProgress } from "@/components/domain/pipeline-progress";
 import { UploadContractPanel } from "@/components/domain/upload-contract-panel";
-import { backendDataEnabled, uploadPathEnabled } from "@/lib/api/source";
+import { backendDataEnabled, uploadPathEnabled, draftBackendEnabled } from "@/lib/api/source";
+import { ClientDraftLive } from "@/components/domain/client-draft-live";
 import { ClientReader } from "@/components/document/client-reader";
 import { Provenance } from "@/components/document/provenance";
 import { ChangeRequests } from "@/components/document/change-requests";
@@ -185,7 +186,9 @@ export default function DocumentPage() {
   if (doc.status === "draft" && backendDataEnabled()) {
     return (
       <Frame>
-        {uploadPathEnabled() ? (
+        {draftBackendEnabled() ? (
+          <ClientDraftLive docId={doc.id} />
+        ) : uploadPathEnabled() ? (
           <UploadContractPanel docId={doc.id} onReviewRequested={setDoc} />
         ) : (
           <p className="max-w-prose rounded-card bg-parchment p-6 text-body text-ink">

@@ -22,3 +22,12 @@ export function chatBackendEnabled(): boolean {
 export function uploadPathEnabled(): boolean {
   return process.env.NEXT_PUBLIC_VIDHATA_UPLOAD === "1";
 }
+
+/**
+ * Whether the draft page calls the real POST /documents/{id}/draft. Off unless
+ * NEXT_PUBLIC_VIDHATA_DRAFT=1 (and backend mode is on), so the mock stays the default
+ * until the Drafting Agent is live on the server.
+ */
+export function draftBackendEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_VIDHATA_DRAFT === "1";
+}
