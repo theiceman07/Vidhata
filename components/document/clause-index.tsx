@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
 import { Tick } from "@/components/shared/tick";
 import { findingState, severityRank } from "@/lib/findings";
+import { useFindingStateOf, useUnreviewed } from "./review-scope-context";
 import type { Clause, WorkspaceFinding } from "@/lib/types";
 import { clauseNumberFromReference } from "@/lib/types";
 import { SeverityGlyph } from "./severity";
-import { useFindingStateOf, useUnreviewed } from "./review-scope-context";
 
 /**
  * The clause index.
@@ -188,7 +188,7 @@ export function ClauseIndex({
         ) : (
           <div className="shrink-0 px-4 pb-2 pt-3">
             <p className="text-label font-medium text-ink">Findings</p>
-            {findings.length > 0 && (
+            {findings.length > 0 && !unreviewed && (
               <div
                 role="group"
                 aria-label="Filter findings"
@@ -288,7 +288,9 @@ export function ClauseIndex({
                           ? "Settled"
                           : state === "with_client"
                             ? "With client"
-                            : "Open"}
+                            : state === "unreviewed"
+                              ? "Not reviewed"
+                              : "Open"}
                       </span>
                     </button>
                   </li>

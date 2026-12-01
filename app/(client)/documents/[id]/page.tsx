@@ -1,5 +1,7 @@
 "use client";
 
+import { AI_DRAFT_NOTICE_BODY } from "@/lib/config/plans";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -41,7 +43,6 @@ import { documentIdentity } from "@/lib/documentTitle";
 import { StateLabel } from "@/components/document/state-label";
 import { PageHeader } from "@/components/shared/page-header";
 import { DocumentTabs } from "@/components/document/document-tabs";
-import { AI_DRAFT_NOTICE_BODY } from "@/lib/aiDraft";
 
 type LoadState = "loading" | "error" | "loaded";
 
@@ -217,9 +218,9 @@ export default function DocumentPage() {
     return <AiDraftDocument doc={doc} trail={trail} />;
   }
 
-  // Screened and tiered, not yet paid. Only the tier, the fee and the deal
-  // facts behind it are shown: nothing from the review, because a client
-  // reads no finding before sign-off.
+  // Screened, not yet paid. Only the plan, its price and the deal facts are
+  // shown: nothing from the review, because a client reads no finding before
+  // sign-off.
   if (doc.status === "awaiting_payment") {
     return (
       <Frame>
