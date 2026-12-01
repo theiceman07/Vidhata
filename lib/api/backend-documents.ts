@@ -59,6 +59,8 @@ export async function requestBackendReview(documentId: string, fetchImpl?: Fetch
 const STATES = [
   "drafted", "under_ai_review", "pending_lawyer_review", "lawyer_commented",
   "revision_in_progress", "lawyer_approved", "delivered",
+  // Freemium: the AI draft handed back with its first-pass findings, no advocate (findings/service.py).
+  "ai_draft_delivered",
 ] as const;
 
 // The backend has 19 contract types; the screens model four. Any other type is shown as type "other"
@@ -130,6 +132,7 @@ function statusOf(state: DocumentRow["state"], assigned: string | null): Documen
     case "revision_in_progress": return "revision";
     case "lawyer_approved":
     case "delivered": return "settled";
+    case "ai_draft_delivered": return "ai_draft";
   }
 }
 

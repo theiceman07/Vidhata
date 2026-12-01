@@ -69,7 +69,8 @@ export const clientFindingSchema = z
     origin: z.enum(["agent", "advocate"]),
     citation: z.string().nullish(),
     citation_type: z.string().nullish(),
-    status: z.enum(["confirmed", "added"]),
+    // "unreviewed": an agent finding on a Freemium AI draft, which no advocate reviews.
+    status: z.enum(["confirmed", "added", "unreviewed"]),
   })
   .strip();
 export type ClientFindingWire = z.infer<typeof clientFindingSchema>;
@@ -151,7 +152,9 @@ export function clientFindingToScreen(raw: ClientFindingWire, number: string): F
     ruleApplied: "",
     remedySuggested: raw.remedy_suggested?.trim() ?? "",
     citation: raw.citation?.trim() ?? "",
-    disposition: "confirmed",
+    // Never "confirmed" unless an advocate confirmed it: an unreviewed finding stays undecided, and
+    // the AI-draft workspace labels it "Not reviewed by an advocate" (useFindingStateOf).
+    disposition: raw.status === "unreviewed" ? "pending" : "confirmed",
     overrideNote: null,
     resolvedAt: null,
     changeRequest: null,

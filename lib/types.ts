@@ -5,6 +5,7 @@ export type DocumentStatus =
   | "draft" // intake done, pipeline not run
   | "analysing" // pipeline running
   | "awaiting_payment" // screened and tiered; the client has not paid the fee
+  | "ai_draft" // Freemium: screened and handed to the client as an AI draft, with no advocate
   | "pending_review" // in the advocate queue (paid)
   | "under_review" // an advocate has picked it up
   | "revision" // advocate asked for changes

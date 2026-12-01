@@ -41,6 +41,7 @@ import { documentIdentity } from "@/lib/documentTitle";
 import { StateLabel } from "@/components/document/state-label";
 import { PageHeader } from "@/components/shared/page-header";
 import { DocumentTabs } from "@/components/document/document-tabs";
+import { AI_DRAFT_NOTICE_BODY } from "@/lib/aiDraft";
 
 type LoadState = "loading" | "error" | "loaded";
 
@@ -209,6 +210,11 @@ export default function DocumentPage() {
 
   if (doc.signOff && (doc.status === "settled" || doc.status === "executed")) {
     return <SettledDocument doc={doc} trail={trail} notes={notes} />;
+  }
+
+  // Freemium: the first pass's draft and findings, the client's to read in full, with no advocate.
+  if (doc.status === "ai_draft") {
+    return <AiDraftDocument doc={doc} trail={trail} />;
   }
 
   // Screened and tiered, not yet paid. Only the tier, the fee and the deal
@@ -422,6 +428,40 @@ function WithAdvocate({ doc }: { doc: ClientDocument }) {
 }
 
 /** Signed off: the settled document itself, read only. */
+/**
+ * A Freemium document: the AI draft and the first pass's findings, read-only, said plainly to have
+ * had no advocate. There is no sign-off, so there is no document agent, summary, checklist or
+ * delivery: each of those rests on settled text.
+ */
+function AiDraftDocument({ doc, trail }: { doc: ClientDocument; trail: ClientAuditEntry[] }) {
+  return (
+    <div className="flex min-h-0 flex-col lg:h-full">
+      {/* A banner, not a footnote (Tejaswi, 25 Nov 2026): always on, never dismissible. */}
+      <div
+        role="note"
+        className="flex items-start gap-3 border-b border-move/40 bg-move-tint px-5 py-4 text-body text-move-text md:px-8"
+      >
+        <Icon name="warning" size={24} className="mt-0.5 shrink-0" />
+        <p className="max-w-4xl">
+          <span className="font-semibold">Not reviewed.</span> {AI_DRAFT_NOTICE_BODY}
+        </p>
+      </div>
+      <ClientReader
+        doc={doc}
+        trail={trail}
+        back={{ href: "/documents", label: "Documents" }}
+        aside={
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-move-tint px-3 py-1 text-meta font-medium text-move-text">
+            <Icon name="info" size={16} />
+            AI draft · not reviewed or signed off by an advocate
+          </span>
+        }
+        tabs={<DocumentTabs documentId={doc.id} signedOff={false} />}
+      />
+    </div>
+  );
+}
+
 function SettledDocument({
   doc,
   trail,
