@@ -73,7 +73,7 @@ function withHighlights(
         data-finding={f.findingId}
         onClick={() => onSelect(f.findingId)}
         className={cn(
-          "cursor-pointer rounded-[2px] text-ink transition-colors duration-150",
+          "cursor-pointer rounded-[2px] text-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
           markClass(f, emphasisedId === f.findingId),
           emphasisedId === f.findingId && "ring-1 ring-ink/15",
         )}

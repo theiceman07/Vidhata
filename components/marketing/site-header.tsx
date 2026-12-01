@@ -114,6 +114,12 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 justify-self-end">
           <Link
+            href="/signup"
+            className="hidden h-11 items-center rounded-full px-4 text-body font-medium text-[#FFFFFF]/75 transition-colors hover:text-[#FFFFFF] focus-visible:ring-offset-[#000000] sm:inline-flex"
+          >
+            Create account
+          </Link>
+          <Link
             href="/login"
             className="inline-flex h-11 items-center rounded-full bg-[#FFFFFF] px-6 text-body font-medium text-[#000000] transition-colors hover:bg-[#FFFFFF]/85 focus-visible:ring-offset-[#000000]"
           >
@@ -136,6 +142,9 @@ export function SiteHeader() {
               ))}
               <DropdownMenuItem asChild className={cn(ITEM, "text-body font-medium")}>
                 <Link href="/pricing">Pricing</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className={cn(ITEM, "text-body font-medium sm:hidden")}>
+                <Link href="/signup">Create account</Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

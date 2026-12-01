@@ -81,7 +81,9 @@ describe("the notes to the client, on the sign-off page", () => {
 
     const empty = render([]);
     expect(empty).toContain("No notes to the client yet.");
-    expect(empty).toContain("No notes are marked.");
+    // With no notes the panel is one line and a button; the form opens from it.
+    expect(empty).toContain("Nothing is shared with the client at sign-off except the settled document.");
+    expect(empty).toContain("Add a note to the client");
   });
 
   it("offers a new note only for a clause that has none", () => {

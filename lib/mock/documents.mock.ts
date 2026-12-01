@@ -11,6 +11,8 @@ import {
 import { CURRENT_ADVOCATE } from "@/lib/mock/advocate.mock";
 import { esignatureStep } from "@/lib/config/esign";
 import { PLAN_BY_ID } from "@/lib/config/plans";
+import { findingsFromRows, MOCK_FINDING_ROWS } from "@/lib/mock/findings.mock";
+import { linkFindingsToClauses } from "@/lib/api/findings";
 
 /**
  * What a fixture finding says when the rule behind it names no statute (a check of the draft
@@ -647,6 +649,43 @@ const executedNda: ContractDocument = {
   ),
 };
 
+// A first pass on a mutual NDA with no governing-law clause, claimed by the advocate and part-way through review. Its findings are
+// not written here as screen findings: they are the rows in lib/mock/findings.mock.ts (the shape
+// GET /documents/{id}/findings returns), read through findingFromRow. The draft is the NDA's
+// clauses without clause 7.1, which is the clause the first finding says is missing.
+const firstPassFindings = findingsFromRows(MOCK_FINDING_ROWS);
+const firstPassNda: ContractDocument = {
+  id: "doc-nda-first-pass",
+  title: "Mutual NDA · Tarang Components",
+  type: "nda",
+  status: "under_review",
+  plan: "standard",
+  orgId: MOCK_CLIENT_ORG.id,
+  clientName: "Anaya Textiles Pvt Ltd",
+  counterpartyName: "Tarang Components Pvt Ltd",
+  stateOfExecution: "Karnataka",
+  transactionValue: 0,
+  counterpartyIsMsme: false,
+  durationMonths: 24,
+  governingLaw: "Laws of India",
+  keyTerms: "Mutual confidentiality; trade secrets protected for as long as they stay secret.",
+  createdAt: "2026-09-29T08:30:00.000Z",
+  version: 1,
+  revisionCount: 0,
+  claimedAt: "2026-09-30T06:00:00.000Z",
+  conflictDeclaredAt: "2026-09-30T06:00:00.000Z",
+  payment: paid("standard", "2026-09-29T08:55:00.000Z"),
+  settledAt: null,
+  analysisCompletesAt: null,
+  advocate: CURRENT_ADVOCATE,
+  clauses: linkFindingsToClauses(
+    ndaClauses.filter((c) => c.number !== "7.1"),
+    firstPassFindings,
+  ),
+  findings: firstPassFindings,
+  executionSteps: [],
+};
+
 export const mockDocuments: ContractDocument[] = [
   settledNda,
   settledNda2,
@@ -657,6 +696,7 @@ export const mockDocuments: ContractDocument[] = [
   awaitingPaymentVendor,
   executedNda,
   aiDraftNda,
+  firstPassNda,
 ];
 
 export function getMockDocumentById(id: string): ContractDocument | undefined {

@@ -25,13 +25,22 @@ export function uploadPathEnabled(): boolean {
 
 /**
  * Which sign-in providers the client sign-in page offers, from NEXT_PUBLIC_VIDHATA_OAUTH_PROVIDERS
- * ("google", "azure" or "google,azure"). Empty by default: a provider is listed only once it is
+ * ("google"; Microsoft/azure sign-in was removed, 27 Nov 2026). Empty by default: a provider is listed only once it is
  * enabled in the Supabase project, because Supabase answers an unenabled one with a bare JSON
  * error page. Backend mode only.
  */
-export function signInProviders(): ("google" | "azure")[] {
+export function signInProviders(): "google"[] {
   if (!backendDataEnabled()) return [];
   const raw = process.env.NEXT_PUBLIC_VIDHATA_OAUTH_PROVIDERS ?? "";
   const wanted = raw.split(",").map((p) => p.trim().toLowerCase());
-  return (["google", "azure"] as const).filter((p) => wanted.includes(p));
+  return (["google"] as const).filter((p) => wanted.includes(p));
+}
+
+/**
+ * Whether the draft page calls the real POST /documents/{id}/draft. Off unless
+ * NEXT_PUBLIC_VIDHATA_DRAFT=1 (and backend mode is on), so the mock stays the default
+ * until the Drafting Agent is live on the server.
+ */
+export function draftBackendEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_VIDHATA_DRAFT === "1";
 }

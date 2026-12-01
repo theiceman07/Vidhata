@@ -6,7 +6,7 @@ import type { ExecutionStep } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/shared/icon";
 import { Tick } from "@/components/shared/tick";
-import { EsignGuide } from "@/components/domain/esign-guide";
+import { EsignExclusions, EsignPreview } from "@/components/domain/esign-guide";
 import { cn } from "@/lib/utils";
 
 const STEP_ORDER: ExecutionStep["kind"][] = [
@@ -78,7 +78,7 @@ export function ExecutionChecklist({
   const next = nextStep(steps);
 
   return (
-    <ol className="space-y-4 print:space-y-6">
+    <ol className="space-y-5 print:space-y-6">
       {ordered.map((step, i) => (
         <StepRow
           key={step.kind}
@@ -157,6 +157,19 @@ function Fact({
   );
 }
 
+/** Display only: the first letter in capitals ("confirmed by your advocate" reads "Confirmed by your advocate"). */
+function sentenceCase(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Display only: the sample fixtures open with "Sample entry, as confirmed by the advocate who settled this
+ * sample document." The "Sample entry" chip beside each figure now says that, so the line reads plainly.
+ */
+function plainDetail(detail: string): string {
+  return detail.replace(/^Sample entry, as /, "As ").replace(/ this sample document\./, " this document.");
+}
+
 function StepRow({
   step,
   number,
@@ -189,49 +202,54 @@ function StepRow({
     className={
       esign
         ? "divide-y divide-line"
-        : "mt-4 grid divide-line overflow-hidden rounded-control border border-line bg-paper max-md:divide-y md:grid-cols-[1.5fr_1fr_1fr_1fr] md:divide-x"
+        : "mt-5 grid divide-line overflow-hidden rounded-control border border-line bg-paper max-md:divide-y md:grid-cols-[1.3fr_1.3fr_1.5fr_1fr] md:divide-x"
     }
   >
         <Fact compact={esign} label="Requirement">
-          <span className={cn(val, "font-medium text-ink")}>{requirement}</span>
+          <span title={requirement} className={cn(val, "font-medium text-ink")}>{sentenceCase(requirement)}</span>
+          {/* A rupee figure here comes from a fixture, never a real stamp duty. */}
+          {/(?:Rs\.?|₹)\s?\d/.test(requirement) && (
+            <span className="ml-2 inline-flex items-center rounded-full border-2 border-dashed border-ink/60 bg-surface px-2 py-0.5 align-middle text-label font-medium text-ink">
+              Sample entry
+            </span>
+          )}
         </Fact>
         <Fact compact={esign} label="Owner">
-          <span className={cn(val, "font-medium text-ink")}>{owner}</span>
+          <span title={owner} className={cn(val, "font-medium text-ink [overflow-wrap:anywhere]")}>{owner}</span>
         </Fact>
         <Fact compact={esign} label="Proof">
           {step.evidence ? (
-            <span className={cn("flex min-w-0 items-center gap-2 font-medium text-ink", val)}>
-              <Icon name="description" size={18} className="shrink-0 text-muted-fg" />
-              <span className="truncate">{step.evidence.name}</span>
+            <span className={cn("flex min-w-0 items-start gap-2 font-medium text-ink", val)}>
+              <Icon name="description" size={18} className="mt-0.5 shrink-0 text-muted-fg" />
+              <span title={step.evidence.name} className="min-w-0 [overflow-wrap:anywhere]">{step.evidence.name}</span>
             </span>
           ) : step.complete ? (
-            <span className={cn("flex items-center gap-2 font-medium text-ink", val)}>
-              <Icon name="error" size={18} className="shrink-0 text-move-text" />
-              Not attached
-            </span>
+            <span className={cn(val, "text-muted-fg")}>No proof needed</span>
           ) : (
             <span className={cn(val, "text-muted-fg")}>Not attached yet</span>
           )}
         </Fact>
+        {(!esign || step.complete) && (
         <Fact compact={esign} label={step.complete ? "Completed" : "Status"}>
           {step.complete ? (
             <span className={cn("block font-medium text-ink", val)}>
               {step.completedAt ? format(new Date(step.completedAt), "d MMM yyyy") : "Complete"}
               {step.completedBy && (
-                <span className="block truncate text-label text-muted-fg">by {step.completedBy}</span>
+                <span title={step.completedBy} className="block text-label text-muted-fg [overflow-wrap:anywhere]">by {step.completedBy}</span>
               )}
             </span>
           ) : (
             <span className={cn(val, "text-muted-fg")}>{isNext ? "Up next" : "Not started"}</span>
           )}
         </Fact>
+        )}
       </dl>
   );
 
   const instructionList = (
     <>
             {step.instructions.length > 0 && (
-              <ol className={esign ? "space-y-3" : "space-y-1.5"}>
+              <ol className={esign ? "space-y-3" : "max-w-prose space-y-2"}>
                 {step.instructions.map((instruction, index) => (
                   <li
                     key={index}
@@ -252,7 +270,14 @@ function StepRow({
                     ) : (
                       <span aria-hidden className="mt-0.5 h-4 w-4 shrink-0 rounded-[4px] border border-line" />
                     )}
-                    <span>{instruction}</span>
+                    <span>
+                      {instruction}
+                      {/(?:Rs\.?|₹)\s?\d/.test(instruction) && (
+                        <span className="ml-2 inline-flex items-center rounded-full border-2 border-dashed border-ink/60 bg-surface px-2 py-0.5 align-middle text-label font-medium text-ink">
+                          Sample entry
+                        </span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -267,19 +292,19 @@ function StepRow({
               <div className="flex flex-wrap items-center justify-end gap-1 print:hidden">
                 {step.evidence ? (
                   <>
-                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
+                    <Button size="sm" variant="ghost" aria-label={`Replace proof: ${title}`} disabled={busy} onClick={() => fileRef.current?.click()}>
                       Replace
                     </Button>
-                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => onAttach(null)}>
+                    <Button size="sm" variant="ghost" aria-label={`Remove proof: ${title}`} disabled={busy} onClick={() => onAttach(null)}>
                       Remove
                     </Button>
                   </>
                 ) : (
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
+                  <Button size="sm" variant="ghost" aria-label={`Attach proof: ${title}`} disabled={busy} onClick={() => fileRef.current?.click()}>
                     Attach proof
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => onToggle(false)}>
+                <Button size="sm" variant="ghost" aria-label={`Undo step: ${title}`} disabled={busy} onClick={() => onToggle(false)}>
                   <Icon name="undo" size={18} />
                   Undo
                 </Button>
@@ -293,10 +318,10 @@ function StepRow({
                   </span>
                 </span>
                 <span className="flex items-center">
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
+                  <Button size="sm" variant="ghost" aria-label={`Replace proof: ${title}`} disabled={busy} onClick={() => fileRef.current?.click()}>
                     Replace
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => onAttach(null)}>
+                  <Button size="sm" variant="ghost" aria-label={`Remove proof: ${title}`} disabled={busy} onClick={() => onAttach(null)}>
                     Remove
                   </Button>
                 </span>
@@ -333,7 +358,7 @@ function StepRow({
     <li
       id={`step-${step.kind}`}
       className={cn(
-        "scroll-mt-6 rounded-card border bg-surface p-5 print:break-inside-avoid print:p-0",
+        "scroll-mt-6 rounded-card border bg-surface p-5 md:p-6 print:break-inside-avoid print:p-0",
         isNext ? "border-brand" : "border-transparent",
       )}
     >
@@ -349,7 +374,7 @@ function StepRow({
         <>
           {header(false)}
 
-          <p className="mt-2 max-w-prose text-meta leading-snug text-muted-fg">{step.detail}</p>
+          <p className="mt-2 max-w-prose text-meta leading-relaxed text-muted-fg">{plainDetail(step.detail)}</p>
 
 
           <input
@@ -369,30 +394,42 @@ function StepRow({
           {!esign && facts}
 
           {esign ? (
-            <div className="mt-3 grid items-stretch gap-3 lg:grid-cols-3">
-              <div className="min-w-0 rounded-control bg-paper p-4">
+            <>
+              {/* The main panel: the steps, the proof, and the way to see how signing works here. */}
+              <div className="mt-4 min-w-0 rounded-control bg-paper p-4 md:p-5">
                 <h3 className="mb-3 text-body font-medium text-ink">Steps</h3>
                 {instructionList}
+                <div className="mt-4 border-t border-line pt-3">{facts}</div>
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                  <div className="min-w-0 flex-1 basis-72">{proofControls}</div>
+                  <EsignPreview />
+                </div>
               </div>
-              <div className="min-w-0 rounded-control bg-paper p-4">
-                <h3 className="mb-2 text-body font-medium text-ink">Status</h3>
-                {facts}
-                <div className="mt-3">{proofControls}</div>
-              </div>
-              <div className="min-w-0 rounded-control bg-paper p-4">
-                <h3 className="mb-3 text-body font-medium text-ink">Electronic signing</h3>
-                <EsignGuide />
-              </div>
-            </div>
+              <details className="group/note mt-3 rounded-control bg-paper px-4 py-3 print:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-meta font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  What can&apos;t be signed electronically
+                  <Icon name="expand_more" size={20} className="shrink-0 text-muted transition-transform group-open/note:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <div className="mt-3">
+                  <EsignExclusions />
+                </div>
+              </details>
+            </>
+          ) : step.complete ? (
+            <>
+              <div className="mt-5 min-w-0">{instructionList}</div>
+              {/* The record's controls sit in their own row, under a divider, not beside the first bullet. */}
+              <div className="mt-5 flex justify-end border-t border-line pt-4">{proofControls}</div>
+            </>
           ) : (
-            <div className="mt-4 grid items-start gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+            <div className="mt-5 grid items-start gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
               <div className="min-w-0">{instructionList}</div>
               <div className="min-w-0">{proofControls}</div>
             </div>
           )}
 
           {!step.complete && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-3 print:hidden">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4 print:hidden">
               <p className="max-w-prose text-meta leading-snug text-muted-fg">
                 {step.kind === "esignature" ? "This says both signatories have signed. " : ""}
                 Who marked it, and when, is recorded. It can be taken back.

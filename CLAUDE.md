@@ -135,17 +135,18 @@ palette and Cormorant Infant / Outfit pairing. Do not reintroduce them.
   guessed, the state of execution above all. The plan is the client's to
   choose (the last intake step, PlanPicker): a brief fills it only where one
   plan covers the type.
-- Access and pricing (owner's call, 25 Nov 2026, after Tejaswi's UX review). Invite-only
-  preview. The public DealPrompt says "Request access" (actionLabel) and carries the brief
-  into /request-access, which shows it back; nothing on the public site sends anyone to a
-  sign-in that cannot open an account. /login links Request access, /advocate-login links
-  Join the panel (/advocate-apply), and Coming soon agreements on /contracts take "Tell us
-  you need this". All three write one row to the backend's access_requests table
+- Access and pricing (owner's call, 25 Nov 2026, after Tejaswi's UX review; clients changed to
+  self-serve sign-up on 27 Nov 2026). Clients create an account at /signup (Supabase signUp;
+  "Sign-ups are currently closed" when the project has them off). /request-access redirects
+  to /signup and the client access form is no longer linked. The public DealPrompt says
+  "Create account" and sends to /signup. /advocate-login links Join the panel
+  (/advocate-apply), and Coming soon agreements on /contracts take "Tell us you need this".
+  Those write one row to the backend's access_requests table
   (lib/api/access-requests.ts; insert only, never read back) and the backend emails each to
   the company. Google and Microsoft sign-in (ProviderButtons, listed by
   NEXT_PUBLIC_VIDHATA_OAUTH_PROVIDERS) sign in existing accounts only: a provider address
   with no account gets no profile (backend migration 24) and /auth/callback signs it out and
-  opens /request-access pre-filled (sessionStorage, never the URL). The company (Quenta,
+  opens /signup. The company (Quenta,
   Eachanari, Coimbatore, quenta.contact@gmail.com) lives in lib/config/company.ts and shows
   in the footer, both sign-in pages and the 404. Plans (lib/config/plans.ts) replace the
   review tiers everywhere: the client picks one at intake from those that cover the
@@ -267,7 +268,11 @@ Three systems, each with its own state. Never fold them into one label.
   are exclusive, and only the holder sees decision controls.
 - What stands between a document and sign-off comes from
   signOffBlockers(). Do not recompute it in a component.
-- The client sees no draft body before sign-off. Before it they get the
+- The client sees no draft body before sign-off, with one exception (lead's
+  decision, 29 Nov 2026): a document awaiting its draft shows the Drafting
+  Agent's draft (components/domain/client-draft.tsx), always under the
+  "Draft for Advocate Settlement" banner; backend mode says "not available
+  yet". Version drafts and diffs stay closed. Before sign-off they get the
   status, the passages behind requests addressed to them, a version list
   with counts, and a diff limited to those passages. An advocate-added
   finding reaches them only through a request addressed to them. After

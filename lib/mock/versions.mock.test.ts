@@ -120,13 +120,18 @@ describe("citations in the fixtures", () => {
     expect(findings.length).toBeGreaterThan(0);
     for (const f of findings) {
       expect(typeof f.citation, f.findingId).toBe("string");
+      // R1 requires it of what the pipeline raises. An advocate's own finding carries none on the backend.
+      if (f.source === "advocate") continue;
       expect(f.citation.trim(), f.findingId).not.toBe("");
     }
   });
 
   it("cites only a statute the corpus names, or says there is none, and never invents an authority", () => {
     const labels = new Set([...CORPUS.map((e) => e.label), NO_STATUTORY_SOURCE]);
-    for (const f of findings) expect(labels.has(f.citation), `${f.findingId}: ${f.citation}`).toBe(true);
+    for (const f of findings) {
+      if (f.source === "advocate" && f.citation === "") continue; // none: shown as a dash
+      expect(labels.has(f.citation), `${f.findingId}: ${f.citation}`).toBe(true);
+    }
   });
 
   it("carries no verified or blocked state: the backend has no such field", () => {

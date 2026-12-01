@@ -36,9 +36,11 @@ describe("access requests", () => {
     expect(source).not.toMatch(/\.select\(/);
   });
 
-  it("sends every public way in to the request form, not to a sign-in that cannot open an account", () => {
-    expect(read("components", "marketing", "public-entry.tsx")).toContain('destination="/request-access"');
-    expect(read("app", "(public)", "login", "page.tsx")).toContain('href="/request-access"');
+  it("sends every public way in for a client to /signup, and no client page links the request form", () => {
+    expect(read("components", "marketing", "public-entry.tsx")).toContain('destination="/signup"');
+    expect(read("app", "(public)", "login", "page.tsx")).toContain('href="/signup"');
+    expect(read("app", "(public)", "login", "page.tsx")).not.toContain("/request-access");
+    expect(read("app", "(public)", "request-access", "page.tsx")).toContain('redirect("/signup")');
     expect(read("app", "(public)", "advocate-login", "page.tsx")).toContain('href="/advocate-apply"');
     expect(read("components", "marketing", "pricing-table.tsx")).not.toContain('href="/new"');
   });

@@ -95,6 +95,13 @@ export function SiteFooter() {
             </a>
           </address>
           <p>Vidhataa is operated by {COMPANY.name}, a technology provider to advocate-owned professional entities</p>
+          {/* The lowest-weight link in the footer: for the team, not the public (the page answers 404 outside a development server). */}
+          <Link
+            href="/admin-login"
+            className="inline-flex min-h-6 items-center rounded-full text-label text-paper/50 transition-colors hover:text-paper/80 focus-visible:text-paper focus-visible:ring-offset-night"
+          >
+            Team sign in
+          </Link>
         </div>
       </div>
 

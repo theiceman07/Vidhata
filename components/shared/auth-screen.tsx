@@ -24,7 +24,8 @@ export function AuthScreen({
   children,
   footer,
 }: {
-  portal: "client" | "advocate";
+  /** "admin" is the team sign-in: one door, so no toggle between portals. */
+  portal: "client" | "advocate" | "admin";
   title: string;
   /** One line of context. */
   intro?: string;
@@ -52,6 +53,7 @@ export function AuthScreen({
           switching between them. */}
       <main className="flex flex-1 items-start justify-center px-6 pb-16 pt-12">
         <div className="w-full max-w-[26rem]">
+          {portal !== "admin" && (
           <nav
             aria-label="Choose portal"
             className="grid grid-cols-2 rounded-full bg-parchment p-1"
@@ -75,8 +77,9 @@ export function AuthScreen({
               );
             })}
           </nav>
+          )}
 
-          <h1 className="mt-8 font-display text-h1 text-ink">{title}</h1>
+          <h1 className={cn("font-display text-h1 text-ink", portal === "admin" ? "mt-0" : "mt-8")}>{title}</h1>
           {intro && <p className="mt-2 text-body text-muted-fg">{intro}</p>}
 
           <div className="mt-8">{children}</div>

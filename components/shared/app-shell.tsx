@@ -253,37 +253,26 @@ function Rail({
           </Link>
         </div>
 
-        <div className="mt-6">
-          <SidebarButton label="Search" icon="search" onClick={onSearch} />
-        </div>
-
-        <div className="mt-4 space-y-3 overflow-y-auto overflow-x-hidden">
-          {sections.map((section) => (
-            <div key={section.label}>
-              <p
-                aria-hidden={!open}
-                className={cn(
-                  "h-6 truncate whitespace-pre px-2.5 pb-1.5 text-label text-ink/60 transition-opacity duration-150",
-                  open ? "opacity-100" : "opacity-0",
-                )}
-              >
-                {section.label}
-              </p>
-              <ul className="space-y-0.5">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <SidebarLink
-                      href={link.href}
-                      label={link.label}
-                      icon={link.icon}
-                      active={isActive(link.href)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        {/* One list, one step: every icon sits the same distance from the next. The
+            section labels (Work, Account) live in the palette and the mobile bar; here
+            they took a row each and left a wider gap after the bell. */}
+        <ul className="mt-6 space-y-0.5 overflow-y-auto overflow-x-hidden">
+          <li>
+            <SidebarButton label="Search" icon="search" onClick={onSearch} />
+          </li>
+          {sections.flatMap((section) =>
+            section.links.map((link) => (
+              <li key={link.href}>
+                <SidebarLink
+                  href={link.href}
+                  label={link.label}
+                  icon={link.icon}
+                  active={isActive(link.href)}
+                />
+              </li>
+            )),
+          )}
+        </ul>
 
         <div className="mt-auto">{renderIdentity(setMenuOpen, open)}</div>
       </SidebarBody>

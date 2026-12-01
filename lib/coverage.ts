@@ -1,16 +1,11 @@
 import { CORPUS } from "@/lib/mock/corpus.mock";
-import {
-  PIPELINE_LAYERS,
-  type ContractDocument,
-  type PipelineLayer,
-} from "@/lib/types";
 
 /**
  * What a document is checked against, and what it is not.
  *
  * The lists are the same for every document, so they are fixed text. What
- * actually ran on a particular document is read from the document itself
- * (layersRun), never assumed from these lists.
+ * actually ran on a particular document is what was recorded of it
+ * (lib/layers.ts, lib/api/layers.ts), never assumed from these lists.
  */
 
 // A statute is named the way the corpus names it, so this cannot drift from
@@ -45,16 +40,3 @@ export const COVERAGE = {
     "Tax opinions",
   ],
 } as const;
-
-const ALL_LAYERS = (Object.keys(PIPELINE_LAYERS) as string[])
-  .map(Number)
-  .sort((a, b) => a - b) as PipelineLayer[];
-
-/**
- * The layers that have run on this document. Until the first pass has
- * finished none has; after it, the whole pipeline has, and it runs again on
- * every revision.
- */
-export function layersRun(doc: Pick<ContractDocument, "status">): PipelineLayer[] {
-  return doc.status === "draft" || doc.status === "analysing" ? [] : ALL_LAYERS;
-}

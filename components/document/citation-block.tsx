@@ -25,7 +25,7 @@ export function CitationBlock({
     return (
       <dl>
         <dt className="sr-only">Source</dt>
-        <dd className="text-meta text-ink">{citation}</dd>
+        <dd className="text-meta text-ink">{citation.trim() || "—"}</dd>
       </dl>
     );
   }
@@ -52,7 +52,7 @@ export function CitationBlock({
               : "min-w-0 flex-1 text-meta text-ink"
           }
         >
-          {citation}
+          {citation.trim() || "—"}
         </dd>
       </div>
     </dl>

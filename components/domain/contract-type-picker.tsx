@@ -1,12 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { Input } from "@/components/ui/input";
-import {
-  LISTED_CATALOGUE,
-  CONTRACT_GROUPS,
-} from "@/lib/mock/intake-options.mock";
+import { LISTED_CATALOGUE } from "@/lib/mock/intake-options.mock";
 import type { ModelledContractType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +12,7 @@ type DraftType = ModelledContractType;
 /**
  * The first thing intake asks: what kind of document is this.
  *
- * Every type in the catalogue is shown, in its group, so a client can see
+ * Every type in the catalogue is shown, in the owner's order, so a client can see
  * what Vidhataa will draft and what it will not yet. A type that cannot be
  * drafted is disabled and says "Coming soon" rather than being left out, so
  * its absence is never a mystery. Which types are available is one flag per
@@ -84,65 +81,38 @@ export function ContractTypePicker({
         </p>
       )}
 
-      {CONTRACT_GROUPS.map((group) => {
-        // What can be drafted first, then what is coming, in the one grid.
-        const entries = [
-          ...shown.filter((e) => e.group === group.id && e.available),
-          ...shown.filter((e) => e.group === group.id && !e.available),
-        ];
-        if (entries.length === 0) return null;
-        const availableCount = entries.filter((e) => e.available).length;
-        return (
-          <section key={group.id} aria-labelledby={`contract-group-${group.id}`}>
-            <h3
-              id={`contract-group-${group.id}`}
-              className="text-label font-medium text-muted-fg"
+      <div className="grid gap-3 sm:grid-cols-2">
+        {shown.map((entry) => {
+          const selected = entry.available && entry.draftType === value;
+          return (
+            <button
+              key={entry.id}
+              type="button"
+              disabled={!entry.available}
+              aria-pressed={selected}
+              onClick={() => {
+                if (entry.available) onChange(entry.draftType);
+              }}
+              className={cn(
+                "flex min-h-16 w-full items-center justify-between gap-3 rounded-control border px-5 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                selected
+                  ? "border-accent bg-accent/10 font-medium text-ink"
+                  : entry.available
+                    ? "border-line bg-paper text-ink hover:border-accent/50 hover:bg-accent/5"
+                    : "cursor-not-allowed border-transparent bg-parchment text-muted-fg",
+              )}
             >
-              {group.label}
-            </h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {entries.map((entry, index) => {
-                const selected = entry.available && entry.draftType === value;
-                return (
-                  <Fragment key={entry.id}>
-                    {/* An odd number of available types leaves a gap, so the types still to
-                        come begin on a row of their own. */}
-                    {index === availableCount && availableCount % 2 === 1 && (
-                      <div aria-hidden className="hidden sm:block" />
-                    )}
-                  <button
-                    type="button"
-                    disabled={!entry.available}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      if (entry.available) onChange(entry.draftType);
-                    }}
-                    className={cn(
-                      "flex min-h-16 w-full items-center justify-between gap-3 rounded-control border px-5 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                      selected
-                        ? "border-accent bg-accent/10 font-medium text-ink"
-                        : entry.available
-                          ? "border-line bg-paper text-ink hover:border-accent/50 hover:bg-accent/5"
-                          : "cursor-not-allowed border-transparent bg-parchment text-muted-fg",
-                    )}
-                  >
-                    <span className="min-w-0">{entry.label}</span>
-                    {selected && (
-                      <Icon name="check" size={18} className="shrink-0 text-accent" />
-                    )}
-                    {!entry.available && (
-                      <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-label text-muted-fg">
-                        Coming soon
-                      </span>
-                    )}
-                  </button>
-                  </Fragment>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+              <span className="min-w-0">{entry.label}</span>
+              {selected && <Icon name="check" size={18} className="shrink-0 text-accent" />}
+              {!entry.available && (
+                <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-label text-muted-fg">
+                  Coming soon
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
       {error && (
         <p role="alert" className="text-small text-ink">

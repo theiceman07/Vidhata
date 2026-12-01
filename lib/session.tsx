@@ -84,7 +84,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       expire(stored.role);
     } else {
       const earlier = read(EXPIRED_KEY);
-      if (earlier === "client" || earlier === "lawyer") setExpiredRole(earlier);
+      if (earlier === "client" || earlier === "lawyer" || earlier === "admin") setExpiredRole(earlier);
     }
     setHydrated(true);
   }, [expire]);

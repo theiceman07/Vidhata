@@ -11,6 +11,11 @@
         "components/document/document-agent.tsx",
         "components/document/provenance.tsx",
         "components/domain/calm.tsx",
+        "components/domain/mock-checklist-steps.tsx",
+        "components/domain/client-draft.tsx",
+        "components/domain/client-draft-live.tsx",
+        "components/domain/drafting-output.tsx",
+        "components/domain/draft-copy.tsx",
         "components/domain/chat-message.tsx",
         "components/domain/chat-status.tsx",
         "components/domain/contract-type-picker.tsx",
@@ -20,6 +25,7 @@
         "components/domain/draft-banner.tsx",
         "components/domain/status-hero.tsx",
         "components/domain/summary-index.tsx",
+        "components/shared/company-size-select.tsx",
         "components/shared/gloss.tsx",
         "components/shared/page-skeleton.tsx",
         "components/domain/draft-paths.tsx",
@@ -33,6 +39,8 @@
         "components/domain/summary-view.tsx",
         "components/domain/upload-contract-panel.tsx",
         "components/domain/version-history.tsx",
+        "components/domain/organisation-setup-form.tsx",
+        "components/marketing/access-forms.tsx",
         "components/marketing/deal-prompt.tsx"
       ],
       "rules": {

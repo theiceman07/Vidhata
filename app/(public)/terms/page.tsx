@@ -20,11 +20,10 @@ export default function TermsPage() {
       <main className="mx-auto w-full max-w-3xl px-6 pb-20 pt-24 md:pt-32">
       <PageHeader title="Terms of Service" back={{ fallbackHref: "/", label: "Home" }} />
       <div className="rounded-card border border-line bg-sand p-6 text-body text-ink">
-        <p className="font-medium">Terms of Service · pending publication.</p>
+        <p className="font-medium">PLACEHOLDER · These are not the Terms of Service.</p>
         <p className="mt-2 text-muted-fg">
-          This page is a placeholder. Vidhataa&apos;s Terms of Service are
-          being drafted by qualified counsel and will be published here
-          before general availability.
+          No terms have been published. The text is pending counsel and lead
+          approval, and nothing on this page sets out any term of use.
         </p>
       </div>
     </main>

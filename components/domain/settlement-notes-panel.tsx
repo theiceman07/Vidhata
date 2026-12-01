@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { LockedAction } from "@/components/domain/locked-action";
 import {
   addSettlementNote,
   deleteSettlementNote,
@@ -46,6 +47,8 @@ export function SettlementNotesPanel({
   onNotes: (next: SettlementNote[]) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  // With no notes yet the panel is one line; the form opens from its button.
+  const [adding, setAdding] = useState(false);
   const [clause, setClause] = useState("");
   const [text, setText] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
@@ -108,6 +111,30 @@ export function SettlementNotesPanel({
       "Could not remove this note.",
     );
     if (done) onNotes(notes.filter((n) => n.id !== note.id));
+  }
+
+  if (notes.length === 0 && !adding) {
+    return (
+      <section
+        aria-labelledby="notes-to-client"
+        className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card bg-sand p-5"
+      >
+        <div className="min-w-0 max-w-measure">
+          <h2 id="notes-to-client" className="text-body font-medium text-ink">
+            Notes to the client
+          </h2>
+          <p className="mt-1 text-meta text-muted-fg">
+            No notes to the client yet. Nothing is shared with the client at sign-off except the settled
+            document.
+          </p>
+        </div>
+        {free.length > 0 && (
+          <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
+            Add a note to the client
+          </Button>
+        )}
+      </section>
+    );
   }
 
   return (
@@ -245,9 +272,23 @@ export function SettlementNotesPanel({
               </p>
             </div>
           </div>
-          <Button className="mt-3" size="sm" onClick={add} disabled={busy || !clause || !text.trim()}>
-            {busy ? "Keeping" : "Add note"}
-          </Button>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <LockedAction
+              size="sm"
+              locked={!busy && (!clause || !text.trim())}
+              reason="Choose a clause and write a note"
+              describedById="add-note-reason"
+              disabled={busy}
+              onClick={add}
+            >
+              {busy ? "Keeping" : "Add note"}
+            </LockedAction>
+            {notes.length === 0 && (
+              <Button size="sm" variant="ghost" onClick={() => setAdding(false)} disabled={busy}>
+                Cancel
+              </Button>
+            )}
+          </div>
         </div>
       )}
 

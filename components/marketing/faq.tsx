@@ -15,7 +15,7 @@ const FAQS = [
   {
     question: "What kinds of contracts does Vidhataa handle?",
     answer:
-      "The everyday contracts every founder negotiates 2 to 40 times a year: NDAs, SOWs, vendor agreements and MSAs. Not litigation, not regulated filings, not cross-border work.",
+      "The everyday contracts every founder negotiates 2 to 40 times a year: NDAs and vendor agreements today, with more on the way. Not litigation, not regulated filings, not cross-border work.",
   },
   {
     question: "What happens if a citation can't be verified?",

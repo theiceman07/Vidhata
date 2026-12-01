@@ -27,9 +27,9 @@ describe("the contract types a client is shown", () => {
     expect(listed("shareholders")?.available).toBe(false);
   });
 
-  it("keeps MSA and employment off every list", () => {
-    expect(listed("msa")).toBeUndefined();
-    expect(listed("employment")).toBeUndefined();
+  it("lists MSA and employment as coming soon (owner's list, 27 Nov 2026), not as draftable", () => {
+    expect(listed("msa")?.available).toBe(false);
+    expect(listed("employment")?.available).toBe(false);
   });
 
   it("still knows MSA and employment, so a document that has one keeps its label", () => {
@@ -129,10 +129,10 @@ describe("wording and copy", () => {
     expect(page).toMatch(/noSteps\s*\?/);
   });
 
-  it("opens accounts by invitation instead of offering sign-up, and links no mock form", () => {
+  it("offers sign-up to clients (owner's call, 27 Nov 2026), and links no mock form", () => {
     const login = read("app", "(public)", "login", "page.tsx");
-    expect(login).not.toContain("Create an account");
-    expect(login).toContain("Accounts are opened by invitation.");
+    expect(login).toContain("Create an account");
+    expect(login).not.toContain("Accounts are opened by invitation.");
     expect(login).not.toContain('"/contact"');
     expect(login).toContain("supportEmail()");
   });
@@ -182,10 +182,8 @@ describe("wording and copy", () => {
     expect(page).toContain("Drafting from your answers isn&apos;t open yet. There is nothing to submit for now.");
   });
 
-  it("names the supported vendor type as the SRD does", () => {
-    expect(LISTED_CATALOGUE.find((e) => e.id === "vendor")?.label).toBe(
-      "Vendor / MSME supplier agreement",
-    );
+  it("names the supported vendor type as the owner's list does", () => {
+    expect(LISTED_CATALOGUE.find((e) => e.id === "vendor")?.label).toBe("Vendor Agreement (MSME)");
   });
 
   it("shows an unclaimed document by type, plan and state only: no value and no execution state", () => {

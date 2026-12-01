@@ -70,7 +70,7 @@ export function ReviewScopePanel({
   return (
     <section
       aria-label={`Round ${scope.round} review scope`}
-      className="bg-parchment px-5 py-1 md:px-8"
+      className="bg-parchment px-5 py-0.5 md:px-8"
     >
       {/* One slim row at rest: round, comparison, undecided count, chevron. */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -81,18 +81,9 @@ export function ReviewScopePanel({
           aria-controls="review-scope-detail"
           className="inline-flex min-w-0 items-center gap-2 rounded-full py-1 pr-2 text-left text-meta transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span className="font-medium text-ink">Round {scope.round}</span>
-          <span className="hidden text-muted-fg sm:inline">
+          <span className="font-medium text-muted">Round {scope.round}</span>
+          <span className="text-muted-fg">
             {scope.baselineLabel} against {scope.headLabel}
-          </span>
-          <span className="text-muted-fg">·</span>
-          <span className="truncate text-ink">
-            {plural(
-              scope.needsDecision.length,
-              "finding needs",
-              "findings need",
-            )}{" "}
-            a fresh decision
           </span>
           <Icon
             name={open ? "expand_less" : "expand_more"}

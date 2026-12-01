@@ -90,7 +90,7 @@ export function takeProviderPrefill(): ProviderPrefill | null {
     window.sessionStorage.removeItem(PROVIDER_PREFILL_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<ProviderPrefill>;
-    if (value.provider !== "google" && value.provider !== "azure") return null;
+    if (value.provider !== "google") return null;
     return {
       provider: value.provider,
       name: typeof value.name === "string" ? value.name : undefined,

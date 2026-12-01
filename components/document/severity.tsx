@@ -90,7 +90,8 @@ export function SeverityCounts({
         <span
           key={s}
           aria-hidden
-          title={`${counts[s]} ${s}`}
+          title={`${counts[s]} ${WORD[s]}`}
+          data-severity={s}
           className={cn(
             "inline-flex items-center gap-1 text-label tabular-nums",
             counts[s] === 0 ? "text-muted-fg" : "text-ink",

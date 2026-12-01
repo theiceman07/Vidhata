@@ -79,10 +79,10 @@ export default function ClientLoginPage() {
         intro="For founders and teams whose contracts Vidhataa drafts."
       >
         <p className="text-body text-ink">
-          Accounts aren&apos;t open yet. Vidhataa is in preview.
+          Vidhataa is in preview. Create an account to get started.
         </p>
         <Button asChild className="mt-6 w-full">
-          <Link href="/request-access">Request access</Link>
+          <Link href="/signup">Create account</Link>
         </Button>
         <p className="mt-6 text-center text-body text-muted-fg">
           Questions? Email{" "}
@@ -102,9 +102,9 @@ export default function ClientLoginPage() {
       footer={
         <>
           <p>
-            Accounts are opened by invitation.{" "}
-            <Link href="/request-access" className="link">
-              Request access
+            New here?{" "}
+            <Link href="/signup" className="link">
+              Create an account
             </Link>
           </p>
           <p className="mt-2">

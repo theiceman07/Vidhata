@@ -19,15 +19,11 @@ export default function PrivacyPage() {
       <main className="mx-auto w-full max-w-3xl px-6 pb-20 pt-24 md:pt-32">
       <PageHeader title="Privacy Policy" back={{ fallbackHref: "/", label: "Home" }} />
       <div className="rounded-card border border-line bg-sand p-6 text-body text-ink">
-        <p className="font-medium">Privacy Policy · pending publication.</p>
+        <p className="font-medium">PLACEHOLDER · This is not the Privacy Policy.</p>
         <p className="mt-2 text-muted-fg">
-          This page is a placeholder. Vidhataa handles contract data, so our
-          Privacy Policy, including data retention, advocate empanelment
-          disclosures and how findings are stored, will be published here
-          before general availability, reviewed by qualified counsel. Note
-          also: Vidhataa&apos;s chat agent explains the settled document; it
-          does not give legal advice. Your advocate&apos;s sign-off is the
-          legal act.
+          No privacy policy has been published. The text is pending counsel
+          and lead approval, and nothing on this page states how your data is
+          handled.
         </p>
       </div>
     </main>

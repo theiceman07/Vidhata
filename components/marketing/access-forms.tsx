@@ -38,7 +38,7 @@ import { BRIEF_KEY } from "./deal-prompt";
 
 type Errors = Record<string, string>;
 
-function Field({
+export function Field({
   id,
   label,
   optional,
@@ -75,7 +75,7 @@ function Field({
   );
 }
 
-function describedBy(id: string, error?: string, hint?: boolean) {
+export function describedBy(id: string, error?: string, hint?: boolean) {
   return [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 }
 
@@ -210,7 +210,7 @@ export function ClientAccessForm({ fromSignIn = false }: { fromSignIn?: boolean 
   const { sending, failure, sent, send } = useSubmit(form);
 
   // What the visitor already told us: the brief from the hero, and the name and email from a
-  // Google or Microsoft sign-in that had no account behind it.
+  // Google sign-in that had no account behind it.
   useEffect(() => {
     try {
       const saved = window.sessionStorage.getItem(BRIEF_KEY);
@@ -259,7 +259,7 @@ export function ClientAccessForm({ fromSignIn = false }: { fromSignIn?: boolean 
     );
   }
 
-  const providerName = prefill?.provider === "azure" ? "Microsoft" : "Google";
+  const providerName = "Google";
 
   return (
     <form
@@ -519,7 +519,16 @@ export function AdvocateApplicationForm() {
  * "Tell us you need this", on an agreement that is Coming soon. One field: where to write when it
  * is available.
  */
-export function AgreementInterest({ agreement, className }: { agreement: string; className?: string }) {
+export function AgreementInterest({
+  agreement,
+  className,
+  accessibleName,
+}: {
+  agreement: string;
+  className?: string;
+  /** A full name for the link (e.g. "Tell us you need an SOW"), when the page lists many of them. The visible text is unchanged. */
+  accessibleName?: string;
+}) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
@@ -531,13 +540,14 @@ export function AgreementInterest({ agreement, className }: { agreement: string;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
+        aria-label={accessibleName}
         className={cn(
           "inline-flex min-h-11 w-fit items-center text-meta font-medium text-ink underline underline-offset-4 transition-colors hover:text-muted-fg",
           className,
         )}
       >
         {sent ? "We'll tell you" : "Tell us you need this"}
-        <span className="sr-only">: {agreement}</span>
+        {!accessibleName && <span className="sr-only">: {agreement}</span>}
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogTitle className="font-display text-h2 font-medium text-ink">{agreement}</DialogTitle>

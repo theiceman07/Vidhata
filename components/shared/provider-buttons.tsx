@@ -6,20 +6,30 @@ import { signInProviders } from "@/lib/api/source";
 import { cn } from "@/lib/utils";
 
 /**
- * Google and Microsoft sign-in, above the email form on the client sign-in page. Each signs in an
- * existing account; an address with no account comes back to the request-access form (see
+ * Google sign-in, above the email form on the client sign-in page. Each signs in an
+ * existing account; an address with no account comes back to the sign-up page (see
  * app/auth/callback). The marks are the providers' own, as their branding rules require, kept as
  * files in public/icons so no colour value sits in a component.
  */
 const PROVIDERS: { id: SignInProvider; label: string; mark: string }[] = [
   { id: "google", label: "Continue with Google", mark: "/icons/google.svg" },
-  { id: "azure", label: "Continue with Microsoft", mark: "/icons/microsoft.svg" },
 ];
 
-export function ProviderButtons({ className }: { className?: string }) {
+export function ProviderButtons({
+  className,
+  only,
+  divider = "or with your email",
+}: {
+  className?: string;
+  /** Show just these providers (still limited to those NEXT_PUBLIC_VIDHATA_OAUTH_PROVIDERS lists). */
+  only?: SignInProvider[];
+  /** The words in the rule under the buttons. */
+  divider?: string;
+}) {
   const [pending, setPending] = useState<SignInProvider | null>(null);
   const [error, setError] = useState("");
-  const enabled = signInProviders();
+  const enabled = signInProviders().filter((p) => !only || only.includes(p));
+  if (enabled.length === 0) return null;
 
   async function start(provider: SignInProvider) {
     setError("");
@@ -56,7 +66,7 @@ export function ProviderButtons({ className }: { className?: string }) {
       )}
       <div className="flex items-center gap-3 pt-3 text-meta text-muted-fg" aria-hidden>
         <span className="h-px flex-1 bg-line" />
-        or with your email
+        {divider}
         <span className="h-px flex-1 bg-line" />
       </div>
     </div>

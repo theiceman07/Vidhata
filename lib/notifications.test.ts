@@ -158,7 +158,7 @@ describe("the notifications built from every fixture, at every status", () => {
     for (const doc of mockDocuments) {
       const forbidden = [
         ...doc.findings.map((f) => f.clauseReference),
-        ...doc.findings.map((f) => f.clauseText.slice(0, 24)),
+        ...doc.findings.map((f) => f.clauseText.slice(0, 24)).filter(Boolean), // none for a finding with no quoted span
         ...doc.clauses.map((c) => c.heading).filter((h) => h.length >= 4),
       ];
       for (const n of everythingFor(doc)) {

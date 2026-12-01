@@ -1,40 +1,41 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTRACT_CATALOGUE,
-  CONTRACT_GROUPS,
   CONTRACT_TYPES,
+  LISTED_CATALOGUE,
+  UNMAPPED_TYPES,
+  isUnmapped,
 } from "./intake-options.mock";
+import { BACKEND_CODE_BY_TYPE } from "@/lib/api/backend-documents";
+import { PLANS, agreementsShown } from "@/lib/config/plans";
 
 describe("the contract catalogue", () => {
-  it("holds nineteen types in five groups, in the published order", () => {
-    expect(CONTRACT_CATALOGUE).toHaveLength(19);
-    expect(
-      CONTRACT_GROUPS.map((g) => CONTRACT_CATALOGUE.filter((e) => e.group === g.id).length),
-    ).toEqual([4, 4, 4, 4, 3]);
+  it("names exactly the nineteen types the owner listed, in order (27 Nov 2026)", () => {
+    expect(CONTRACT_CATALOGUE.map((e) => e.label)).toEqual([
+      "NDA",
+      "SOW (Statement of Work)",
+      "MSA (Master Services Agreement)",
+      "SLA (Service Level Agreement)",
+      "Letter of Intent",
+      "Offer Letter",
+      "Confidentiality and IP Assignment",
+      "Employment Agreement",
+      "Vendor Agreement (MSME)",
+      "Service Agreement",
+      "Sales Agreement",
+      "Partnership Deed",
+      "Consultancy Agreement",
+      "Data Processing Agreement",
+      "Founders' Agreement",
+      "Shareholders' Agreement (SHA)",
+      "Term Sheet (Equity, CCPS, CCD)",
+      "Pre-Shareholder Agreement",
+      "Employment Agreement with ESOP",
+    ]);
   });
 
-  it("names every type as the source list does, in order", () => {
-    expect(CONTRACT_CATALOGUE.map((e) => e.label)).toEqual([
-      "Vendor / MSME supplier agreement",
-      "Service Level Agreement (SLA)",
-      "Master Services Agreement (MSA)",
-      "Distributor / Dealership Agreement",
-      "Non-Disclosure Agreement (NDA)",
-      "Co-Founder / Founders' Agreement",
-      "Partnership Deed",
-      "Joint Venture Agreement (JVA)",
-      "Employment Contract / Appointment Letter",
-      "Independent Consultant / Freelancer Agreement",
-      "Non-Compete & Non-Solicitation Agreement",
-      "Employee Stock Option Plan (ESOP) Agreement",
-      "Shareholders' Agreement (SHA)",
-      "Term Sheet / Investment Agreement",
-      "Loan / Debt Agreement",
-      "Inter-creditor / Hypothecation Agreement",
-      "Commercial Lease / Rental Agreement",
-      "Leave and License Agreement",
-      "Equipment Lease Agreement",
-    ]);
+  it("lists every one of them, and hides none", () => {
+    expect(LISTED_CATALOGUE).toHaveLength(19);
   });
 
   it("gives every type its own id", () => {
@@ -42,20 +43,15 @@ describe("the contract catalogue", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("keeps the four draftable types draftable, and the rest coming soon", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.id)).toEqual([
-      "vendor",
-      "msa",
-      "nda",
-      "employment",
-    ]);
+  it("keeps NDA and vendor draftable, and the rest coming soon", () => {
+    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.id)).toEqual(["nda", "vendor"]);
   });
 
-  it("derives the draftable list from the flag, under the names a draft carries", () => {
+  it("derives the draftable list from the flag, and keeps MSA and employment labels for existing documents", () => {
     expect(CONTRACT_TYPES).toEqual([
+      { value: "nda", label: "NDA" },
       { value: "vendor", label: "Vendor agreement" },
       { value: "msa", label: "Master Services Agreement" },
-      { value: "nda", label: "NDA" },
       { value: "employment", label: "Employment agreement" },
     ]);
   });
@@ -63,5 +59,47 @@ describe("the contract catalogue", () => {
   it("maps no two available types to the same kind of draft", () => {
     const drafts = CONTRACT_TYPES.map((t) => t.value);
     expect(new Set(drafts).size).toBe(drafts.length);
+  });
+
+  it("agrees with the backend code each draftable type is sent as", () => {
+    for (const e of CONTRACT_CATALOGUE) {
+      if (e.available) expect(e.backendCode, e.id).toBe(BACKEND_CODE_BY_TYPE[e.draftType]);
+    }
+    expect(CONTRACT_CATALOGUE.find((e) => e.id === "msa")?.backendCode).toBe(BACKEND_CODE_BY_TYPE.msa);
+    expect(CONTRACT_CATALOGUE.find((e) => e.id === "employment")?.backendCode).toBe(
+      BACKEND_CODE_BY_TYPE.employment,
+    );
+  });
+
+  it("has every plan list only agreements the catalogue names", () => {
+    const labels = new Set(CONTRACT_CATALOGUE.map((e) => e.label));
+    for (const plan of PLANS) for (const a of plan.agreements) expect(labels.has(a), `${plan.id}: ${a}`).toBe(true);
+  });
+
+  it("leaves unmapped types (no backend code) unavailable, and lists them as coming soon under one flag", () => {
+    const unmapped = CONTRACT_CATALOGUE.filter(isUnmapped).map((e) => e.id);
+    expect(unmapped).toEqual([
+      "sow",
+      "letter-of-intent",
+      "offer-letter",
+      "confidentiality-ip",
+      "service-agreement",
+      "sales-agreement",
+      "data-processing",
+      "pre-shareholder",
+      "employment-esop",
+    ]);
+    for (const e of CONTRACT_CATALOGUE.filter(isUnmapped)) expect(e.available, e.id).toBe(false);
+    expect(UNMAPPED_TYPES).toBe("coming-soon");
+    // ESOP's code was confirmed by Poornaa (29 Nov); it stays Coming soon until drafting is pushed.
+    expect(CONTRACT_CATALOGUE.find((e) => e.id === "employment-esop")?.backendCode).toBe("esop");
+  });
+
+  it("marks unmapped agreements Coming soon on every plan, and drops them under the hidden setting", () => {
+    const shown = PLANS.flatMap(agreementsShown);
+    expect(shown.filter((a) => a.comingSoon).map((a) => a.label)).toEqual(
+      expect.arrayContaining(["SOW (Statement of Work)", "Employment Agreement with ESOP", "Service Agreement"]),
+    );
+    expect(shown.find((a) => a.label === "NDA")?.comingSoon).toBe(false);
   });
 });

@@ -45,7 +45,7 @@ export function DealPrompt({
   examples,
   actionLabel = "Draft a document",
 }: {
-  /** The button's words. "Request access" on the public site, where nothing is drafted yet. */
+  /** The button's words. "Create account" on the public site, where nothing is drafted yet. */
   actionLabel?: string;
   className?: string;
   /** Briefs a visitor can start from. Choosing one fills the box; nothing is sent. */

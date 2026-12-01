@@ -37,7 +37,8 @@ export function documentTabs({
     tabs.push({
       key: "checklist",
       label: "Checklist",
-      badge: checklist ? `${checklist.done}/${checklist.total}` : undefined,
+      // No steps is no count: "0/0" would read as progress on nothing.
+      badge: checklist && checklist.total > 0 ? `${checklist.done}/${checklist.total}` : undefined,
       href: `${base}/checklist`,
     });
   }

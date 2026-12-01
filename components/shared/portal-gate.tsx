@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/lib/session";
+import { getMe } from "@/lib/api/me";
+import { ORG_ONBOARDING_PATH, orgGateAction, type OrgCheck } from "@/lib/org-gate";
 import { PORTAL_PATHS, type StoredRole } from "@/lib/session-expiry";
+import { gateOutcome, signInHref } from "@/lib/portalGate";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -27,6 +30,9 @@ import { Button } from "@/components/ui/button";
  * never mounted, so nothing is fetched, and the screen is the same for an
  * address that exists and one that does not: it cannot be used to find out
  * whether a document is there.
+ *
+ * In the client portal there is one more step after the role check: a client
+ * with no organisation is sent to /onboarding/organisation (OrgGate below).
  */
 export function PortalGate({
   portal,
@@ -37,20 +43,64 @@ export function PortalGate({
 }) {
   const { role, ready, expiredRole } = useSession();
   const router = useRouter();
-  const neverSignedIn = ready && role === null && expiredRole === null;
+  const pathname = usePathname();
+  const outcome = gateOutcome({ portal, role, ready, expiredRole });
 
   useEffect(() => {
-    if (neverSignedIn) router.replace(PORTAL_PATHS[portal].signIn);
-  }, [neverSignedIn, portal, router]);
+    if (outcome === "redirect-to-sign-in") {
+      router.replace(signInHref(portal, pathname + window.location.search));
+    }
+  }, [outcome, portal, pathname, router]);
 
-  if (!ready || neverSignedIn) return <BrandLoader />;
-  if (role === portal) return <>{children}</>;
-  if (role === null && expiredRole) return <SessionEnded role={expiredRole} />;
-  if (role) return <NotAuthorised role={role} />;
+  if (outcome === "render") {
+    return portal === "client" ? <OrgGate>{children}</OrgGate> : <>{children}</>;
+  }
+  if (outcome === "session-ended" && expiredRole) return <SessionEnded role={expiredRole} />;
+  if (outcome === "not-authorised" && role) return <NotAuthorised role={role} />;
   return <BrandLoader />;
 }
 
-const standing = (role: StoredRole) => (role === "lawyer" ? "an advocate" : "a client");
+/**
+ * Client portal only. Asks getMe() (a MOCK until GET /me exists) whether the account has an
+ * organisation, showing the loader meanwhile. No organisation: replace to the onboarding page.
+ * A failed lookup is logged and the page renders. The onboarding page is never checked, so it
+ * cannot redirect to itself. Once an account is known to have an organisation it is not asked again.
+ */
+function OrgGate({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [check, setCheck] = useState<OrgCheck | null>(null);
+  const action = orgGateAction(pathname, check);
+
+  useEffect(() => {
+    if (orgGateAction(pathname, check) !== "wait") return;
+    let live = true;
+    getMe().then(
+      (me) => live && setCheck({ status: me.orgId === null ? "no-org" : "ok" }),
+      (error: unknown) => {
+        console.error("Could not check the account's organisation", error);
+        if (live) setCheck({ status: "error", error });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [pathname, check]);
+
+  useEffect(() => {
+    if (action === "redirect") router.replace(ORG_ONBOARDING_PATH);
+  }, [action, router]);
+
+  // After the organisation is created the page moves on to /documents: ask again from there.
+  useEffect(() => {
+    if (check?.status === "no-org" && pathname === ORG_ONBOARDING_PATH) setCheck(null);
+  }, [check, pathname]);
+
+  if (action !== "render") return <BrandLoader />;
+  return <>{children}</>;
+}
+
+const standing = (role: StoredRole) => (role === "lawyer" ? "an advocate" : role === "admin" ? "a member of the team" : "a client");
 
 function Notice({
   title,

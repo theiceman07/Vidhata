@@ -7,11 +7,11 @@ import { AuthScreen } from "@/components/shared/auth-screen";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/session";
-import { finishProviderSignIn, PROVIDER_KEY } from "@/lib/api/auth";
+import { finishProviderSignIn } from "@/lib/api/auth";
 import { keepProviderPrefill } from "@/lib/api/access-requests";
 
 /**
- * Where Google and Microsoft send the browser back. A client account goes to its documents. An
+ * Where Google sends the browser back. A client account goes to its documents. An
  * address with no account goes to the request-access form, with the name and email from the
  * provider filled in (kept in sessionStorage, never the URL). Anything else is one plain failure.
  */
@@ -24,20 +24,13 @@ export default function ProviderCallbackPage() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    let provider: "google" | "azure" = "google";
-    try {
-      if (window.sessionStorage.getItem(PROVIDER_KEY) === "azure") provider = "azure";
-    } catch {
-      // Storage unavailable: the label on the form says Google.
-    }
-
     finishProviderSignIn()
       .then((result) => {
         if (result.kind === "client") {
           setRole("client");
           router.replace("/documents");
         } else if (result.kind === "no-account") {
-          keepProviderPrefill({ provider, name: result.name, email: result.email });
+          keepProviderPrefill({ provider: "google", name: result.name, email: result.email });
           router.replace("/request-access?from=signin");
         } else {
           setFailed(true);

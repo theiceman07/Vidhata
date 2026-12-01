@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
 import { Tick } from "@/components/shared/tick";
@@ -9,6 +9,7 @@ import { useFindingStateOf, useUnreviewed } from "./review-scope-context";
 import type { Clause, WorkspaceFinding } from "@/lib/types";
 import { clauseNumberFromReference } from "@/lib/types";
 import { SeverityGlyph } from "./severity";
+import { ResizeHandle, useStoredSize } from "./resize-handle";
 
 /**
  * The clause index.
@@ -40,6 +41,10 @@ export function ClauseIndex({
   onSelectFinding: (findingId: string) => void;
   onHoverFinding: (findingId: string | null) => void;
 }) {
+  // Desktop only: the Findings block can be made taller or shorter; each part scrolls on its own.
+  const columnRef = useRef<HTMLDivElement>(null);
+  const findingsRef = useRef<HTMLElement>(null);
+  const [findingsH, setFindingsH] = useStoredSize("vidhata.review.findingsHeight");
   const byId = new Map(findings.map((f) => [f.findingId, f]));
   const headingByNumber = new Map(clauses.map((c) => [c.number, c.heading]));
 
@@ -66,7 +71,7 @@ export function ClauseIndex({
   const settledClauses = flagged.filter(clauseSettled).length;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div ref={columnRef} className="flex h-full min-h-0 flex-col">
       <nav aria-label="Clauses" className="flex min-h-0 flex-1 flex-col">
         <div className="px-4 pb-3 pt-4">
           <div className="flex items-baseline justify-between">
@@ -92,18 +97,20 @@ export function ClauseIndex({
                 <p className="text-meta font-semibold text-ink">
                   {settledClauses === withFindings
                     ? "All findings settled"
-                    : `${unsettled.length} ${unsettled.length === 1 ? "finding" : "findings"} undecided`}
+                    : `${settledClauses} of ${withFindings} flagged ${withFindings === 1 ? "clause" : "clauses"} settled`}
                 </p>
-                <p className="text-label text-muted-fg">
-                  {settledClauses} of {withFindings} flagged{" "}
-                  {withFindings === 1 ? "clause" : "clauses"} settled
-                </p>
+                {settledClauses === withFindings && (
+                  <p className="text-label text-muted-fg">
+                    {settledClauses} of {withFindings} flagged{" "}
+                    {withFindings === 1 ? "clause" : "clauses"} settled
+                  </p>
+                )}
               </div>
             </div>
           )}
         </div>
 
-        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
+        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 py-1 pb-3">
           {clauses.map((clause) => {
             const clauseFindings = clause.findingIds
               .map((id) => byId.get(id))
@@ -125,9 +132,9 @@ export function ClauseIndex({
                   aria-current={active ? "location" : undefined}
                   className={cn(
                     "flex w-full items-start gap-3 rounded-control border px-3 py-2.5 text-left transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
                     active
-                      ? "border-accent bg-brand-tint text-ink"
+                      ? "border-line bg-brand-tint text-ink"
                       : "border-transparent text-ink hover:bg-sand",
                   )}
                 >
@@ -168,9 +175,31 @@ export function ClauseIndex({
 
       {/* Anchored: the header stays put and the list scrolls on its own, so
           the clause list above keeps at least its share of the rail. */}
+      {!allSettled && (
+        <ResizeHandle
+          orientation="horizontal"
+          label="Resize the clauses and findings"
+          sign={-1}
+          watch={() => [columnRef.current, findingsRef.current]}
+          deps={[findingsH]}
+          measure={() => findingsRef.current?.getBoundingClientRect().height ?? null}
+          limits={() => ({
+            min: 120,
+            max: Math.max(120, (columnRef.current?.clientHeight ?? 0) - 160),
+          })}
+          onChange={setFindingsH}
+          onReset={() => setFindingsH(null)}
+          className="hidden lg:block"
+        />
+      )}
       <nav
+        ref={findingsRef}
         aria-label="Findings"
-        className="flex max-h-[50%] min-h-0 shrink-0 flex-col border-t border-line"
+        style={findingsH !== null && !allSettled ? ({ "--fh": `${findingsH}px` } as CSSProperties) : undefined}
+        className={cn(
+          "relative z-10 flex max-h-[50%] min-h-0 shrink-0 flex-col border-t border-line bg-paper",
+          findingsH !== null && !allSettled && "lg:h-[var(--fh)] lg:max-h-none",
+        )}
       >
         {allSettled ? (
           <button

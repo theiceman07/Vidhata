@@ -6,7 +6,7 @@
  * exists so the screens for an ended session can be walked in the preview.
  */
 
-export type StoredRole = "client" | "lawyer";
+export type StoredRole = "client" | "lawyer" | "admin";
 
 /** One working day. A single value, so the preview and its tests agree. */
 export const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
@@ -16,7 +16,7 @@ export type StoredSession =
   | { state: "active"; role: StoredRole; startedAt: number }
   | { state: "expired"; role: StoredRole };
 
-const isRole = (value: unknown): value is StoredRole => value === "client" || value === "lawyer";
+const isRole = (value: unknown): value is StoredRole => value === "client" || value === "lawyer" || value === "admin";
 
 /**
  * Reads what was stored. A bare role (what earlier previews wrote) counts as
@@ -52,4 +52,6 @@ export function remainingMs(startedAt: number, now: number): number {
 export const PORTAL_PATHS: Record<StoredRole, { signIn: string; home: string; name: string }> = {
   client: { signIn: "/login", home: "/documents", name: "client" },
   lawyer: { signIn: "/advocate-login", home: "/queue", name: "advocate" },
+  // Mock only. The backend has no admin role (see components/shared/admin-gate.tsx).
+  admin: { signIn: "/admin-login", home: "/admin", name: "admin" },
 };

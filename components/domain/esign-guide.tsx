@@ -30,8 +30,17 @@ export const ESIGN_PREVIEW_NOTE =
 export function EsignGuide() {
   return (
     <div className="print:hidden">
-      <p className="text-meta text-muted-fg">Cannot be signed electronically</p>
-      <ul className="mt-2.5 flex flex-wrap gap-2">
+      <EsignExclusions />
+      <EsignPreview />
+    </div>
+  );
+}
+
+/** The classes that cannot be signed electronically, with the note that the list needs legal confirmation. */
+export function EsignExclusions() {
+  return (
+    <div className="print:hidden">
+      <ul className="flex flex-wrap gap-2">
         {ESIGN_EXCLUSIONS.map((item) => (
           <li
             key={item}
@@ -41,11 +50,18 @@ export function EsignGuide() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-meta leading-snug text-muted-fg">{ESIGN_LEGAL_NOTE}</p>
+      <p className="mt-3 max-w-prose text-meta leading-snug text-muted-fg">{ESIGN_LEGAL_NOTE}</p>
+    </div>
+  );
+}
 
+/** "Sign electronically (preview)": a step that does nothing but say so. */
+export function EsignPreview() {
+  return (
+    <div className="print:hidden">
       <Dialog>
         <DialogTrigger asChild>
-          <Button variant="outline" size="sm" className="mt-4">
+          <Button variant="outline" size="sm">
             Sign electronically (preview)
           </Button>
         </DialogTrigger>

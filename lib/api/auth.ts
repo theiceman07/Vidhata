@@ -20,7 +20,7 @@ export const NO_SUCH_ACCOUNT = "Those details do not match an account.";
  * straight out again and refused with the same message as a wrong password, so the form cannot
  * be used to find out which accounts exist.
  */
-export async function signInToPortal(email: string, password: string, portal: StoredRole): Promise<void> {
+export async function signInToPortal(email: string, password: string, portal: Exclude<StoredRole, "admin">): Promise<void> {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.session) throw new Error(NO_SUCH_ACCOUNT);
@@ -30,19 +30,59 @@ export async function signInToPortal(email: string, password: string, portal: St
   }
 }
 
+/** Thrown by signUpClient when the Supabase project has sign-ups switched off. */
+export const SIGNUPS_CLOSED = "Sign-ups are currently closed.";
+
+export class SignupsClosedError extends Error {
+  constructor() {
+    super(SIGNUPS_CLOSED);
+    this.name = "SignupsClosedError";
+  }
+}
+
+/**
+ * Register a client account. The name and company travel as user metadata. Supabase answers an
+ * address that is already registered the same way as a new one, so the caller says "check your
+ * email" either way and the form cannot be used to find out which accounts exist.
+ */
+export async function signUpClient(input: {
+  fullName: string;
+  email: string;
+  company: string;
+  password: string;
+}): Promise<void> {
+  const { error } = await getSupabaseClient().auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      data: { full_name: input.fullName, company: input.company },
+      emailRedirectTo: `${window.location.origin}/auth/callback`,
+    },
+  });
+  if (!error) return;
+  const e = error as { code?: string; message?: string };
+  if (e.code === "signup_disabled" || /signups? (not allowed|are disabled|disabled)/i.test(e.message ?? "")) {
+    throw new SignupsClosedError();
+  }
+  if (e.code === "weak_password") throw new Error("That password is too weak. Use a longer one with a mix of characters.");
+  if (e.code === "over_email_send_rate_limit" || e.code === "over_request_rate_limit") {
+    throw new Error("Too many attempts. Wait a few minutes and try again.");
+  }
+  throw new Error("We couldn't create the account. Check the details and try again.");
+}
+
 export async function signOut(): Promise<void> {
   await getSupabaseClient().auth.signOut();
 }
 
-export type SignInProvider = "google" | "azure";
+export type SignInProvider = "google";
 
 /** Which provider the person chose, so the callback can name it. sessionStorage. */
 export const PROVIDER_KEY = "vidhata-signin-provider";
 
 /**
- * Google or Microsoft sign-in for an existing client account. The browser leaves for the
- * provider and comes back to /auth/callback, which finishes the sign-in (finishProviderSignIn).
- * Microsoft is "azure" to Supabase; the email scope is asked for so the account can be matched.
+ * Google sign-in for an existing client account. The browser leaves for the provider and comes
+ * back to /auth/callback, which finishes the sign-in (finishProviderSignIn).
  */
 export async function signInWithProvider(provider: SignInProvider): Promise<void> {
   try {
@@ -54,7 +94,6 @@ export async function signInWithProvider(provider: SignInProvider): Promise<void
     provider,
     options: {
       redirectTo: `${window.location.origin}/auth/callback`,
-      scopes: provider === "azure" ? "email openid profile" : undefined,
     },
   });
   if (error) throw new Error("Couldn't reach the sign-in provider. Try again, or use your email and password.");

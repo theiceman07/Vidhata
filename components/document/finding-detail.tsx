@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { DURATION, EASE, duration } from "@/lib/motion";
 import { useFindingStateOf } from "./review-scope-context";
 import type { WorkspaceDocument, WorkspaceFinding } from "@/lib/types";
-import { PIPELINE_LAYERS, clauseNumberFromReference } from "@/lib/types";
+import { clauseNumberFromReference } from "@/lib/types";
+import { layerName } from "@/lib/layerNames";
 import { AddedByLabel } from "./added-by-label";
 import { useReviewScope } from "./review-scope-context";
 import { ScopeTagLabel } from "./scope-tag-label";
@@ -182,7 +183,7 @@ export function FindingDetail({
           {finding.remedySuggested.trim() ? (
             <p className="text-meta text-ink">{finding.remedySuggested}</p>
           ) : (
-            <p className="text-meta text-muted-fg">No remedy was suggested.</p>
+            <p className="text-meta text-muted-fg">—</p>
           )}
         </Section>
 
@@ -235,13 +236,9 @@ export function FindingDetail({
               </p>
             ) : (
               <p className="font-mono text-meta text-muted-fg">
-                {finding.ruleApplied}
-                {finding.layer !== undefined && (
-                  <>
-                    <span aria-hidden className="mx-1.5 text-muted-fg">·</span>
-                    Layer {finding.layer} · {PIPELINE_LAYERS[finding.layer].name}
-                  </>
-                )}
+                {finding.ruleApplied?.trim() || "—"}
+                <span aria-hidden className="mx-1.5 text-muted-fg">·</span>
+                {finding.layer !== undefined ? `Layer ${finding.layer} · ${layerName(finding.layer)}` : "—"}
               </p>
             )}
           </Section>

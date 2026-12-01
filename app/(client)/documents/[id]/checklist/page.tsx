@@ -16,6 +16,7 @@ import {
   nextStep,
 } from "@/components/domain/execution-checklist";
 import { dealRows } from "@/components/domain/document-context";
+import { MockChecklistSteps } from "@/components/domain/mock-checklist-steps";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -34,6 +35,7 @@ import type {
 import { documentIdentity } from "@/lib/documentTitle";
 import { StateLabel } from "@/components/document/state-label";
 import { PageHeader } from "@/components/shared/page-header";
+import { DocumentTitle } from "@/components/shared/document-title";
 import { DocumentTabs } from "@/components/document/document-tabs";
 
 type LoadState = "loading" | "error" | "loaded";
@@ -177,6 +179,9 @@ export default function ChecklistPage() {
         }
       />
 
+      {/* After the header, so this title is the one the tab keeps. */}
+      <DocumentTitle title="Signing checklist" />
+
       {/* Print-only heading: the screen header above is hidden in print. */}
       <div className="hidden print:mb-6 print:block">
         <p role="heading" aria-level={1} className="font-display text-h1 text-ink">{doc.title}</p>
@@ -201,10 +206,13 @@ export default function ChecklistPage() {
         <>
           <ExecutionSummary doc={doc} owners={owners} />
 
+          {/* None generated: a MOCK list for the type, marked as one. Never beside real steps. */}
+          {doc.executionSteps.filter((s) => s.applicable).length === 0 && <MockChecklistSteps doc={doc} />}
+
           {/* The sheet takes the full width; the record and the context
               sit beneath it in three even columns, so neither side of the
               page runs out before the other. */}
-          <div className="mt-6">
+          <div className="mt-8">
             <ExecutionChecklist
               steps={doc.executionSteps}
               owners={owners}
@@ -256,7 +264,7 @@ function ExecutionSummary({
   return (
     <section
       aria-label="Execution at a glance"
-      className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] print:hidden"
+      className="mt-8 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] print:hidden"
     >
       {/* How far, and what is next. */}
       <div className="rounded-card bg-surface p-6">
@@ -329,12 +337,11 @@ function ExecutionSummary({
               <dd className="mt-0.5">
                 {doc.signOff ? (
                   <>
-                    <span className="block truncate text-body font-medium text-ink">
+                    <span title={doc.signOff.advocate} className="block text-body font-medium text-ink [overflow-wrap:anywhere]">
                       {doc.signOff.advocate}
                     </span>
+                    <span className="block font-mono text-label text-muted-fg">{doc.signOff.enrolment}</span>
                     <span className="block text-label text-muted-fg">
-                      <span className="font-mono">{doc.signOff.enrolment}</span>
-                      {" · "}
                       {format(new Date(doc.signOff.at), "d MMM yyyy")}
                     </span>
                   </>
@@ -352,7 +359,7 @@ function ExecutionSummary({
                 {proof.length > 0 ? (
                   <ul className="space-y-0.5">
                     {proof.map((step) => (
-                      <li key={step.kind} className="truncate text-body font-medium text-ink">
+                      <li key={step.kind} title={step.evidence?.name} className="text-body font-medium text-ink [overflow-wrap:anywhere]">
                         {step.evidence?.name}
                       </li>
                     ))}
@@ -517,7 +524,7 @@ function ActivityTimeline({ trail }: { trail: ClientAuditEntry[] }) {
                         }
                       />
                       <time dateTime={entry.at} className="text-label tabular-nums text-muted-fg">
-                        {format(new Date(entry.at), "d MMM yyyy · HH:mm")}
+                        {format(new Date(entry.at), "d MMM yyyy · h:mm a")}
                       </time>
                     </div>
                     <p className="mt-2 text-body font-medium leading-snug text-ink">

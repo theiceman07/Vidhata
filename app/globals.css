@@ -31,6 +31,34 @@
     @apply bg-accent/[0.12] text-ink;
   }
 
+  /* On a dark or solid-colour surface the selection above is ink on ink and the
+     text vanishes. Every such surface (ink, night, accent and brand fills, the
+     ink grain band, the advocate marker) selects as paper with ink text. */
+  .bg-ink ::selection,
+  .bg-ink::selection,
+  .bg-ink\/85 ::selection,
+  .bg-ink\/85::selection,
+  .bg-night ::selection,
+  .bg-night::selection,
+  .bg-accent ::selection,
+  .bg-accent::selection,
+  .bg-accent\/90 ::selection,
+  .bg-accent\/90::selection,
+  .bg-accent\/80 ::selection,
+  .bg-accent\/80::selection,
+  .bg-brand ::selection,
+  .bg-brand::selection,
+  .bg-brand-deep ::selection,
+  .bg-brand-deep::selection,
+  .tile-grain-ink ::selection,
+  .tile-grain-ink::selection,
+  .bg-\[\#000000\] ::selection,
+  .bg-\[\#000000\]::selection,
+  [data-nav-tone="dark"] ::selection,
+  [data-nav-tone="dark"]::selection {
+    @apply bg-paper text-ink;
+  }
+
   /* One focus treatment everywhere. Keyboard users must be able to see
      where a decision is about to be taken. */
   :focus-visible {

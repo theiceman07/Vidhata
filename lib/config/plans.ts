@@ -1,5 +1,17 @@
 import type { ModelledContractType, PlanId } from "@/lib/types";
+import { CONTRACT_CATALOGUE, isListed, isUnmapped } from "@/lib/mock/intake-options.mock";
 import { rupees } from "./pricing";
+
+/**
+ * An agreement's name as the catalogue spells it (the owner's list, 27 Nov 2026), by catalogue id.
+ * The plans name agreements through this, so a plan can never list a type the catalogue lacks, or
+ * spell it differently (lib/config/plans.test.ts holds that).
+ */
+function agreement(id: string): string {
+  const entry = CONTRACT_CATALOGUE.find((e) => e.id === id);
+  if (!entry) throw new Error(`No agreement type "${id}" in the catalogue.`);
+  return entry.label;
+}
 
 /**
  * The plans (owner's call, 25 Nov 2026). They replace the three review tiers screening used to
@@ -46,7 +58,7 @@ export const PLANS: Plan[] = [
       "No advocate reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
     includes: ["AI drafting", "Basic review"],
     advocateReview: false,
-    agreements: ["NDA", "Letter of Intent", "Offer Letter", "Consultancy Agreement", "Basic Service Agreement"],
+    agreements: ["nda", "letter-of-intent", "offer-letter", "consultancy", "service-agreement"].map(agreement),
     turnaround: null,
   }),
   plan({
@@ -56,15 +68,9 @@ export const PLANS: Plan[] = [
     per: "per contract",
     includes: ["AI drafting", "Indian-law checks", "Advocate review"],
     advocateReview: true,
-    agreements: [
-      "NDA",
-      "SOW",
-      "Offer Letter",
-      "Confidentiality & IP Assignment",
-      "Consultancy Agreement",
-      "Vendor Agreement (MSME)",
-      "Service Agreement",
-    ],
+    agreements: ["nda", "sow", "offer-letter", "confidentiality-ip", "consultancy", "vendor", "service-agreement"].map(
+      agreement,
+    ),
     turnaround: null,
   }),
   plan({
@@ -74,15 +80,9 @@ export const PLANS: Plan[] = [
     per: "per contract",
     includes: ["Advanced customisation", "Indian-law checks", "Advocate review"],
     advocateReview: true,
-    agreements: [
-      "MSA",
-      "SLA",
-      "Employment Agreement",
-      "Sales Agreement",
-      "Partnership Deed",
-      "Data Processing Agreement",
-      "Employment Agreement with ESOP",
-    ],
+    agreements: ["msa", "sla", "employment", "sales-agreement", "partnership", "data-processing", "employment-esop"].map(
+      agreement,
+    ),
     turnaround: null,
   }),
   plan({
@@ -92,15 +92,24 @@ export const PLANS: Plan[] = [
     per: "per contract",
     includes: ["Complex drafting", "Detailed legal analysis", "Advocate review"],
     advocateReview: true,
-    agreements: [
-      "Founders' Agreement",
-      "Shareholders' Agreement",
-      "Term Sheet (Equity, CCPS, CCD)",
-      "Pre-Shareholder Agreement",
-    ],
+    agreements: ["cofounder", "shareholders", "term-sheet", "pre-shareholder"].map(agreement),
     turnaround: null,
   }),
 ];
+
+/**
+ * A plan's agreements as shown on pricing: each named as the catalogue names it, with `comingSoon`
+ * set where the backend has no code for it (lib/mock/intake-options.mock.ts, UNMAPPED_TYPES). Under
+ * the "hidden" setting of that flag, such a type is left out.
+ */
+export function agreementsShown(plan: Plan): { label: string; comingSoon: boolean }[] {
+  return plan.agreements.flatMap((label) => {
+    const entry = CONTRACT_CATALOGUE.find((e) => e.label === label);
+    if (!entry || !isListed(entry)) return [];
+    // The same flag /contracts reads: a type that cannot be drafted yet is "Coming soon" on both.
+    return [{ label, comingSoon: !entry.available || isUnmapped(entry) }];
+  });
+}
 
 /** The lowest price of a plan with an advocate's review, for "from ₹…" lines. */
 export function reviewedFrom(): Plan {
@@ -119,10 +128,10 @@ export function planLabel(plan: PlanId | null | undefined): string {
  * Standard; an MSA and an employment agreement in Business), so the two cannot drift.
  */
 const PLAN_AGREEMENT: Record<ModelledContractType, string[]> = {
-  nda: ["NDA"],
-  vendor: ["Vendor Agreement (MSME)"],
-  msa: ["MSA"],
-  employment: ["Employment Agreement"],
+  nda: [agreement("nda")],
+  vendor: [agreement("vendor")],
+  msa: [agreement("msa")],
+  employment: [agreement("employment")],
 };
 
 export function plansFor(type: ModelledContractType | "other"): Plan[] {

@@ -39,7 +39,7 @@ describe("reading a stored preview session", () => {
   });
 
   it("reads anything else as no session", () => {
-    for (const raw of ["admin", "{", "null", "[]", '{"role":"admin","at":1}', '{"role":"client"}', '{"role":"client","at":"x"}']) {
+    for (const raw of ["superuser", "{", "null", "[]", '{"role":"superuser","at":1}', '{"role":"client"}', '{"role":"client","at":"x"}']) {
       expect(readStoredSession(raw, now), raw).toEqual({ state: "none" });
     }
   });

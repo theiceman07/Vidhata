@@ -36,7 +36,7 @@ export default function LandingPage() {
             <div>
               <h2 className="font-display text-display text-ink">Questions, answered</h2>
               <p className="mt-6 text-lead text-muted-fg">
-                Vidhataa is in preview. Accounts are opened by invitation.
+                Vidhataa is in preview. Create an account to get started.
               </p>
             </div>
             <Faq />

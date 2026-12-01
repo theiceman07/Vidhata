@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
-import { PLANS } from "@/lib/config/plans";
+import { PLANS, agreementsShown } from "@/lib/config/plans";
 import { LISTED_CATALOGUE } from "@/lib/mock/intake-options.mock";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +52,11 @@ export function PricingTable() {
             <div className="mt-6 flex-1 border-t border-line pt-5">
               <p className="text-meta text-muted-fg">Agreements</p>
               <ul className="mt-2 space-y-1 text-body text-ink">
-                {plan.agreements.map((a) => (
-                  <li key={a}>{a}</li>
+                {agreementsShown(plan).map((a) => (
+                  <li key={a.label} className={a.comingSoon ? "text-muted-fg" : undefined}>
+                    {a.label}
+                    {a.comingSoon && <span className="ml-2 whitespace-nowrap text-meta">Coming soon</span>}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -63,7 +66,7 @@ export function PricingTable() {
 
       <div className={cn("mt-10 flex flex-col items-center gap-4 text-center")}>
         <Button asChild size="lg">
-          <Link href="/request-access">Request access</Link>
+          <Link href="/signup">Create account</Link>
         </Button>
         <p className="max-w-xl text-meta text-muted-fg">
           Vidhataa is in preview: no payment is taken, and {available} agreement types can be drafted today.{" "}

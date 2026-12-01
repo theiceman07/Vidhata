@@ -15,13 +15,16 @@ import {
   WhatHappensNext,
 } from "@/components/domain/document-context";
 import { CoveragePanel } from "@/components/domain/coverage-panel";
+import { getLayerRuns } from "@/lib/api/layers";
+import type { LayerRun } from "@/lib/layers";
 import { Assurances, StatusHero, StatusStrip } from "@/components/domain/status-hero";
 import { PaymentPanel } from "@/components/domain/payment-panel";
 import { ErrorState } from "@/components/shared/error-state";
 import { Icon } from "@/components/shared/icon";
 import { PipelineProgress } from "@/components/domain/pipeline-progress";
 import { UploadContractPanel } from "@/components/domain/upload-contract-panel";
-import { backendDataEnabled, uploadPathEnabled } from "@/lib/api/source";
+import { ClientDraft } from "@/components/domain/client-draft";
+import { backendDataEnabled, uploadPathEnabled, draftBackendEnabled } from "@/lib/api/source";
 import { ClientReader } from "@/components/document/client-reader";
 import { Provenance } from "@/components/document/provenance";
 import { ChangeRequests } from "@/components/document/change-requests";
@@ -52,8 +55,10 @@ const ORG = MOCK_CLIENT_ORG.id;
  *
  * No document reaches a client without a recorded advocate sign-off, so
  * what this page shows depends on where the document is. While the first
- * pass runs, its progress. While an advocate has it, where it is, but not the
- * draft and not who holds it. When the advocate needs something, exactly
+ * pass runs, its progress. While an advocate has it, where it is, but not who
+ * holds it. Lead's decision: the client may read the Drafting Agent's draft
+ * before sign-off (a document awaiting its draft), always under the "Draft for
+ * Advocate Settlement" banner. When the advocate needs something, exactly
  * what, on which clause. Once signed off, the settled document itself.
  *
  * Everything here is read from what a client is handed (a ClientDocument and
@@ -68,6 +73,8 @@ export default function DocumentPage() {
   const [doc, setDoc] = useState<ClientDocument | null>(null);
   const [trail, setTrail] = useState<ClientAuditEntry[]>([]);
   const [notes, setNotes] = useState<ClientSettlementNote[]>([]);
+  // What was recorded of each layer, or null when nothing was (or it could not be read: then none is claimed).
+  const [layers, setLayers] = useState<LayerRun[] | null>(null);
   const [state, setState] = useState<LoadState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -75,16 +82,18 @@ export default function DocumentPage() {
 
   /** The document and its trail, read together so they never disagree. */
   const read = useCallback(async () => {
-    const [result, entries, released] = await Promise.all([
+    const [result, entries, released, recorded] = await Promise.all([
       getClientDocument(ORG, params.id),
       getClientTrail(ORG, params.id),
       // Empty before the recorded sign-off, whatever the advocate has written.
       getClientSettlementNotes(ORG, params.id),
+      getLayerRuns(params.id).catch(() => null),
     ]);
     if (!result || !entries) throw new Error("Document not found.");
     setDoc(result);
     setTrail(entries);
     setNotes(released);
+    setLayers(recorded);
   }, [params.id]);
 
   const load = useCallback(async () => {
@@ -121,12 +130,9 @@ export default function DocumentPage() {
   useEffect(() => {
     if (!docId || state !== "loaded") return;
 
-    if (docStatus === "draft") {
-      // Real backend: nothing starts by itself; the client uploads the contract and asks for the review.
-      if (backendDataEnabled()) return;
-      startClientAnalysis(ORG, docId).then(setDoc).catch(failWith);
-      return;
-    }
+    // A document awaiting its draft waits on this page: the client reads the draft (mock) and sends it
+    // for review; nothing starts by itself.
+    if (docStatus === "draft") return;
 
     // Analysis completion is tracked in the data layer against a stored
     // analysisCompletesAt, so it resolves whether or not this page stays
@@ -184,13 +190,16 @@ export default function DocumentPage() {
     );
   }
 
+  // Real backend: no draft is made from the client's answers yet, so none is shown. The client may
+  // upload a contract to review when that path is on; otherwise there is nothing to submit.
   if (doc.status === "draft" && backendDataEnabled()) {
     return (
       <Frame>
+        <ClientDraft docId={doc.id} />
         {uploadPathEnabled() ? (
           <UploadContractPanel docId={doc.id} onReviewRequested={setDoc} />
-        ) : (
-          <p className="max-w-prose rounded-card bg-parchment p-6 text-body text-ink">
+        ) : draftBackendEnabled() ? null : (
+          <p className="mt-4 max-w-prose rounded-card bg-parchment p-6 text-body text-ink">
             Drafting from your answers isn&apos;t open yet. There is nothing to submit for now.
           </p>
         )}
@@ -198,7 +207,26 @@ export default function DocumentPage() {
     );
   }
 
-  if (doc.status === "analysing" || doc.status === "draft") {
+  // Mock: the sample draft, always under the Drafting Agent's banner. The client sends it for review.
+  if (doc.status === "draft") {
+    return (
+      <Frame>
+        <ClientDraft
+          docId={doc.id}
+          continuing={submitting}
+          onContinue={() => {
+            setSubmitting(true);
+            startClientAnalysis(ORG, doc.id)
+              .then(setDoc)
+              .catch(failWith)
+              .finally(() => setSubmitting(false));
+          }}
+        />
+      </Frame>
+    );
+  }
+
+  if (doc.status === "analysing") {
     return (
       <Frame>
         <PipelineProgress />
@@ -317,7 +345,7 @@ export default function DocumentPage() {
           <OnYourDesk currentId={doc.id} className="h-full" />
           <ActivityTile trail={trail} />
         </div>
-        <CoveragePanel doc={doc} collapsible />
+        <CoveragePanel doc={doc} layers={layers} collapsible />
       </div>
     </Frame>
   );
