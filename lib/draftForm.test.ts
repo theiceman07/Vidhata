@@ -115,3 +115,27 @@ describe("baseline fixes (Poornaa, 1 Dec)", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("brief and State prefill (Poornaa, 1 Dec)", () => {
+  it("reads one-way or mutual only when the brief is clear", async () => {
+    const { briefHints } = await import("@/lib/draftForm");
+    expect(briefHints("A one-way NDA for our pitch").mutual).toBe(false);
+    expect(briefHints("Mutual NDA with a partner").mutual).toBe(true);
+    expect(briefHints("one-way, or maybe mutual").mutual).toBeUndefined();
+    expect(briefHints("an NDA").mutual).toBeUndefined();
+  });
+  it("reads a single clear start date", async () => {
+    const { briefHints } = await import("@/lib/draftForm");
+    expect(briefHints("start on 15 December 2026").effectiveDate).toBe("2026-12-15");
+    expect(briefHints("1st January 2027 or 2 February 2027").effectiveDate).toBeUndefined();
+  });
+  it("suggests the city for the wizard's State and applies the brief", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    const { saveDraftPrefill, draftFormWithPrefill } = await import("@/lib/draftForm");
+    saveDraftPrefill("d2", { state: "Tamil Nadu", effectiveDate: "2026-12-15", mutual: false });
+    const f = draftFormWithPrefill("d2");
+    expect([f.seat, f.effective_date, f.mutual]).toEqual(["Chennai", "2026-12-15", false]);
+    vi.unstubAllGlobals();
+  });
+});
