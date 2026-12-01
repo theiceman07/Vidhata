@@ -32,6 +32,9 @@
         "components/domain/pipeline-progress.tsx",
         "components/domain/summary-view.tsx",
         "components/domain/upload-contract-panel.tsx",
+        "components/domain/client-draft-live.tsx",
+        "components/domain/drafting-output.tsx",
+        "components/domain/draft-copy.tsx",
         "components/domain/version-history.tsx",
         "components/marketing/deal-prompt.tsx"
       ],

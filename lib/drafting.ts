@@ -1,0 +1,222 @@
+/**
+ * The Drafting Agent's call and answer, as agreed with Poornaa (Claude outputs/integration-contract-draft-2026-11-29.md,
+ * section 1a): POST /documents/{doc_id}/draft. Synchronous; works in `drafted` or `revision_in_progress`;
+ * saves a version when `preview` is false and does not change the document state.
+ *
+ * The exact key names inside `markers`, `questions`, `skipped` and `report` are the contract's
+ * "full list in Poornaa's doc"; the shapes here are the frontend's reading of them and are the one
+ * place to change when that list is in hand.
+ */
+
+export interface DraftRequest {
+  disclosing_party: string;
+  receiving_party: string;
+  /** ISO date, YYYY-MM-DD. */
+  effective_date: string;
+  term_months: number;
+  /** The deal city. It also sets the State for stamp duty. */
+  seat: string;
+  /** NDAs only. */
+  mutual?: boolean;
+  /** Every other answer, keyed by the slot name from `questions`. The stamp-duty State comes from `seat` only. */
+  terms?: Record<string, string>;
+  /** True while the client answers questions (nothing saved); false saves a version. */
+  preview?: boolean;
+}
+
+export type StampStatus = "verified" | "check" | "to_be_confirmed" | "not_mapped" | "no_state" | "no_map";
+
+export interface StampDuty {
+  state: string | null;
+  status: StampStatus;
+  article: string | null;
+  duty: string | null;
+  source: string | null;
+  message: string | null;
+}
+
+export interface DraftClause {
+  clause_no: string;
+  heading: string;
+  text: string;
+  source_tier: string;
+}
+
+export interface DraftQuestion {
+  /** The slot name: the key to answer it under in `terms`. */
+  slot: string;
+  prompt: string;
+}
+
+export interface DraftQuestionGroup {
+  /** One of QUESTION_TOPICS, as the backend writes it. The screen shows it as given and adds no label of its own. */
+  topic: string;
+  questions: DraftQuestion[];
+}
+
+/** The backend's question topics, in the order it gives them. The screen reads `topic` as sent; this list is for the mock and the tests. */
+export const QUESTION_TOPICS = [
+  "Parties and the business",
+  "Money and payment",
+  "Scope and performance",
+  "Shares, vesting and transfers",
+  "Intellectual property and confidentiality",
+  "Term and termination",
+  "Disputes and signing",
+  "Other terms",
+] as const;
+
+export interface MarkerCounts {
+  to_be_confirmed: number;
+  default: number;
+  advocate: number;
+}
+
+/** A clause card left out, with why. The backend sends no heading: the reason says it, e.g. "optional clause: 'personal_data_shared' not given for this deal". */
+export interface SkippedClause {
+  card_id: string;
+  reason: string;
+}
+
+/** HTTP 200. */
+export interface DraftResult {
+  /** The full draft, markers intact. */
+  text: string;
+  /** The banner: "Draft for Advocate Settlement ...". */
+  draft_label: string;
+  clauses: DraftClause[];
+  /** Open blanks, grouped by topic. */
+  questions: DraftQuestionGroup[];
+  stamp_duty: StampDuty;
+  markers: MarkerCounts;
+  /** True only when no marker is left. */
+  complete: boolean;
+  skipped: SkippedClause[];
+  /** Short plain lines for the advocate, e.g. "NDA-09: check '...'", "Cross-reference: ...". Shown as written. */
+  notes: string[];
+  report: string | null;
+  /** Null when nothing was saved. */
+  version_no: number | null;
+  saved: boolean;
+}
+
+/**
+ * Every error body from /draft is wrapped in `detail`. Three shapes, for 422 and 409:
+ *  - "validation": FastAPI's own, for a missing or out-of-range field: `{ detail: [{ loc, msg }] }`.
+ *  - "refused": ours, `{ detail: { message, issues } }`, for details that are valid but wrong ("Please correct
+ *    the deal details.") or a draft that cannot be released ("The draft could not be released for review.").
+ *  - "text": `{ detail: "text" }`, for "contract type not available" (422) and the state conflict (409).
+ * None carries any draft text. The screen shows the response's own words; it supplies none.
+ */
+export interface ValidationDetail {
+  /** Where the error is, e.g. ["body", "term_months"]. */
+  loc: (string | number)[];
+  msg: string;
+}
+
+export type DraftRefusal =
+  | { kind: "validation"; detail: ValidationDetail[] }
+  | { kind: "refused"; message: string; issues: string[] }
+  | { kind: "text"; text: string };
+
+export type DraftErrorStatus = 422 | 409;
+
+export type DraftOutcome =
+  | { ok: true; result: DraftResult }
+  | { ok: false; status: DraftErrorStatus; refusal: DraftRefusal };
+
+/**
+ * Reads the body of a 422 or 409 into one of the three shapes, or null when it is none of them (then
+ * the caller treats it as a failure, not as a refusal it can draw). Only the wrapped `detail` is read:
+ * a top-level `{ message, issues }` is not a shape.
+ */
+export function readRefusal(body: unknown): DraftRefusal | null {
+  if (typeof body !== "object" || body === null) return null;
+  const detail = (body as Record<string, unknown>).detail;
+  if (typeof detail === "string") return detail.trim() ? { kind: "text", text: detail } : null;
+  if (Array.isArray(detail)) {
+    const out: ValidationDetail[] = [];
+    for (const d of detail) {
+      if (typeof d !== "object" || d === null) return null;
+      const { loc, msg } = d as Record<string, unknown>;
+      if (!Array.isArray(loc) || typeof msg !== "string") return null;
+      out.push({ loc: loc.filter((x): x is string | number => typeof x === "string" || typeof x === "number"), msg });
+    }
+    return { kind: "validation", detail: out };
+  }
+  if (typeof detail === "object" && detail !== null) {
+    const { message, issues } = detail as Record<string, unknown>;
+    if (typeof message !== "string") return null;
+    return { kind: "refused", message, issues: Array.isArray(issues) ? issues.filter((i): i is string => typeof i === "string") : [] };
+  }
+  return null;
+}
+
+/** The field a validation error is about: its `loc` without the leading "body", joined with dots ("term_months"). Empty when there is none. */
+export function fieldOfLoc(loc: readonly (string | number)[]): string {
+  const parts = loc[0] === "body" ? loc.slice(1) : loc;
+  return parts.join(".");
+}
+
+// ---------------------------------------------------------------------------- markers
+
+export type MarkerKind = "to_be_confirmed" | "default" | "advocate";
+
+/** The same three markers as the backend's MARKER_RE (drafting/guard.py), with the text after the colon. */
+export const MARKER_RE = /\[\[(TO BE CONFIRMED|DEFAULT|ADVOCATE)(?::([^\[\]\n]{0,200}))?\]\]/g;
+
+const KIND_OF: Record<string, MarkerKind> = {
+  "TO BE CONFIRMED": "to_be_confirmed",
+  DEFAULT: "default",
+  ADVOCATE: "advocate",
+};
+
+export type DraftSegment =
+  | { kind: "text"; text: string }
+  | { kind: "marker"; marker: MarkerKind; raw: string; detail: string };
+
+/** Splits a draft into plain text and markers, keeping every character: joining `raw`/`text` gives the input back. */
+export function segmentDraft(text: string): DraftSegment[] {
+  const out: DraftSegment[] = [];
+  let last = 0;
+  for (const m of text.matchAll(MARKER_RE)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push({ kind: "text", text: text.slice(last, at) });
+    out.push({ kind: "marker", marker: KIND_OF[m[1]], raw: m[0], detail: (m[2] ?? "").trim() });
+    last = at + m[0].length;
+  }
+  if (last < text.length) out.push({ kind: "text", text: text.slice(last) });
+  return out;
+}
+
+export function countMarkers(text: string): MarkerCounts {
+  const counts: MarkerCounts = { to_be_confirmed: 0, default: 0, advocate: 0 };
+  for (const s of segmentDraft(text)) if (s.kind === "marker") counts[s.marker] += 1;
+  return counts;
+}
+
+export const MARKER_LABEL: Record<MarkerKind, string> = {
+  to_be_confirmed: "To be confirmed",
+  default: "Default",
+  advocate: "Advocate",
+};
+
+// ---------------------------------------------------------------------------- stamp duty
+
+export type StampDutyView =
+  | { kind: "figures"; article: string; duty: string; source: string | null; advocateToConfirm: boolean }
+  | { kind: "message"; message: string | null };
+
+/**
+ * What the stamp-duty panel may show. Article and duty appear only for `verified`, or for `check`
+ * marked "advocate to confirm", and only when the row has both. For the other four statuses the row's
+ * `message` is shown instead, whatever else the row carries: a figure on a `to_be_confirmed` row is
+ * not drawn. A figure the row does not have is never filled in.
+ */
+export function stampDutyView(sd: StampDuty): StampDutyView {
+  const showsFigures = sd.status === "verified" || sd.status === "check";
+  if (showsFigures && sd.article && sd.duty) {
+    return { kind: "figures", article: sd.article, duty: sd.duty, source: sd.source, advocateToConfirm: sd.status === "check" };
+  }
+  return { kind: "message", message: sd.message?.trim() || null };
+}
