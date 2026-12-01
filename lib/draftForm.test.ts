@@ -1,0 +1,95 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PARTY_ROLES, asksMutual, buildDraftRequest, draftFormReady, emptyDraftForm, questionsToAsk } from "@/lib/draftForm";
+import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
+
+const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), "utf8");
+
+function filled() {
+  const f = emptyDraftForm();
+  f.first = { name: "Anaya Textiles Pvt Ltd", type: "company", address: "12 MG Road, Mumbai" };
+  f.second = { name: "Ravi Kumar", type: "individual", address: "" };
+  f.effective_date = "2026-12-15";
+  f.term_months = "24";
+  f.seat = "Mumbai";
+  return f;
+}
+
+describe("the draft form, per contract", () => {
+  it("names the parties for the contract: Buyer and Supplier for the Vendor agreement", () => {
+    expect(PARTY_ROLES.vendor).toEqual({ first: "Buyer", second: "Supplier" });
+    expect(PARTY_ROLES.nda.first).toBe("Disclosing party");
+    expect(PARTY_ROLES.other).toEqual({ first: "First party", second: "Second party" });
+  });
+
+  it("asks 'mutual' for an NDA only, and sends it for an NDA only", () => {
+    expect(asksMutual("nda")).toBe(true);
+    for (const t of ["vendor", "msa", "employment", "other"] as const) {
+      expect(asksMutual(t)).toBe(false);
+      expect(buildDraftRequest(filled(), t, {})).not.toHaveProperty("mutual");
+    }
+    expect(buildDraftRequest(filled(), "nda", {}).mutual).toBe(true);
+  });
+
+  it("sends each party as a company or an individual, with the address when given", () => {
+    const r = buildDraftRequest(filled(), "vendor", {});
+    expect(r.disclosing_party).toBe("Anaya Textiles Pvt Ltd");
+    expect(r.receiving_party).toBe("Ravi Kumar");
+    expect(r.terms).toEqual({ party_a_type: "company", party_b_type: "individual", party_a_address: "12 MG Road, Mumbai" });
+  });
+
+  it("is always a preview", () => {
+    expect(buildDraftRequest(filled(), "nda", {}).preview).toBe(true);
+  });
+
+  it("sends answered questions under their slot, and leaves blank ones out so they stay open", () => {
+    const r = buildDraftRequest(filled(), "vendor", { notice_days: " 60 ", purpose: "  ", party_a_type: "individual" });
+    expect(r.terms?.notice_days).toBe("60");
+    expect(r.terms).not.toHaveProperty("purpose");
+    // The form's own party fields win over an answer of the same slot.
+    expect(r.terms?.party_a_type).toBe("company");
+  });
+
+  it("needs both names, a date, a term from 1 to 120 and a city; addresses are optional", () => {
+    expect(draftFormReady(filled())).toBe(true);
+    const f = filled();
+    f.term_months = "0";
+    expect(draftFormReady(f)).toBe(false);
+    expect(draftFormReady(emptyDraftForm())).toBe(false);
+  });
+
+  it("does not ask again what the form already asks", () => {
+    const groups = questionsToAsk([
+      { topic: "Parties and the business", questions: [{ slot: "party_a_address", prompt: "Address?" }] },
+      { topic: "Money and payment", questions: [{ slot: "fee", prompt: "Fee?" }] },
+    ]);
+    expect(groups).toEqual([{ topic: "Money and payment", questions: [{ slot: "fee", prompt: "Fee?" }] }]);
+  });
+});
+
+describe("markers and notes", () => {
+  it("highlights a long ADVOCATE marker (over 200 characters), as in NDA 18.2 and Vendor 25.2", () => {
+    const long = "x".repeat(450);
+    const segs = segmentDraft(`Before [[ADVOCATE: ${long}]] after`);
+    expect(segs.map((s) => s.kind)).toEqual(["text", "marker", "text"]);
+    expect(MARKER_RE.source).toContain("{0,2000}");
+  });
+
+  it("keeps the screen-reader label out of copied text", () => {
+    expect(read("components", "domain", "drafting-output.tsx")).toMatch(/className="sr-only" data-copy-skip/);
+    expect(read("components", "domain", "draft-copy.tsx")).toContain('querySelectorAll("[data-copy-skip]")');
+  });
+
+  it("shows notes in plain words, without card codes or internal keys", () => {
+    expect(plainNote("VEN-04: check 'notice period' against the order")).toBe("Check 'notice period' against the order");
+    expect(plainNote("NDA-09a: source not yet confirmed")).toBe("Source not yet confirmed");
+    expect(plainNote("hr_stamp|Stamp duty is set by the State")).toBe("Stamp duty is set by the State");
+    expect(plainNote("Cross-reference: clause 6 is named in clause 1")).toBe("Cross-reference: clause 6 is named in clause 1");
+  });
+
+  it("puts stamp duty above the draft", () => {
+    const src = read("components", "domain", "drafting-output.tsx");
+    expect(src.indexOf("<StampDutyPanel result={result} />")).toBeLessThan(src.indexOf('aria-labelledby="draft-clauses"'));
+  });
+});

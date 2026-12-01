@@ -33,6 +33,10 @@ export interface StampDuty {
   duty: string | null;
   source: string | null;
   message: string | null;
+  /** Whether e-stamping is available or required in the State, as the row says it. */
+  e_stamping?: string | null;
+  /** Whether the document must be registered, as the row says it. */
+  registration?: string | null;
 }
 
 export interface DraftClause {
@@ -46,6 +50,14 @@ export interface DraftQuestion {
   /** The slot name: the key to answer it under in `terms`. */
   slot: string;
   prompt: string;
+  /** "yes_no", "choice" or "value", as the server sends it. Anything else is asked as a value. */
+  kind?: string;
+  /** The choices for a "choice" question. */
+  options?: string[];
+  /** The clause card's default, used in the draft (as a DEFAULT marker) until the client answers. */
+  default?: string | null;
+  /** "missing" (nothing in the draft yet) or "default" (the card's default is in the draft). */
+  status?: string;
 }
 
 export interface DraftQuestionGroup {
@@ -162,8 +174,12 @@ export function fieldOfLoc(loc: readonly (string | number)[]): string {
 
 export type MarkerKind = "to_be_confirmed" | "default" | "advocate";
 
-/** The same three markers as the backend's MARKER_RE (drafting/guard.py), with the text after the colon. */
-export const MARKER_RE = /\[\[(TO BE CONFIRMED|DEFAULT|ADVOCATE)(?::([^\[\]\n]{0,200}))?\]\]/g;
+/**
+ * The three markers of the backend's MARKER_RE (drafting/guard.py), with the text after the colon.
+ * The backend caps the text at 200 characters; some library markers run longer (NDA 18.2, Vendor 25.2),
+ * so the screen reads up to 2,000 and still highlights them. Display only: the counts come from the server.
+ */
+export const MARKER_RE = /\[\[(TO BE CONFIRMED|DEFAULT|ADVOCATE)(?::([^\[\]\n]{0,2000}))?\]\]/g;
 
 const KIND_OF: Record<string, MarkerKind> = {
   "TO BE CONFIRMED": "to_be_confirmed",
@@ -219,4 +235,17 @@ export function stampDutyView(sd: StampDuty): StampDutyView {
     return { kind: "figures", article: sd.article, duty: sd.duty, source: sd.source, advocateToConfirm: sd.status === "check" };
   }
   return { kind: "message", message: sd.message?.trim() || null };
+}
+
+// ---------------------------------------------------------------------------- notes
+
+/**
+ * A note for the screen, in plain words: the card code in front ("VEN-04: ", "NDA-09a: ") and
+ * internal keys ("hr_stamp|") are taken out; the rest is the server's own wording.
+ */
+export function plainNote(note: string): string {
+  let n = note.replace(/^\s*[A-Z]{2,8}-\d+[A-Za-z]?\s*:\s*/, "");
+  n = n.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\|\s*/g, "");
+  n = n.replace(/\s{2,}/g, " ").trim();
+  return n ? n[0].toUpperCase() + n.slice(1) : n;
 }
