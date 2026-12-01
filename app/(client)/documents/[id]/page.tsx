@@ -20,6 +20,7 @@ import { CoveragePanel } from "@/components/domain/coverage-panel";
 import { Assurances, StatusHero, StatusStrip } from "@/components/domain/status-hero";
 import { PaymentPanel } from "@/components/domain/payment-panel";
 import { ErrorState } from "@/components/shared/error-state";
+import { SampleReviewBanner } from "@/components/domain/sample-review-banner";
 import { Icon } from "@/components/shared/icon";
 import { PipelineProgress } from "@/components/domain/pipeline-progress";
 import { UploadContractPanel } from "@/components/domain/upload-contract-panel";
@@ -297,6 +298,7 @@ export default function DocumentPage() {
 
       {/* The state, who has the move and what comes next lead the page. */}
       <StatusStrip doc={doc} />
+      {doc.sampleReview && <SampleReviewBanner />}
 
       {/* The move in hand beside who holds the document; then the plan, the record and the checks, each a tile. */}
       <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_288px] min-[1100px]:grid-cols-[minmax(0,1fr)_336px] [&>*]:min-w-0">
@@ -452,6 +454,7 @@ function AiDraftDocument({ doc, trail }: { doc: ClientDocument; trail: ClientAud
           <span className="font-semibold">Not reviewed.</span> {AI_DRAFT_NOTICE_BODY}
         </p>
       </div>
+      {doc.sampleReview && <SampleReviewBanner />}
       <ClientReader
         doc={doc}
         trail={trail}
