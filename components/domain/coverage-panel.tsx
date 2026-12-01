@@ -1,10 +1,11 @@
-import { Tick } from "@/components/shared/tick";
 import { Icon } from "@/components/shared/icon";
 import { ContextPanel } from "@/components/domain/document-context";
 import { CalmDisclosure, useCalm } from "@/components/domain/calm";
 import { cn } from "@/lib/utils";
-import { COVERAGE, layersRun } from "@/lib/coverage";
-import { PIPELINE_LAYERS, type ClientDocument } from "@/lib/types";
+import { COVERAGE } from "@/lib/coverage";
+import { LayersPanel } from "@/components/domain/layers-panel";
+import { summariseLayers, layerNote, LAYER_STATUS_LABEL, type LayerRun } from "@/lib/layers";
+import type { ClientDocument } from "@/lib/types";
 
 /**
  * What this document was checked against.
@@ -18,23 +19,24 @@ import { PIPELINE_LAYERS, type ClientDocument } from "@/lib/types";
  */
 export function CoveragePanel({
   doc,
+  layers,
   className,
   collapsible = false,
 }: {
   doc: Pick<ClientDocument, "status" | "version" | "clauses" | "otherClauseCount">;
+  /** What was recorded of each layer on this draft, or null when nothing was. Never worked out from the status. */
+  layers: readonly LayerRun[] | null;
   className?: string;
   collapsible?: boolean;
 }) {
-  const ran = layersRun(doc);
   const clauseCount = doc.clauses.length + doc.otherClauseCount;
   const calm = useCalm();
-  // A layer that ran on nothing did not check anything: say so, never "all layers ran".
-  const intro =
-    ran.length === 0
+  // Said only from what was recorded: "all layers ran" needs all seven recorded as run and a draft with clauses.
+  const intro = !layers
+    ? doc.status === "draft" || doc.status === "analysing"
       ? "The first pass has not run yet."
-      : clauseCount === 0
-        ? `Draft ${doc.version} has no clauses yet, so there was nothing for the layers to check. The full pipeline runs again on every revision.`
-        : `All ${ran.length} layers ran on the ${clauseCount} clauses of Draft ${doc.version}. The full pipeline runs again on every revision.`;
+      : `Which layers ran on Draft ${doc.version} is not recorded yet.`
+    : `Draft ${doc.version}: ${summariseLayers(layers, clauseCount).text}`;
 
   if (calm) {
     // One open section: a strong rule, the heading with its intro line, then
@@ -65,13 +67,15 @@ export function CoveragePanel({
         )}
       >
         <div className="grid pb-2 md:grid-cols-3 md:divide-x md:divide-calm-divider">
-          {ran.length > 0 && (
-            <CalmColumn number="01" title="Layers that ran" note="A tick means the layer ran on this draft.">
+          {layers && (
+            <CalmColumn number="01" title="Layers" note="What was recorded of each layer on this draft.">
               <ol className="space-y-1.5">
-                {ran.map((layer) => (
-                  <li key={layer} className="flex items-center gap-2.5 text-meta leading-5 text-calm-ink">
-                    <Tick state="done" size="sm" className="!bg-calm-success" />
-                    <span>{PIPELINE_LAYERS[layer].name}</span>
+                {layers.map((l) => (
+                  <li key={l.layer} className="flex flex-wrap items-center gap-x-2.5 text-meta leading-5 text-calm-ink">
+                    <span className="tabular-nums text-calm-secondary">{l.layer}</span>
+                    <span>{l.name}</span>
+                    <span className="text-calm-secondary">{LAYER_STATUS_LABEL[l.status]}</span>
+                    {layerNote(l) && <span className="basis-full text-calm-secondary">{layerNote(l)}</span>}
                   </li>
                 ))}
               </ol>
@@ -108,25 +112,11 @@ export function CoveragePanel({
         {intro}
       </p>
 
-      {/* The pipeline as one strip, then what it checked and what it did not.
-          A tick means a layer ran on this draft, not that a clause passed it. */}
-      {ran.length > 0 && (
+      {/* The layers as a list of what was recorded, then what was checked and what was not. */}
+      {layers && (
         <div className="mt-5">
-          <p className="text-label font-medium text-muted">Layers that ran</p>
-          <ol className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-7">
-            {ran.map((layer) => (
-              <li key={layer} className="flex flex-col gap-2 rounded-control bg-surface p-3">
-                <span className="flex items-center justify-between">
-                  <span className="text-label tabular-nums text-muted-fg">Layer {layer}</span>
-                  <Tick state="done" size="sm" />
-                </span>
-                <span className="text-meta font-medium leading-snug text-ink">
-                  {PIPELINE_LAYERS[layer].name}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-label text-muted-fg">A tick means the layer ran on this draft.</p>
+          <p className="text-label font-medium text-muted">Layers</p>
+          <LayersPanel layers={layers} clauseCount={clauseCount} showSummary={false} className="mt-2" />
         </div>
       )}
 

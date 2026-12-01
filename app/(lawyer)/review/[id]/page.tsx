@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ReviewLayers } from "@/components/domain/review-layers";
+import { getLayerRuns } from "@/lib/api/layers";
+import type { LayerRun } from "@/lib/layers";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Tick } from "@/components/shared/tick";
@@ -47,6 +50,8 @@ export default function ReviewPage() {
   const router = useRouter();
   const initialFindingId = useSearchParams().get("finding");
   const [doc, setDoc] = useState<ContractDocument | null>(null);
+  // What was recorded of each layer on this draft, or null (none recorded, or unreadable: then none is claimed).
+  const [layerRuns, setLayerRuns] = useState<LayerRun[] | null>(null);
   const [state, setState] = useState<LoadState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,7 +66,7 @@ export default function ReviewPage() {
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const [result, profile, ownNotes, drafts] = await Promise.all([
+      const [result, profile, ownNotes, drafts, recorded] = await Promise.all([
         getDocumentForReview(params.id),
         notAvailableInBackend()
           ? Promise.resolve({
@@ -75,6 +80,7 @@ export default function ReviewPage() {
         notAvailableInBackend()
           ? Promise.resolve([])
           : getDocumentVersions(params.id),
+        getLayerRuns(params.id).catch(() => null),
       ]);
       if (!result) throw new Error("Document not found.");
       setDoc(result);
@@ -82,6 +88,7 @@ export default function ReviewPage() {
       setDeclaredConflicts(profile.declaredConflicts);
       setNotes(ownNotes);
       setVersions(drafts);
+      setLayerRuns(recorded);
       setState("loaded");
     } catch (err) {
       setErrorMessage(
@@ -409,6 +416,14 @@ export default function ReviewPage() {
               Signed off by {doc.advocate?.name}
             </span>
           ) : undefined
+        }
+        layers={
+          <ReviewLayers
+            layers={layerRuns}
+            clauseCount={doc.clauses.length}
+            draft={doc.version}
+            sample={!backendDataEnabled()}
+          />
         }
         commands={commands}
         initialFindingId={initialFindingId}

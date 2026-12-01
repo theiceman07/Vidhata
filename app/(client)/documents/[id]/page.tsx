@@ -1,6 +1,8 @@
 "use client";
 
 import { AI_DRAFT_NOTICE_BODY } from "@/lib/config/plans";
+import { getLayerRuns } from "@/lib/api/layers";
+import type { LayerRun } from "@/lib/layers";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
@@ -67,6 +69,7 @@ export default function DocumentPage() {
   // Promise, and this is a client component.
   const params = useParams<{ id: string }>();
   const [doc, setDoc] = useState<ClientDocument | null>(null);
+  const [layers, setLayers] = useState<LayerRun[] | null>(null);
   const [trail, setTrail] = useState<ClientAuditEntry[]>([]);
   const [notes, setNotes] = useState<ClientSettlementNote[]>([]);
   const [state, setState] = useState<LoadState>("loading");
@@ -76,16 +79,18 @@ export default function DocumentPage() {
 
   /** The document and its trail, read together so they never disagree. */
   const read = useCallback(async () => {
-    const [result, entries, released] = await Promise.all([
+    const [result, entries, released, recorded] = await Promise.all([
       getClientDocument(ORG, params.id),
       getClientTrail(ORG, params.id),
       // Empty before the recorded sign-off, whatever the advocate has written.
       getClientSettlementNotes(ORG, params.id),
+      getLayerRuns(params.id).catch(() => null),
     ]);
     if (!result || !entries) throw new Error("Document not found.");
     setDoc(result);
     setTrail(entries);
     setNotes(released);
+    setLayers(recorded);
   }, [params.id]);
 
   const load = useCallback(async () => {
@@ -320,7 +325,7 @@ export default function DocumentPage() {
           <OnYourDesk currentId={doc.id} className="h-full" />
           <ActivityTile trail={trail} />
         </div>
-        <CoveragePanel doc={doc} collapsible />
+        <CoveragePanel doc={doc} layers={layers} collapsible />
       </div>
     </Frame>
   );

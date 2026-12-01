@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { planLabel } from "@/lib/config/plans";
 import { cn } from "@/lib/utils";
+import { ResizeHandle, useStoredSize } from "./resize-handle";
 import { Icon, type IconName } from "@/components/shared/icon";
 import { Tick } from "@/components/shared/tick";
 import {
@@ -70,6 +71,7 @@ export function DocumentWorkspace({
   aside,
   tabs,
   companion,
+  layers,
   commands,
   initialFindingId = null,
   initialClause = null,
@@ -116,6 +118,11 @@ export function DocumentWorkspace({
     goToClause: (clauseNumber: string) => void;
     openFinding: (findingId: string) => void;
   }) => React.ReactNode;
+  /**
+   * What each pipeline layer did on this draft (ReviewLayers), folded under the advocate's status
+   * strip. Read only on the advocate's side, whatever is passed.
+   */
+  layers?: React.ReactNode;
   /** Page-level commands for the palette, e.g. sign off. */
   commands?: PaletteCommand[];
   /** Open on this finding, e.g. when arriving from a sign-off blocker. */
@@ -218,6 +225,22 @@ export function DocumentWorkspace({
   const panelOpenRef = useRef(false);
   panelOpenRef.current = panel !== null;
 
+  // Desktop only: the widths of the clauses column and of the right column, kept in this browser.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const [leftW, setLeftW] = useStoredSize("vidhata.review.leftWidth");
+  const [rightW, setRightW] = useStoredSize("vidhata.review.rightWidth");
+  const [resizing, setResizing] = useState(false);
+  const MIN_READING = 480;
+  const gridWidth = () => gridRef.current?.clientWidth ?? 0;
+  const leftNow = () => leftRef.current?.getBoundingClientRect().width ?? 0;
+  const rightEl = () => (panel ? panelRef.current : assistantRef.current);
+  const rightNow = () => {
+    const w = rightEl()?.getBoundingClientRect().width ?? 0;
+    return w > 0 ? w : null;
+  };
+
   const scrollToClause = useCallback(
     (clauseId: string, opensPanel = false) => {
       setActiveClauseId(clauseId);
@@ -258,6 +281,23 @@ export function DocumentWorkspace({
       if (clause) scrollToClause(clause.id, !panelOpenRef.current);
     },
     [doc.clauses, scrollToClause, activeScope, showAll],
+  );
+
+  // A "Before sign-off" chip: open the finding, carry the document to it, then put keyboard focus on it.
+  const goToFinding = useCallback(
+    (findingId: string) => {
+      selectFinding(findingId);
+      window.setTimeout(() => {
+        const clauseId = doc.clauses.find((c) => c.findingIds.includes(findingId))?.id;
+        const target =
+          document.querySelector<HTMLElement>(`[data-finding="${findingId}"]`) ??
+          (clauseId ? document.getElementById(`clause-${clauseId}`) : null);
+        if (!target) return;
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }, 450);
+    },
+    [selectFinding, doc.clauses],
   );
 
   const changeShowAll = useCallback(
@@ -526,7 +566,7 @@ export function DocumentWorkspace({
                       ? `All ${view.findings.length} findings ${scoped ? "in this round " : ""}settled`
                       : `${unsettled.length} of ${view.findings.length} findings ${scoped ? "in this round " : ""}undecided`}
                 </span>
-                {(unsettled.length > 0 || doc.status === "ai_draft") && <SeverityCounts counts={counts} />}
+                {(unsettled.length > 0 || doc.status === "ai_draft") && <SeverityCounts counts={counts} labelled />}
               </span>
             )}
 
@@ -546,15 +586,15 @@ export function DocumentWorkspace({
                 ) : (
                   <>
                     <span className="text-meta text-muted-fg">
-                      Before sign-off:
+                      Before sign-off · {blockers.length} open
                     </span>
                     {blockers.slice(0, 3).map((b) =>
                       b.findingId ? (
                         <button
                           key={b.label}
                           type="button"
-                          onClick={() => selectFinding(b.findingId as string)}
-                          className="rounded-full border border-line bg-paper px-3 py-1 text-meta text-ink transition-colors hover:border-muted-fg/50"
+                          onClick={() => goToFinding(b.findingId as string)}
+                          className="rounded-full border border-line bg-paper px-3 py-1 text-meta text-ink transition-colors hover:border-muted-fg/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
                           {b.label}
                         </button>
@@ -665,6 +705,7 @@ export function DocumentWorkspace({
               {statusStrip}
             </div>
           )}
+          {role === "advocate" && layers}
 
           {notices.map((text) => (
             <div
@@ -703,20 +744,70 @@ export function DocumentWorkspace({
         </div>
 
         <div
+          ref={gridRef}
+          style={
+            {
+              "--wl": leftW !== null ? `${leftW}px` : "clamp(220px,20%,264px)",
+              "--wr-lg": panel ? (rightW !== null ? `${rightW}px` : "clamp(320px,30%,400px)") : "0px",
+              "--wr-xl":
+                panel || companion
+                  ? rightW !== null
+                    ? `${rightW}px`
+                    : panel
+                      ? "clamp(320px,30%,400px)"
+                      : "clamp(300px,28%,380px)"
+                  : "0px",
+            } as CSSProperties
+          }
           className={cn(
-            "grid transition-[grid-template-columns] duration-200 ease-out motion-reduce:transition-none lg:min-h-0 lg:flex-1",
+            "relative grid transition-[grid-template-columns] duration-200 ease-out motion-reduce:transition-none lg:min-h-0 lg:flex-1",
+            resizing && "transition-none",
             // The reader gets the room: about a fifth for the clauses, a little over a
             // quarter for the assistant or the finding, the rest for the text. The
             // assistant sits beside the text only from xl; narrower, it is a drawer.
-            panel
-              ? "lg:grid-cols-[clamp(220px,20%,264px)_minmax(0,1fr)_clamp(320px,30%,400px)]"
-              : companion
-                ? "lg:grid-cols-[clamp(220px,20%,264px)_minmax(0,1fr)_0px] xl:grid-cols-[clamp(220px,20%,264px)_minmax(0,1fr)_clamp(300px,28%,380px)]"
-                : "lg:grid-cols-[clamp(220px,20%,264px)_minmax(0,1fr)_0px]",
+            // From lg the two side columns can be dragged (the --wl and --wr-* widths).
+            "lg:grid-cols-[var(--wl)_minmax(0,1fr)_var(--wr-lg)] xl:grid-cols-[var(--wl)_minmax(0,1fr)_var(--wr-xl)]",
           )}
         >
+          <ResizeHandle
+            orientation="vertical"
+            label="Resize the clauses column"
+            sign={1}
+            watch={() => [gridRef.current, leftRef.current]}
+            deps={[leftW]}
+            measure={leftNow}
+            limits={() => ({
+              min: 200,
+              max: Math.max(200, Math.min(480, gridWidth() - (rightNow() ?? 0) - MIN_READING)),
+            })}
+            onChange={setLeftW}
+            onReset={() => setLeftW(null)}
+            onDragChange={setResizing}
+            className="hidden lg:block"
+            style={{ left: "calc(var(--wl) - 4px)" }}
+          />
+          {(panel || companion) && (
+            <ResizeHandle
+              orientation="vertical"
+              label={panel === "finding" ? "Resize the finding column" : panel ? "Resize the activity column" : "Resize the review agent column"}
+              sign={-1}
+              watch={() => [gridRef.current, rightEl()]}
+              deps={[rightW, panel, assistantOpen]}
+              measure={rightNow}
+              limits={() => ({
+                min: 280,
+                max: Math.max(280, Math.min(560, gridWidth() - leftNow() - MIN_READING)),
+              })}
+              onChange={setRightW}
+              onReset={() => setRightW(null)}
+              onDragChange={setResizing}
+              className={panel ? "hidden lg:block" : "hidden xl:block"}
+              style={{ right: panel ? "calc(var(--wr-lg) - 4px)" : "calc(var(--wr-xl) - 4px)" }}
+            />
+          )}
           {/* Left · the document's own structure, and the work on it. */}
           <aside
+            ref={leftRef}
             className={cn(
               "order-first border-line bg-canvas lg:block lg:overflow-hidden lg:border-r",
               indexOpen
@@ -803,6 +894,7 @@ export function DocumentWorkspace({
             it is a sheet over the foot of the document. */}
           {panel && (
             <aside
+              ref={panelRef}
               aria-label={panel === "finding" ? "Finding" : "Activity"}
               className={cn(
                 "border-line bg-canvas",
