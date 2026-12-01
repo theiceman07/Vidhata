@@ -27,6 +27,49 @@ export async function requestDraft(documentId: string, request: DraftRequest): P
   return mockDraft(request);
 }
 
+type Raw = Record<string, unknown>;
+const isObj = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Reads the server's reply into the shape the screens use. The server sends questions as one flat
+ * list (each with its own `topic` and the wording in `question`), the marker counts as
+ * `defaults` / `advocate_notes`, and the stamp-duty explanation in `notes`. Nothing is invented:
+ * a field the server did not send stays missing, and the schema below then refuses the reply.
+ * Exported for tests.
+ */
+export function fromServer(raw: unknown): unknown {
+  if (!isObj(raw)) return raw;
+  const out: Raw = { ...raw };
+
+  const qs = raw.questions;
+  if (Array.isArray(qs) && qs.every((q) => isObj(q) && !Array.isArray(q.questions))) {
+    const groups: { topic: string; questions: Raw[] }[] = [];
+    for (const q of qs as Raw[]) {
+      const topic = typeof q.topic === "string" ? q.topic : "";
+      let g = groups.find((x) => x.topic === topic);
+      if (!g) groups.push((g = { topic, questions: [] }));
+      g.questions.push({ ...q, prompt: typeof q.prompt === "string" ? q.prompt : q.question });
+    }
+    out.questions = groups;
+  }
+
+  const m = raw.markers;
+  if (isObj(m)) {
+    out.markers = {
+      ...m,
+      default: m.default ?? m.defaults,
+      advocate: m.advocate ?? m.advocate_notes,
+    };
+  }
+
+  const sd = raw.stamp_duty;
+  if (isObj(sd) && !("message" in sd)) {
+    out.stamp_duty = { ...sd, message: typeof sd.notes === "string" && sd.notes.trim() ? sd.notes : null };
+  }
+
+  return out;
+}
+
 /** Only the fields the screens depend on are checked; extra keys pass through untouched. */
 const DraftResultSchema = z
   .object({
@@ -72,7 +115,7 @@ export async function requestDraftLive(
     },
     API_TIMEOUT_MS,
     async (res): Promise<DraftOutcome> => {
-      const parsed = DraftResultSchema.safeParse(await res.json());
+      const parsed = DraftResultSchema.safeParse(fromServer(await res.json()));
       if (!parsed.success) {
         throw new ApiError("bad_reply", {
           status: res.status,
