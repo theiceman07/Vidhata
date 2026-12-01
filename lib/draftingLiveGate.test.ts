@@ -47,4 +47,22 @@ describe("Drafting Agent flag", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     if (out) expect(out.ok).toBeDefined();
   });
+
+  it("always sends preview: true to the live route, even if a caller asks to save", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/api/backend", async (orig) => ({
+      ...(await orig<typeof import("@/lib/api/backend")>()),
+      accessToken: async () => "test-token",
+    }));
+    const { requestDraftLive } = await import("@/lib/api/drafting");
+    let sent: { preview?: unknown } | null = null;
+    const fake = (async (_url: string, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body));
+      return new Response("{}", { status: 500 });
+    }) as typeof fetch;
+    await requestDraftLive("doc", { preview: false } as never, fake).catch(() => undefined);
+    expect(sent).not.toBeNull();
+    expect(sent!.preview).toBe(true);
+    vi.doUnmock("@/lib/api/backend");
+  });
 });

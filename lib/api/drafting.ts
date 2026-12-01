@@ -67,7 +67,8 @@ export async function requestDraftLive(
     {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      // This release is preview only: the live call never asks the server to save.
+      body: JSON.stringify({ ...request, preview: true }),
     },
     API_TIMEOUT_MS,
     async (res): Promise<DraftOutcome> => {
