@@ -38,12 +38,17 @@ export async function uploadBackendContract(documentId: string, file: File, fetc
   return confirmUpload(documentId, target.key, fetchImpl);
 }
 
-const reviewSchema = z.object({ state: z.string(), version_no: z.number().int(), findings_created: z.number().int() });
+/**
+ * The server answers 202 with { state, version_no }: the review runs in the background, and the
+ * document's own state says when it is done (the document page polls while it is under review).
+ * No findings count comes back here; findings are read from the document once the review finishes.
+ */
+const reviewSchema = z.object({ state: z.string(), version_no: z.number().int() });
 
-/** Starts the review on the latest uploaded version (the stub agent today). */
-export async function requestBackendReview(documentId: string, fetchImpl?: Fetcher): Promise<{ findingsCreated: number }> {
+/** Starts the review on the latest uploaded version. */
+export async function requestBackendReview(documentId: string, fetchImpl?: Fetcher): Promise<{ state: string; versionNo: number }> {
   const r = await authed(`/documents/${encodeURIComponent(documentId)}/review`, { method: "POST" }, reviewSchema, fetchImpl);
-  return { findingsCreated: r.findings_created };
+  return { state: r.state, versionNo: r.version_no };
 }
 
 /**

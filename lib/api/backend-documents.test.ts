@@ -195,9 +195,9 @@ describe("creating, uploading and reviewing", () => {
     expect(f).toHaveBeenCalledTimes(2);
   });
 
-  it("requests the review with POST and reports how many findings came back", async () => {
-    const f = fetchOf(json(200, { state: "pending_lawyer_review", version_no: 1, findings_created: 3 }));
-    await expect(requestBackendReview(ID, f)).resolves.toEqual({ findingsCreated: 3 });
+  it("requests the review with POST and reads the 202 reply the server sends (state and version, no findings count)", async () => {
+    const f = fetchOf(json(202, { state: "under_ai_review", version_no: 1 }));
+    await expect(requestBackendReview(ID, f)).resolves.toEqual({ state: "under_ai_review", versionNo: 1 });
     expect(f.mock.calls[0][0]).toBe(`http://localhost:8000/documents/${ID}/review`);
     expect(f.mock.calls[0][1].method).toBe("POST");
   });
