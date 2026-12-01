@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestDraft } from "@/lib/api/drafting";
 import {
-  PARTY_ROLES,
+  partyRolesFor,
   asksMutual,
   buildDraftRequest,
   draftFormReady,
@@ -30,8 +30,8 @@ const FIELD = "h-11 w-full rounded-control border border-line bg-surface px-3 te
  * open, grouped by topic. The client answers them and updates the preview as often as they like.
  * Every call is a preview: nothing is saved. Everything shown comes from the server's reply.
  */
-export function ClientDraftLive({ docId, type = "other" }: { docId: string; type?: ModelledContractType | "other" }) {
-  const roles = PARTY_ROLES[type] ?? PARTY_ROLES.other;
+export function ClientDraftLive({ docId, type = "other", code }: { docId: string; type?: ModelledContractType | "other"; code?: string }) {
+  const roles = partyRolesFor(code, type);
   const [form, setForm] = useState<DraftForm>(emptyDraftForm);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);

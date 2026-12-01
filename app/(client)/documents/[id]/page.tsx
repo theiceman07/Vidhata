@@ -194,7 +194,7 @@ export default function DocumentPage() {
     return (
       <Frame>
         {draftBackendEnabled() ? (
-          <ClientDraftLive docId={doc.id} type={doc.type} />
+          <ClientDraftLive docId={doc.id} type={doc.type} code={doc.typeCode} />
         ) : uploadPathEnabled() ? (
           <UploadContractPanel docId={doc.id} onReviewRequested={setDoc} />
         ) : (

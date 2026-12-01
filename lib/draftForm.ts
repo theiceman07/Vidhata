@@ -17,10 +17,41 @@ export interface PartyRoles {
 export const PARTY_ROLES: Record<ModelledContractType | "other", PartyRoles> = {
   nda: { first: "Disclosing party", second: "Receiving party" },
   vendor: { first: "Buyer", second: "Supplier" },
-  msa: { first: "Client", second: "Service provider" },
+  msa: { first: "Buyer", second: "Supplier" },
   employment: { first: "Employer", second: "Employee" },
   other: { first: "First party", second: "Second party" },
 };
+
+/**
+ * Party labels by backend contract code, from Poornaa's form mapping (1 Dec 2026). Multi-party
+ * contracts (Founders', SHA, Pre-SHA, Partnership) use an interim pair until the API takes a list.
+ */
+export const PARTY_ROLES_BY_CODE: Record<string, PartyRoles> = {
+  nda: { first: "Disclosing party", second: "Receiving party" },
+  vendor_supplier: { first: "Buyer", second: "Supplier" },
+  msa: { first: "Buyer", second: "Supplier" },
+  service_agreement: { first: "Buyer (client)", second: "Supplier (service provider)" },
+  sales_agreement: { first: "Buyer", second: "Supplier (seller)" },
+  sow: { first: "Buyer", second: "Supplier" },
+  sla: { first: "Buyer", second: "Supplier" },
+  consultant_freelancer: { first: "Client", second: "Consultant" },
+  dpa: { first: "Controller", second: "Processor" },
+  loi: { first: "Company", second: "Investor" },
+  term_sheet_investment: { first: "Company", second: "Investor" },
+  sha: { first: "Company", second: "Investor" },
+  founders_agreement: { first: "Company", second: "The Founders" },
+  pre_sha: { first: "Company", second: "The Founders" },
+  partnership_deed: { first: "Partner 1", second: "Partner 2" },
+  offer_letter: { first: "Employer", second: "Employee" },
+  employment_contract: { first: "Employer", second: "Employee" },
+  esop: { first: "Employer", second: "Employee (option holder)" },
+  conf_ip_assignment: { first: "Company (assignee)", second: "Assignor" },
+};
+
+/** The labels for a document: by its backend code when known, else by its modelled type. */
+export function partyRolesFor(code: string | undefined, type: ModelledContractType | "other"): PartyRoles {
+  return (code && PARTY_ROLES_BY_CODE[code]) || PARTY_ROLES[type] || PARTY_ROLES.other;
+}
 
 /** NDAs only: the server reads `mutual` for an NDA and ignores it for every other contract. */
 export function asksMutual(type: ModelledContractType | "other"): boolean {

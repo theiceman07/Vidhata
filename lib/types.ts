@@ -203,6 +203,8 @@ export type ModelledContractType = "nda" | "vendor" | "msa" | "employment";
 export interface ContractDocument {
   id: string;
   title: string;
+  /** The backend's contract code (e.g. "founders_agreement"), when the document came from the backend. */
+  typeCode?: string;
   /**
    * "other" is a contract type the backend has but the screens do not model yet (it has 19, the
    * screens four). Such a document is shown under a plain label; it is never hidden.
@@ -426,7 +428,7 @@ export interface ClientFinding extends Pick<Finding, "clauseReference"> {
 export interface ClientDocument
   extends Pick<
     ContractDocument,
-    "id" | "title" | "type" | "status" | "plan" | "version" | "createdAt" | "claimedAt" | "executedAt"
+    "id" | "title" | "type" | "status" | "plan" | "version" | "createdAt" | "claimedAt" | "executedAt" | "typeCode"
   > {
   deal: ClientDeal;
   /** When the fee was paid. Null until it is. Never the amount. */
