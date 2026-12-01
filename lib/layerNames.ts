@@ -28,3 +28,14 @@ export function layerFromName(name: string): PipelineLayer | null {
 export function layerName(layer: PipelineLayer): LayerName {
   return LAYER_NAMES[layer].name;
 }
+
+/** Short names for a screen to draw ("Risk asymmetry", not RISK_ASYMMETRY). Display only: the wire name stays the key. */
+export const LAYER_DISPLAY_NAMES: Record<LayerName, string> = {
+  INTAKE: "Intake",
+  COMPLETENESS: "Completeness",
+  STATUTORY: "Statutory",
+  CONSISTENCY: "Consistency",
+  RISK_ASYMMETRY: "Risk asymmetry",
+  CITATION_GATE: "Citation gate",
+  TRIAGE: "Triage",
+};
