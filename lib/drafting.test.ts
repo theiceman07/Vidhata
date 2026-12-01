@@ -15,6 +15,7 @@ import {
   MARKER_RE,
   segmentDraft,
   stampDutyView,
+  plainNote,
   type DraftOutcome,
   type DraftResult,
   type StampDuty,
@@ -478,7 +479,7 @@ describe("the Drafting output screen", () => {
     const r = success("preview-check");
     for (const g of r.questions) expect(preview).toContain(`>${g.topic}</h3>`);
     expect(preview).not.toContain("The deal");
-    for (const n of r.notes) expect(preview).toContain(n.replace(/'/g, "&#x27;"));
+    for (const n of r.notes.map(plainNote)) expect(preview).toContain(n.replace(/'/g, "&#x27;"));
     expect(preview).not.toContain('data-marker="to_be_confirmed">NDA');
   });
 });

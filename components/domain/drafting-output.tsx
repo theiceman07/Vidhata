@@ -4,6 +4,7 @@ import { RawCopy } from "@/components/domain/draft-copy";
 import {
   MARKER_LABEL,
   fieldOfLoc,
+  plainNote,
   segmentDraft,
   stampDutyView,
   type DraftOutcome,
@@ -130,7 +131,7 @@ export function MarkerMark({ marker, raw, detail }: { marker: MarkerKind; raw: s
         "hover:after:opacity-100 focus-visible:after:opacity-100",
       )}
     >
-      <span className="sr-only">{MARKER_LABEL[marker]} marker: {SPOKEN[marker]} </span>
+      <span className="sr-only" data-copy-skip>{MARKER_LABEL[marker]} marker: {SPOKEN[marker]} </span>
       {shown}
     </mark>
   );
@@ -235,6 +236,9 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
         </p>
       </div>
 
+      {/* Stamp duty first, above the draft: where the stamp paper sits on a signed contract. */}
+      <StampDutyPanel result={result} />
+
       {/* Small screens: the action sits right under the banner, not after the whole draft. */}
       {action && <div className="flex justify-end lg:hidden">{action}</div>}
 
@@ -288,8 +292,8 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
               </h2>
               {result.notes.length > 0 && (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-meta text-ink">
-                  {result.notes.map((n) => (
-                    <li key={n}>{n}</li>
+                  {result.notes.map((n, i) => (
+                    <li key={i}>{plainNote(n)}</li>
                   ))}
                 </ul>
               )}
@@ -353,7 +357,6 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
             )}
           </section>
 
-          <StampDutyPanel result={result} />
 
           {action && <div className="hidden justify-end border-t border-line pt-4 lg:flex">{action}</div>}
         </aside>
@@ -402,11 +405,23 @@ function StampDutyPanel({ result }: { result: DraftResult }) {
           <span className="rounded-full border border-line px-2.5 py-0.5 text-label">{STAMP_TITLE[sd.status]}</span>
         </p>
         {view.kind === "figures" ? (
-          <dl className="mt-3 grid gap-x-6 gap-y-2 text-meta grid-cols-[5.5rem_1fr]">
+          <dl className="mt-3 grid gap-x-6 gap-y-2 text-meta grid-cols-[6.5rem_1fr]">
             <dt className="text-muted-fg">Article</dt>
             <dd className="text-ink" data-stamp="article">{view.article}</dd>
             <dt className="text-muted-fg">Duty</dt>
             <dd className="text-ink" data-stamp="duty">{view.duty}</dd>
+            {sd.e_stamping && (
+              <>
+                <dt className="text-muted-fg">E-stamping</dt>
+                <dd className="text-ink" data-stamp="e_stamping">{sd.e_stamping}</dd>
+              </>
+            )}
+            {sd.registration && (
+              <>
+                <dt className="text-muted-fg">Registration</dt>
+                <dd className="text-ink" data-stamp="registration">{sd.registration}</dd>
+              </>
+            )}
             {view.source && (
               <>
                 <dt className="text-muted-fg">Source</dt>

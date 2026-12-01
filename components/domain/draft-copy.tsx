@@ -11,8 +11,11 @@ export function RawCopy({ children, className }: { children: React.ReactNode; cl
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
     const box = document.createElement("div");
     box.appendChild(sel.getRangeAt(0).cloneContents());
+    // Screen-reader labels ("To be confirmed marker: ...") are never part of the text.
+    const labels = box.querySelectorAll("[data-copy-skip]");
     const marks = box.querySelectorAll("[data-raw]");
-    if (marks.length === 0) return;
+    if (marks.length === 0 && labels.length === 0) return;
+    labels.forEach((el) => el.remove());
     marks.forEach((el) => el.replaceWith(document.createTextNode(el.getAttribute("data-raw") ?? "")));
     box.querySelectorAll("p,h2,h3,li,div").forEach((el) => el.append("\n"));
     e.clipboardData.setData("text/plain", box.textContent ?? "");
