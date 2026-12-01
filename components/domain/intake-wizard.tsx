@@ -20,6 +20,7 @@ import {
 import { createClientDraft } from "@/lib/api/client/documents";
 import { MOCK_CLIENT_ORG } from "@/lib/mock/client.mock";
 import { DRAFT_NEEDS, readBrief } from "@/lib/api/brief";
+import { saveDraftPrefill } from "@/lib/draftForm";
 import { BRIEF_KEY } from "@/components/marketing/deal-prompt";
 import { ContractTypePicker } from "@/components/domain/contract-type-picker";
 import { plansFor } from "@/lib/config/plans";
@@ -177,6 +178,7 @@ export function IntakeWizard() {
           keyTerms: data.keyTerms ?? "",
           plan: data.plan,
         });
+        saveDraftPrefill(doc.id, { firstName: data.clientName, secondName: data.counterpartyName, termMonths: data.durationMonths });
         router.push(`/documents/${doc.id}`);
       } catch (err) {
         setSubmitError(

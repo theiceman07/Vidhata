@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PARTY_ROLES, asksMutual, buildDraftRequest, draftFormReady, emptyDraftForm, questionsToAsk } from "@/lib/draftForm";
 import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
 
@@ -91,5 +91,27 @@ describe("markers and notes", () => {
   it("puts stamp duty above the draft", () => {
     const src = read("components", "domain", "drafting-output.tsx");
     expect(src.indexOf("<StampDutyPanel result={result} />")).toBeLessThan(src.indexOf('aria-labelledby="draft-clauses"'));
+  });
+});
+
+describe("baseline fixes (Poornaa, 1 Dec)", () => {
+  it("shows server values as words", async () => {
+    const { answerLabel } = await import("@/lib/draftForm");
+    expect(answerLabel("true")).toBe("Yes");
+    expect(answerLabel("False")).toBe("No");
+    expect(answerLabel("aadhaar_esign")).toBe("Aadhaar e-sign");
+    expect(answerLabel("msa_with_po")).toBe("MSA with purchase orders");
+    expect(answerLabel("some_new_code")).toBe("Some new code");
+    expect(answerLabel("Mumbai")).toBe("Mumbai");
+  });
+  it("carries the wizard's names and term into the draft form", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    const { saveDraftPrefill, draftFormWithPrefill } = await import("@/lib/draftForm");
+    saveDraftPrefill("d1", { firstName: " Test Alpha ", secondName: "Test Beta", termMonths: 24 });
+    const f = draftFormWithPrefill("d1");
+    expect([f.first.name, f.second.name, f.term_months]).toEqual(["Test Alpha", "Test Beta", "24"]);
+    expect(draftFormWithPrefill("other").first.name).toBe("");
+    vi.unstubAllGlobals();
   });
 });

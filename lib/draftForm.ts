@@ -101,3 +101,64 @@ export function questionsToAsk(groups: readonly DraftQuestionGroup[]): DraftQues
     .map((g) => ({ ...g, questions: g.questions.filter((q) => !FORM_SLOTS.has(q.slot)) }))
     .filter((g) => g.questions.length > 0);
 }
+
+// ------------------------------------------------------------------ wizard prefill
+
+const PREFILL_KEY = (docId: string) => `vidhataa.draftPrefill.${docId}`;
+
+export interface DraftPrefill {
+  firstName?: string;
+  secondName?: string;
+  termMonths?: number;
+}
+
+/**
+ * The wizard's facts, kept in this browser tab for the new document's draft form. The backend does
+ * not store them yet, so without this the form would open empty. Never sent anywhere.
+ */
+export function saveDraftPrefill(docId: string, p: DraftPrefill): void {
+  try {
+    window.sessionStorage.setItem(PREFILL_KEY(docId), JSON.stringify(p));
+  } catch {
+    /* storage unavailable: the form opens empty, as before */
+  }
+}
+
+export function draftFormWithPrefill(docId: string): DraftForm {
+  const form = emptyDraftForm();
+  let p: DraftPrefill | null = null;
+  try {
+    const raw = window.sessionStorage.getItem(PREFILL_KEY(docId));
+    p = raw ? (JSON.parse(raw) as DraftPrefill) : null;
+  } catch {
+    p = null;
+  }
+  if (!p) return form;
+  if (typeof p.firstName === "string") form.first.name = p.firstName.trim();
+  if (typeof p.secondName === "string") form.second.name = p.secondName.trim();
+  if (typeof p.termMonths === "number" && p.termMonths >= 1 && p.termMonths <= 120) form.term_months = String(p.termMonths);
+  return form;
+}
+
+// ------------------------------------------------------------------ answer labels
+
+const CHOICE_LABELS: Record<string, string> = {
+  aadhaar_esign: "Aadhaar e-sign",
+  not_msme: "Not an MSME",
+  msa_with_po: "MSA with purchase orders",
+  buyer_owns: "Buyer owns",
+  ad_hoc: "Ad hoc",
+};
+
+/** A server value as words: true/false as Yes/No, a code like "buyer_owns" as "Buyer owns". */
+export function answerLabel(value: string): string {
+  const v = value.trim();
+  if (/^(true|yes)$/i.test(v)) return "Yes";
+  if (/^(false|no)$/i.test(v)) return "No";
+  if (CHOICE_LABELS[v]) return CHOICE_LABELS[v];
+  if (/^[a-z0-9]+(?:_[a-z0-9]+)+$/.test(v)) {
+    const words = v.replace(/_/g, " ");
+    return words[0].toUpperCase() + words.slice(1);
+  }
+  return v;
+}

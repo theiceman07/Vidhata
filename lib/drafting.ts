@@ -249,3 +249,11 @@ export function plainNote(note: string): string {
   n = n.replace(/\s{2,}/g, " ").trim();
   return n ? n[0].toUpperCase() + n.slice(1) : n;
 }
+
+/** The draft report in plain words: card ids (VEN-04, SHR-01) and internal keys are taken out. */
+export function plainReport(report: string): string {
+  let r = report.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\|\s*/g, "");
+  r = r.replace(/\(?\b[A-Z]{2,8}-\d+[A-Za-z]?\b\)?\s*:?\s*/g, "");
+  r = r.replace(/\s+([,.;])/g, "$1").replace(/([,;])\1+/g, "$1").replace(/[ \t]{2,}/g, " ");
+  return r.trim();
+}
