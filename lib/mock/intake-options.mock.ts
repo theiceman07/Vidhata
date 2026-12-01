@@ -13,12 +13,7 @@ import type { ModelledContractType } from "@/lib/types";
  * the order of the entries (4, 4, 4, 4, 3 under the five headings), not from
  * an explicit marker, so confirm them against the original document.
  */
-export type ContractGroupId =
-  | "commercial"
-  | "corporate"
-  | "hr"
-  | "financial"
-  | "real_estate";
+export type ContractGroupId = "commercial" | "corporate" | "hr" | "financial";
 
 export interface ContractGroup {
   id: ContractGroupId;
@@ -29,15 +24,16 @@ export const CONTRACT_GROUPS: ContractGroup[] = [
   { id: "commercial", label: "Commercial and sales" },
   { id: "corporate", label: "Corporate and confidentiality" },
   { id: "hr", label: "HR and employment" },
-  { id: "financial", label: "Financial and investment" },
-  { id: "real_estate", label: "Real estate and leases" },
+  { id: "financial", label: "Founders and investment" },
 ];
 
 interface ContractTypeBase {
   id: string;
-  /** As the source list names it. */
+  /** The contract's name, as the backend's launch list gives it. */
   label: string;
   group: ContractGroupId;
+  /** The backend's doc_type code (docs/drafting_agent_launch.md, "The 19 launch contract codes"). */
+  code: string;
   /**
    * Kept off every list (the picker, the public contracts page, the brief reader) until the owner
    * decides. A hidden type stays in the data model so an existing document still shows its label.
@@ -45,158 +41,60 @@ interface ContractTypeBase {
   hidden?: boolean;
 }
 
+/**
+ * `available` is true only once the contract's preview has passed on a test document and the owner
+ * has said go (Tejaswi, 1 Dec 2026). The public count (/contracts, /pricing) is read from it.
+ * A type the screens model keeps its `draftType` and `draftLabel` either way, so an existing
+ * document of that type keeps its name.
+ */
 export type ContractTypeOption =
-  | (ContractTypeBase & {
-      available: true;
-      draftType: ModelledContractType;
-      draftLabel: string;
-    })
-  | (ContractTypeBase & { available: false });
+  | (ContractTypeBase & { available: true; draftType: ModelledContractType; draftLabel: string })
+  | (ContractTypeBase & { available: false; draftType?: ModelledContractType; draftLabel?: string });
 
+/** The backend's 19 launch contracts (Tejaswi, 1 Dec 2026: the catalogue is the backend's list). */
 export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   // Commercial and sales
-  {
-    id: "vendor",
-    label: "Vendor / MSME supplier agreement",
-    group: "commercial",
-    available: true,
-    draftType: "vendor",
-    draftLabel: "Vendor agreement",
-  },
-  {
-    id: "sla",
-    label: "Service Level Agreement (SLA)",
-    group: "commercial",
-    available: false,
-  },
-  {
-    id: "msa",
-    label: "Master Services Agreement (MSA)",
-    group: "commercial",
-    hidden: true,
-    available: true,
-    draftType: "msa",
-    draftLabel: "Master Services Agreement",
-  },
-  {
-    id: "distributor",
-    label: "Distributor / Dealership Agreement",
-    group: "commercial",
-    available: false,
-  },
+  { id: "vendor", label: "Vendor and Supplier Agreement", group: "commercial", code: "vendor_supplier", available: true, draftType: "vendor", draftLabel: "Vendor agreement" },
+  { id: "msa", label: "Master Services Agreement", group: "commercial", code: "msa", available: false, draftType: "msa", draftLabel: "Master Services Agreement" },
+  { id: "sow", label: "Statement of Work", group: "commercial", code: "sow", available: false },
+  { id: "sla", label: "Service Level Agreement", group: "commercial", code: "sla", available: false },
+  { id: "service-agreement", label: "Service Agreement", group: "commercial", code: "service_agreement", available: false },
+  { id: "sales-agreement", label: "Sales Agreement", group: "commercial", code: "sales_agreement", available: false },
+  { id: "loi", label: "Letter of Intent", group: "commercial", code: "loi", available: false },
 
   // Corporate and confidentiality
-  {
-    id: "nda",
-    label: "Non-Disclosure Agreement (NDA)",
-    group: "corporate",
-    available: true,
-    draftType: "nda",
-    draftLabel: "NDA",
-  },
-  {
-    id: "cofounder",
-    label: "Co-Founder / Founders' Agreement",
-    group: "corporate",
-    available: false,
-  },
-  { id: "partnership", label: "Partnership Deed", group: "corporate", available: false },
-  {
-    id: "joint-venture",
-    label: "Joint Venture Agreement (JVA)",
-    group: "corporate",
-    available: false,
-  },
+  { id: "nda", label: "Non-Disclosure Agreement", group: "corporate", code: "nda", available: true, draftType: "nda", draftLabel: "NDA" },
+  { id: "confidentiality-ip", label: "Confidentiality and IP Assignment Agreement", group: "corporate", code: "conf_ip_assignment", available: false },
+  { id: "data-processing", label: "Data Processing Agreement", group: "corporate", code: "dpa", available: false },
+  { id: "partnership", label: "Partnership Deed", group: "corporate", code: "partnership_deed", available: false },
 
   // HR and employment
-  {
-    id: "employment",
-    label: "Employment Contract / Appointment Letter",
-    group: "hr",
-    hidden: true,
-    available: true,
-    draftType: "employment",
-    draftLabel: "Employment agreement",
-  },
-  {
-    id: "consultant",
-    label: "Independent Consultant / Freelancer Agreement",
-    group: "hr",
-    available: false,
-  },
-  {
-    id: "non-compete",
-    label: "Non-Compete & Non-Solicitation Agreement",
-    group: "hr",
-    available: false,
-  },
-  {
-    id: "esop",
-    label: "Employee Stock Option Plan (ESOP) Agreement",
-    group: "hr",
-    available: false,
-  },
+  { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: false },
+  { id: "employment", label: "Employment Agreement", group: "hr", code: "employment_contract", available: false, draftType: "employment", draftLabel: "Employment agreement" },
+  { id: "consultant", label: "Consultancy Agreement", group: "hr", code: "consultant_freelancer", available: false },
+  { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: false },
 
-  // Financial and investment
-  {
-    id: "shareholders",
-    label: "Shareholders' Agreement (SHA)",
-    group: "financial",
-    available: false,
-  },
-  {
-    id: "term-sheet",
-    label: "Term Sheet / Investment Agreement",
-    group: "financial",
-    available: false,
-  },
-  {
-    id: "loan",
-    label: "Loan / Debt Agreement",
-    group: "financial",
-    available: false,
-  },
-  {
-    id: "hypothecation",
-    label: "Inter-creditor / Hypothecation Agreement",
-    group: "financial",
-    available: false,
-  },
-
-  // Real estate and leases
-  {
-    id: "commercial-lease",
-    label: "Commercial Lease / Rental Agreement",
-    group: "real_estate",
-    available: false,
-  },
-  {
-    id: "leave-licence",
-    label: "Leave and License Agreement",
-    group: "real_estate",
-    available: false,
-  },
-  {
-    id: "equipment-lease",
-    label: "Equipment Lease Agreement",
-    group: "real_estate",
-    available: false,
-  },
+  // Founders and investment
+  { id: "cofounder", label: "Founders' Agreement", group: "financial", code: "founders_agreement", available: false },
+  { id: "shareholders", label: "Shareholders' Agreement", group: "financial", code: "sha", available: false },
+  { id: "pre-sha", label: "Pre-Shareholders' Agreement", group: "financial", code: "pre_sha", available: false },
+  { id: "term-sheet", label: "Term Sheet", group: "financial", code: "term_sheet_investment", available: false },
 ];
 
-/**
- * What a client is shown: the catalogue without the types held back for now. The supported types
- * are NDA and vendor / MSME. Founders' Agreement and SHA are listed as coming soon. MSA and
- * employment are hidden until the owner decides.
- */
+/** What a client is shown: the catalogue without any type held back. */
 export const LISTED_CATALOGUE = CONTRACT_CATALOGUE.filter((entry) => !entry.hidden);
 
+/** The types a draft can start from: available ones only. Derived from the flag, so it stays the only switch. */
+export const DRAFTABLE_TYPES = CONTRACT_CATALOGUE.flatMap((entry) =>
+  entry.available ? [{ value: entry.draftType, label: entry.draftLabel }] : [],
+);
+
 /**
- * The types a draft can start from, under the names a drafted document
- * carries. Derived from the catalogue so the flag stays the only switch.
+ * The name a drafted document of each modelled type carries, whether or not new drafts of it can
+ * start: an existing document keeps its label.
  */
 export const CONTRACT_TYPES = CONTRACT_CATALOGUE.flatMap((entry) =>
-  entry.available ? [{ value: entry.draftType, label: entry.draftLabel }] : [],
+  entry.draftType && entry.draftLabel ? [{ value: entry.draftType, label: entry.draftLabel }] : [],
 );
 
 export const INDIAN_STATES = [

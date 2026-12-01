@@ -27,9 +27,10 @@ describe("the contract types a client is shown", () => {
     expect(listed("shareholders")?.available).toBe(false);
   });
 
-  it("keeps MSA and employment off every list", () => {
-    expect(listed("msa")).toBeUndefined();
-    expect(listed("employment")).toBeUndefined();
+  // Tejaswi, 1 Dec 2026: listed as the backend's 19; Available only after a passed preview.
+  it("lists MSA and employment as coming soon until their previews pass", () => {
+    expect(listed("msa")?.available).toBe(false);
+    expect(listed("employment")?.available).toBe(false);
   });
 
   it("still knows MSA and employment, so a document that has one keeps its label", () => {
@@ -182,10 +183,8 @@ describe("wording and copy", () => {
     expect(page).toContain("Drafting from your answers isn&apos;t open yet. There is nothing to submit for now.");
   });
 
-  it("names the supported vendor type as the SRD does", () => {
-    expect(LISTED_CATALOGUE.find((e) => e.id === "vendor")?.label).toBe(
-      "Vendor / MSME supplier agreement",
-    );
+  it("names the supported vendor type as the backend's launch list does", () => {
+    expect(LISTED_CATALOGUE.find((e) => e.id === "vendor")?.label).toBe("Vendor and Supplier Agreement");
   });
 
   it("shows an unclaimed document by type, plan and state only: no value and no execution state", () => {
