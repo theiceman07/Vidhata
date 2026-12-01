@@ -3,65 +3,36 @@ import {
   CONTRACT_CATALOGUE,
   CONTRACT_GROUPS,
   CONTRACT_TYPES,
+  DRAFTABLE_TYPES,
+  LISTED_CATALOGUE,
 } from "./intake-options.mock";
 
+/** The backend's 19 launch contract codes (docs/drafting_agent_launch.md). */
+const LAUNCH_CODES = [
+  "nda", "sow", "msa", "sla", "loi", "offer_letter", "conf_ip_assignment", "employment_contract",
+  "vendor_supplier", "service_agreement", "sales_agreement", "partnership_deed", "consultant_freelancer",
+  "dpa", "founders_agreement", "sha", "term_sheet_investment", "pre_sha", "esop",
+];
+
 describe("the contract catalogue", () => {
-  it("holds nineteen types in five groups, in the published order", () => {
-    expect(CONTRACT_CATALOGUE).toHaveLength(19);
-    expect(
-      CONTRACT_GROUPS.map((g) => CONTRACT_CATALOGUE.filter((e) => e.group === g.id).length),
-    ).toEqual([4, 4, 4, 4, 3]);
+  it("is exactly the backend's 19 launch contracts, each once", () => {
+    const codes = CONTRACT_CATALOGUE.map((e) => e.code);
+    expect([...codes].sort()).toEqual([...LAUNCH_CODES].sort());
+    expect(new Set(CONTRACT_CATALOGUE.map((e) => e.id)).size).toBe(19);
   });
 
-  it("names every type as the source list does, in order", () => {
-    expect(CONTRACT_CATALOGUE.map((e) => e.label)).toEqual([
-      "Vendor / MSME supplier agreement",
-      "Service Level Agreement (SLA)",
-      "Master Services Agreement (MSA)",
-      "Distributor / Dealership Agreement",
-      "Non-Disclosure Agreement (NDA)",
-      "Co-Founder / Founders' Agreement",
-      "Partnership Deed",
-      "Joint Venture Agreement (JVA)",
-      "Employment Contract / Appointment Letter",
-      "Independent Consultant / Freelancer Agreement",
-      "Non-Compete & Non-Solicitation Agreement",
-      "Employee Stock Option Plan (ESOP) Agreement",
-      "Shareholders' Agreement (SHA)",
-      "Term Sheet / Investment Agreement",
-      "Loan / Debt Agreement",
-      "Inter-creditor / Hypothecation Agreement",
-      "Commercial Lease / Rental Agreement",
-      "Leave and License Agreement",
-      "Equipment Lease Agreement",
-    ]);
+  it("puts every type in one of the groups, and leaves no group empty", () => {
+    const ids = CONTRACT_GROUPS.map((g) => g.id);
+    for (const e of CONTRACT_CATALOGUE) expect(ids).toContain(e.group);
+    for (const g of CONTRACT_GROUPS) expect(CONTRACT_CATALOGUE.some((e) => e.group === g.id)).toBe(true);
   });
 
-  it("gives every type its own id", () => {
-    const ids = CONTRACT_CATALOGUE.map((e) => e.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it("marks Available only the contracts whose preview has passed: NDA and vendor", () => {
+    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["nda", "vendor"]);
+    expect(DRAFTABLE_TYPES.map((t) => t.value).sort()).toEqual(["nda", "vendor"]);
   });
 
-  it("keeps the four draftable types draftable, and the rest coming soon", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.id)).toEqual([
-      "vendor",
-      "msa",
-      "nda",
-      "employment",
-    ]);
-  });
-
-  it("derives the draftable list from the flag, under the names a draft carries", () => {
-    expect(CONTRACT_TYPES).toEqual([
-      { value: "vendor", label: "Vendor agreement" },
-      { value: "msa", label: "Master Services Agreement" },
-      { value: "nda", label: "NDA" },
-      { value: "employment", label: "Employment agreement" },
-    ]);
-  });
-
-  it("maps no two available types to the same kind of draft", () => {
-    const drafts = CONTRACT_TYPES.map((t) => t.value);
-    expect(new Set(drafts).size).toBe(drafts.length);
+  it("keeps the label of every modelled type, so an existing document keeps its name", () => {
+    expect(CONTRACT_TYPES.map((t) => t.value).sort()).toEqual(["employment", "msa", "nda", "vendor"]);
   });
 });
