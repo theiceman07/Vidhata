@@ -103,6 +103,8 @@ export interface Finding {
   /** ISO timestamp of the advocate's decision. Null while open. */
   resolvedAt: string | null;
   changeRequest: ChangeRequest | null;
+  /** True only for the server's fixed stub-mode samples (marked by the server), never a real finding. */
+  sample?: boolean;
 }
 
 /**
