@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { supportEmail } from "@/lib/config/contact";
 import { TextLink } from "@/components/shared/text-link";
 import type { Metadata } from "next";
 import { AuditTrail } from "@/components/document/audit-trail";
@@ -288,7 +289,7 @@ export default function SamplePage() {
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg">
-                <Link href="/request-access">Request access</Link>
+                <Link href={`mailto:${supportEmail()}?subject=Vidhataa%20access%20request`}>Request access</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/pricing">See plans</Link>

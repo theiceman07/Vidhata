@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { supportEmail } from "@/lib/config/contact";
 import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
 import { PLANS } from "@/lib/config/plans";
@@ -63,7 +64,7 @@ export function PricingTable() {
 
       <div className={cn("mt-10 flex flex-col items-center gap-4 text-center")}>
         <Button asChild size="lg">
-          <Link href="/request-access">Request access</Link>
+          <Link href={`mailto:${supportEmail()}?subject=Vidhataa%20access%20request`}>Request access</Link>
         </Button>
         <p className="max-w-xl text-meta text-muted-fg">
           Vidhataa is in preview: no payment is taken, and {available} agreement types can be drafted today.{" "}
