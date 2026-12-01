@@ -1,11 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { findingState } from "@/lib/findings";
 import type { WorkspaceFinding } from "@/lib/types";
 import { AddedByLabel } from "./added-by-label";
 import { FindingRule } from "./finding-rule";
-import { useReviewScope } from "./review-scope-context";
+import { useFindingStateOf, useReviewScope } from "./review-scope-context";
 import { ScopeTagLabel } from "./scope-tag-label";
 import { SeverityMark } from "./severity";
 import { StateLabel } from "./state-label";
@@ -36,7 +35,7 @@ export function FindingBar({
   onSelect: () => void;
   onHover?: (hovering: boolean) => void;
 }) {
-  const state = findingState(finding);
+  const state = useFindingStateOf()(finding);
   const settled = state === "settled";
   const tag = useReviewScope()?.tags[finding.findingId];
 

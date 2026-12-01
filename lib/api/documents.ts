@@ -54,7 +54,9 @@ export function isReleased(doc: Pick<ContractDocument, "status">): boolean {
   return (
     doc.status !== "draft" &&
     doc.status !== "analysing" &&
-    doc.status !== "awaiting_payment"
+    doc.status !== "awaiting_payment" &&
+    // A Freemium document goes to the client as an AI draft and never to an advocate.
+    doc.status !== "ai_draft"
   );
 }
 
@@ -254,7 +256,9 @@ export async function listDocuments(
  * client (403) gets the document without findings. Any other failure is an error, never an empty list.
  */
 async function withClientFindings(doc: ContractDocument | null): Promise<ContractDocument | null> {
-  if (!doc || doc.status !== "settled") return doc;
+  // Settled: what the advocate confirmed or added. A Freemium AI draft: the first pass's findings,
+  // marked unreviewed by the backend, readable with no sign-off.
+  if (!doc || (doc.status !== "settled" && doc.status !== "ai_draft")) return doc;
   try {
     return { ...doc, findings: await listBackendClientFindings(doc.id) };
   } catch (err) {
