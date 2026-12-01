@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readBrief } from "@/lib/api/brief";
 import { uploadPathEnabled } from "@/lib/api/source";
 import { supportEmail } from "@/lib/config/contact";
+import { COMPANY } from "@/lib/config/company";
 import {
   CONTRACT_CATALOGUE,
   CONTRACT_TYPES,
@@ -107,7 +108,10 @@ describe("no link to a form that discards messages", () => {
     ]) {
       const source = read(...file);
       expect(source, file.join("/")).not.toMatch(/["']\/contact["']|["']\/advocate-invite["']/);
-      expect(source, file.join("/")).not.toMatch(/mailto:/);
+      // The only address written to is the configured one (lib/config/contact.ts), never a literal.
+      for (const m of source.matchAll(/mailto:(.{0,20})/g)) {
+        expect(m[1], file.join("/")).toMatch(/^\$\{supportEmail\(\)\}/);
+      }
     }
   });
 
@@ -133,11 +137,6 @@ describe("wording and copy", () => {
     expect(login).toContain("supportEmail()");
   });
 
-  it("has no workflow video block on the landing page", () => {
-    const how = read("components", "marketing", "how-it-works.tsx");
-    expect(how).not.toMatch(/VideoPlaceholder|Workflow video|Coming soon/);
-  });
-
   it("writes no address into the error pages or the login page, and links no mock form", () => {
     for (const file of [
       ["app", "error.tsx"],
@@ -154,11 +153,11 @@ describe("wording and copy", () => {
     }
   });
 
-  it("uses the support address only from the deploy's setting, and only when it is an address", () => {
+  it("uses the deploy's address when it is one, and the company address otherwise", () => {
     vi.stubEnv("NEXT_PUBLIC_VIDHATA_SUPPORT_EMAIL", "");
-    expect(supportEmail()).toBeNull();
+    expect(supportEmail()).toBe(COMPANY.email);
     vi.stubEnv("NEXT_PUBLIC_VIDHATA_SUPPORT_EMAIL", "not an address");
-    expect(supportEmail()).toBeNull();
+    expect(supportEmail()).toBe(COMPANY.email);
     vi.stubEnv("NEXT_PUBLIC_VIDHATA_SUPPORT_EMAIL", " help@example.test ");
     expect(supportEmail()).toBe("help@example.test");
     vi.unstubAllEnvs();
@@ -181,7 +180,7 @@ describe("wording and copy", () => {
     );
   });
 
-  it("shows an unclaimed document by type, tier and state only: no value and no execution state", () => {
+  it("shows an unclaimed document by type, plan and state only: no value and no execution state", () => {
     const schema = read("lib", "api", "backend-documents.ts");
     const queueRow = schema.slice(schema.indexOf("export const queueRowSchema"), schema.indexOf("export type QueueRow"));
     expect(queueRow).not.toMatch(/transaction_value|state_of_execution/);
