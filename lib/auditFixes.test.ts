@@ -17,10 +17,9 @@ const read = (...parts: string[]) => readFileSync(path.join(root, ...parts), "ut
 describe("the contract types a client is shown", () => {
   const listed = (id: string) => LISTED_CATALOGUE.find((e) => e.id === id);
 
-  // Tejaswi, 1 Dec 2026: open the four live now; each further contract only after its preview passes.
-  it("supports the four live contracts: NDA, vendor, MSA and employment", () => {
+  it("supports NDA and vendor only", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["employment", "msa", "nda", "vendor"]);
+    expect([...supported].sort()).toEqual(["nda", "vendor"]);
   });
 
   it("lists the Founders' Agreement and the SHA as coming soon", () => {
@@ -28,9 +27,9 @@ describe("the contract types a client is shown", () => {
     expect(listed("shareholders")?.available).toBe(false);
   });
 
-  it("lists MSA and employment", () => {
-    expect(listed("msa")?.available).toBe(true);
-    expect(listed("employment")?.available).toBe(true);
+  it("keeps MSA and employment off every list", () => {
+    expect(listed("msa")).toBeUndefined();
+    expect(listed("employment")).toBeUndefined();
   });
 
   it("still knows MSA and employment, so a document that has one keeps its label", () => {
