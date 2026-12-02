@@ -10,6 +10,40 @@ import { Faq } from "@/components/marketing/faq";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { PublicEntry } from "@/components/marketing/public-entry";
 import { AuroraBackdrop } from "@/components/marketing/aurora-backdrop";
+import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// Structured data so a search for the brand name resolves to this site:
+// WebSite drives the site name Google shows, Organization ties the name,
+// logo and address together.
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: ["Vidhataa.com", "Vidhataa AI"],
+      url: `${SITE_URL}/`,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/apple-icon.png`,
+      description:
+        "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+      areaServed: "IN",
+    },
+  ],
+};
 
 /**
  * The landing page says one thing on arrival and the rest in order as
@@ -21,6 +55,10 @@ import { AuroraBackdrop } from "@/components/marketing/aurora-backdrop";
 export default function LandingPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
       <SmoothScroll />
       <SiteHeader />
       <main>

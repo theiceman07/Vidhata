@@ -3,6 +3,7 @@ import Link from "next/link";
 import { supportEmail } from "@/lib/config/contact";
 import { TextLink } from "@/components/shared/text-link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { AuditTrail } from "@/components/document/audit-trail";
 import { CitationBlock } from "@/components/document/citation-block";
 import { SeverityMark } from "@/components/document/severity";
@@ -16,11 +17,12 @@ import { clientVisibleFindings, findingNumbers, findingState } from "@/lib/findi
 import { getMockDocumentById } from "@/lib/mock/documents.mock";
 import type { ExecutionStep } from "@/lib/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Sample document",
   description:
-    "A settled document as a client receives it: the text, each finding with its source, the advocate's sign-off and the execution checklist. Fictional parties, read-only.",
-};
+    "A settled Vidhataa document as a client receives it: the contract text, each finding with its source, the advocate's sign-off and the execution checklist.",
+  path: "/sample",
+});
 
 /**
  * A settled document, as the client receives it.

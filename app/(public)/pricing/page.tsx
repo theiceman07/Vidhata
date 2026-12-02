@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { PricingTable } from "@/components/marketing/pricing-table";
 import { Faq } from "@/components/marketing/faq";
 import { PageOpening } from "@/components/marketing/page-opening";
@@ -6,11 +7,12 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 
 // Every route sets its own title and description.
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description:
-    "Four plans, one fixed price per contract, for AI-drafted, advocate-reviewed contracts.",
-};
+    "Vidhataa pricing: four plans, one fixed price per contract, for AI-drafted agreements reviewed and signed off by a named Indian advocate.",
+  path: "/pricing",
+});
 
 /**
  * Pricing follows the landing page: a short opening on white, the tiers

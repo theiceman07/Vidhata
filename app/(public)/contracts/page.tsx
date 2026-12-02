@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { PageOpening } from "@/components/marketing/page-opening";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { LISTED_CATALOGUE, CONTRACT_GROUPS } from "@/lib/mock/intake-options.mock";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Agreements",
   description:
-    "The agreement types Vidhataa drafts, and the ones that are coming, for Indian startups and MSMEs.",
-};
+    "The agreement types Vidhataa drafts today for Indian startups and MSMEs, and the ones coming next, each screened against Indian statute and signed off by an advocate.",
+  path: "/contracts",
+});
 
 /**
  * The agreement types, from the same catalogue the intake picker reads, so
