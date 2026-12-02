@@ -5,6 +5,7 @@ import {
   MARKER_LABEL,
   fieldOfLoc,
   plainNote,
+  plainReport,
   segmentDraft,
   stampDutyView,
   type DraftOutcome,
@@ -297,7 +298,7 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
                   ))}
                 </ul>
               )}
-              {result.report && <p className="mt-3 text-meta text-muted-fg">{result.report}</p>}
+              {result.report && <p className="mt-3 text-meta text-muted-fg">{plainReport(result.report)}</p>}
             </section>
           )}
 
