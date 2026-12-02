@@ -95,6 +95,37 @@ describe("the server's error text", () => {
   });
 });
 
+describe("a backend in stub mode", () => {
+  // The stub's whole reply, as the backend's app/agents/fixtures.py sample_draft shapes it.
+  const STUB = {
+    draft_label: "STUB DRAFT: staging clauses, not verified",
+    source_tier: "staging",
+    clauses: [{ clause_no: "1", heading: "Parties", text: "Stub clause wording.", citation: "x", source_tier: "staging" }],
+  };
+  const MESSAGE = "The drafting service is in test mode. This is not a real draft.";
+
+  it("is its own state, not a draft and not a bad reply", async () => {
+    expect(await call(200, STUB)).toEqual({ ok: false, status: 200, refusal: { kind: "test_mode", text: MESSAGE } });
+  });
+
+  it("says so on the page and draws nothing of the stub", async () => {
+    const html = renderToStaticMarkup(createElement(DraftingOutput, { outcome: await call(200, STUB) }));
+    expect(html).toContain('data-refusal="test_mode"');
+    expect(html).toContain(MESSAGE);
+    expect(html).not.toMatch(/Stub clause wording|STUB DRAFT|Parties/);
+    expect(html).not.toContain('data-testid="draft-banner"');
+  });
+
+  it.each([
+    ["a reply with only some real fields missing", { ...STUB, text: "t" }],
+    ["a full reply missing one field", { ...reply(ROWS[0]), text: undefined }],
+    ["an empty object", {}],
+    ["a reply with no clause list", { draft_label: "x" }],
+  ])("is not claimed for %s: that stays a bad reply", async (_name, body) => {
+    await expect(call(200, body)).rejects.toMatchObject({ code: "bad_reply" });
+  });
+});
+
 describe("the settlement line", () => {
   const LINE = 'data-testid="draft-settlement-line"';
 

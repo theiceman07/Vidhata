@@ -129,13 +129,31 @@ export interface ValidationDetail {
 export type DraftRefusal =
   | { kind: "validation"; detail: ValidationDetail[] }
   | { kind: "refused"; message: string; issues: string[] }
-  | { kind: "text"; text: string };
+  | { kind: "text"; text: string }
+  /** Not an error body: a 200 from a backend whose drafting is still the stub. Nothing of it is kept. */
+  | { kind: "test_mode"; text: string };
 
 export type DraftErrorStatus = 422 | 409;
 
 export type DraftOutcome =
   | { ok: true; result: DraftResult }
-  | { ok: false; status: DraftErrorStatus; refusal: DraftRefusal };
+  /** `status` is 200 only for "test_mode". */
+  | { ok: false; status: DraftErrorStatus | 200; refusal: DraftRefusal };
+
+export const MESSAGE_TEST_MODE = "The drafting service is in test mode. This is not a real draft.";
+
+/** The fields only the real Drafting Agent sends; the backend's stub sends none of them. */
+const REAL_DRAFT_FIELDS = ["text", "questions", "stamp_duty", "markers", "complete", "skipped", "notes", "report", "version_no", "saved"];
+
+/**
+ * True for the stub's reply: a label and a clause list with not one of the real draft fields. A reply
+ * that has some of them and lacks others is a broken reply, not test mode.
+ */
+export function isStubReply(body: unknown): boolean {
+  if (typeof body !== "object" || body === null) return false;
+  const b = body as Record<string, unknown>;
+  return typeof b.draft_label === "string" && Array.isArray(b.clauses) && REAL_DRAFT_FIELDS.every((f) => !(f in b));
+}
 
 /** The backend can pass its validator's raw report through as `detail`. It is never shown. */
 const VALIDATOR_DUMP = /^\s*\d+ validation errors? for /;

@@ -36,9 +36,10 @@ export function DraftRefused({ refusal }: { refusal: DraftRefusal }) {
           <Icon name="block" size={18} />
           No draft was produced
         </p>
-        {refusal.kind === "text" ? (
-          // `{ detail: "text" }`: contract type not available (422) or the state conflict (409), in its own words.
-          <h2 id="draft-refused" data-refusal="text" className="mt-2 font-display text-h3 text-ink">
+        {refusal.kind === "text" || refusal.kind === "test_mode" ? (
+          // `{ detail: "text" }`: contract type not available (422) or the state conflict (409), in its own
+          // words. Or "test_mode": the backend is still the stub, and only that fact is said.
+          <h2 id="draft-refused" data-refusal={refusal.kind}className="mt-2 font-display text-h3 text-ink">
             {refusal.text}
           </h2>
         ) : refusal.kind === "refused" ? (

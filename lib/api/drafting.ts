@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readRefusal, type DraftOutcome, type DraftRequest, type DraftResult } from "@/lib/drafting";
+import { isStubReply, MESSAGE_TEST_MODE, readRefusal, type DraftOutcome, type DraftRequest, type DraftResult } from "@/lib/drafting";
 import { mockDraft } from "@/lib/mock/drafting.mock";
 import { readDetail } from "@/lib/net/failure";
 import { accessToken, apiBase, ApiError, API_TIMEOUT_MS, bounded, codeOfStatus, type Fetcher } from "./backend";
@@ -15,6 +15,8 @@ import { refuseInBackendMode } from "./unavailable";
  *  - mock mode (the default): the in-browser mock, no network call.
  *  - backend mode with NEXT_PUBLIC_VIDHATA_DRAFT=1: the real route.
  *  - backend mode without that flag: refuses with "Not available yet.", as before.
+ *
+ * A 200 from a backend whose drafting is still the stub comes out as the "test_mode" outcome.
  *
  * The real call answers 200 with the draft, or 422/409 with a wrapped `{ detail }` body read
  * through `readRefusal`. Any other status, or a 422/409 body that is none of the three shapes, throws;
@@ -120,7 +122,10 @@ export async function requestDraftLive(
     },
     API_TIMEOUT_MS,
     async (res): Promise<DraftOutcome> => {
-      const parsed = DraftResultSchema.safeParse(fromServer(await res.json()));
+      const body: unknown = await res.json();
+      // Checked before the schema, so the stub is named as such and none of it reaches the screen.
+      if (isStubReply(body)) return { ok: false, status: 200, refusal: { kind: "test_mode", text: MESSAGE_TEST_MODE } };
+      const parsed = DraftResultSchema.safeParse(fromServer(body));
       if (!parsed.success) {
         throw new ApiError("bad_reply", {
           status: res.status,
