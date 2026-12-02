@@ -42,7 +42,23 @@ export const SUMMARY_LAYERS = [
 
 export type SummaryLayerKey = (typeof SUMMARY_LAYERS)[number]["key"];
 export type SummaryMode = "strict" | "advocate_review";
-export type LayerStatusWord = "completed" | "partial" | "assessed" | "deferred" | "not_assessed" | "failed" | "not_run";
+export type LayerStatusWord =
+  | "completed"
+  | "partial"
+  | "assessed"
+  | "deferred"
+  | "not_assessed"
+  | "failed"
+  | "not_run"
+  /** A status word this code does not know, or none. Always neutral, never green. */
+  | "unrecognised";
+
+/**
+ * Whether the backend's "assessed" (the asymmetry layer's word for a full read) is a terminal, complete
+ * status. Not confirmed with the backend owner yet, so it is false: "assessed" draws neutral and does not
+ * count as a completed layer. When it is confirmed, flip this one line.
+ */
+export const ASSESSED_IS_TERMINAL = false;
 export type RulesReviewStatus = "complete" | "partial_unverified_rules" | "no_rules_verified" | "not_recorded";
 export type CompletenessStatus = "checked" | "skipped_unverified_in_strict_mode" | "no_required_clause_list" | "not_recorded";
 export type GateCorpus = "stub" | "database";
@@ -57,6 +73,10 @@ export interface SummaryLayer {
   /** Raised findings, only when the layer gave a count. */
   findings?: number;
   tone: LayerTone;
+  /** True when the layer reached a terminal complete status (completed, or assessed when that is terminal). */
+  completed: boolean;
+  /** A short note drawn on the chip itself, for example that the citation gate ran on a stub corpus. */
+  note?: string;
 }
 
 export interface GateCounts {
@@ -103,24 +123,37 @@ export const STATUS_LABEL: Record<LayerStatusWord, string> = {
   not_assessed: "Not assessed",
   failed: "Failed",
   not_run: "Not run",
+  unrecognised: "Status not recognised",
 };
 
+export const GATE_STUB_NOTE = "Stub corpus, not statute text";
+export const GATE_CORPUS_UNKNOWN_NOTE = "Corpus not recorded";
+
 /**
- * Green only for a layer that concluded: completed (or assessed, the asymmetry layer's word for a full
- * read), and for the rules layer only when its review_status is complete. Partial, deferred and failed are
- * "caution" (amber side); not assessed and not run are neutral. A rules layer that completed on rules no one
- * verified is caution, never green.
+ * Green only for a layer that concluded: completed (or assessed, when ASSESSED_IS_TERMINAL says it is
+ * terminal). The rules layer is green only when its review_status is complete, and the citation gate only
+ * when its corpus is the statute database: on a stub or an unrecorded corpus it is amber. Partial, deferred
+ * and failed are "caution"; assessed (while not terminal), not assessed, not run and unrecognised are neutral.
  */
-function toneFor(key: SummaryLayerKey, status: LayerStatusWord, rulesAreVerified: boolean): LayerTone {
-  if (status === "completed" || status === "assessed") {
-    return key === "R3_R4_R5_rules" && !rulesAreVerified ? "caution" : "done";
+function toneFor(
+  key: SummaryLayerKey,
+  status: LayerStatusWord,
+  ctx: { rulesAreVerified: boolean; corpus: GateCorpus | null; assessedIsTerminal: boolean },
+): LayerTone {
+  if (status === "completed" || (status === "assessed" && ctx.assessedIsTerminal)) {
+    if (key === "R3_R4_R5_rules" && !ctx.rulesAreVerified) return "caution";
+    if (key === "R8_citation_gate" && ctx.corpus !== "database") return "caution";
+    return "done";
   }
   if (status === "partial" || status === "deferred" || status === "failed") return "caution";
   return "neutral";
 }
 
 /** The one place the wire reply becomes what the screen draws. Null when the reply is not an object at all. */
-export function adaptReviewSummary(raw: unknown): ReviewSummary | null {
+export function adaptReviewSummary(
+  raw: unknown,
+  { assessedIsTerminal = ASSESSED_IS_TERMINAL }: { assessedIsTerminal?: boolean } = {},
+): ReviewSummary | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
   const wire = raw as ReviewSummaryWire;
   const entries = new Map<string, NonNullable<ReviewSummaryWire["layers"]>[number]>();
@@ -132,23 +165,34 @@ export function adaptReviewSummary(raw: unknown): ReviewSummary | null {
   const completeness = pick(COMPLETENESS_STATUSES, rulesEntry?.completeness_status) ?? "not_recorded";
   const verified = reviewStatus === "complete";
 
-  const layers = SUMMARY_LAYERS.map(({ key, label }): SummaryLayer => {
-    const entry = entries.get(key);
-    // ran:false means the whole layer was skipped, whatever status word came with it.
-    const status: LayerStatusWord =
-      !entry || entry.ran === false ? "not_run" : (pick(STATUS_WORDS, entry.status) ?? "not_assessed");
-    const layer: SummaryLayer = { key, label, status, tone: toneFor(key, status, verified) };
-    const findings = count(entry?.findings);
-    if (status !== "not_run" && findings !== null) layer.findings = findings;
-    return layer;
-  });
-
   const g = wire.gate;
   const corpus = pick(["stub", "database"] as const, g?.corpus);
   const gate: GateCounts | null =
     typeof g === "object" && g !== null && (count(g.screened) !== null || count(g.passed) !== null || corpus)
       ? { screened: count(g.screened), passed: count(g.passed), blocked: count(g.blocked), corpus }
       : null;
+
+  const layers = SUMMARY_LAYERS.map(({ key, label }): SummaryLayer => {
+    const entry = entries.get(key);
+    // ran:false means the whole layer was skipped, whatever status word came with it. A status word that
+    // is missing or not one of the known ones is "unrecognised", never read as a good state.
+    const status: LayerStatusWord =
+      !entry || entry.ran === false ? "not_run" : (pick(STATUS_WORDS, entry.status) ?? "unrecognised");
+    const completed = status === "completed" || (status === "assessed" && assessedIsTerminal);
+    const layer: SummaryLayer = {
+      key,
+      label,
+      status,
+      completed,
+      tone: toneFor(key, status, { rulesAreVerified: verified, corpus, assessedIsTerminal }),
+    };
+    const findings = count(entry?.findings);
+    if (status !== "not_run" && findings !== null) layer.findings = findings;
+    if (key === "R8_citation_gate" && status !== "not_run" && corpus !== "database") {
+      layer.note = corpus === "stub" ? GATE_STUB_NOTE : GATE_CORPUS_UNKNOWN_NOTE;
+    }
+    return layer;
+  });
 
   const t = wire.triage;
   const tier = pick(TIERS, t?.tier);
@@ -170,8 +214,12 @@ export function adaptReviewSummary(raw: unknown): ReviewSummary | null {
 /** True only when the rules layer's review_status is "complete". The one definition of verified. */
 export const rulesVerified = (s: ReviewSummary): boolean => s.rules.reviewStatus === "complete";
 
-/** True only when the rules are verified and completeness says it was checked. */
-export const completenessChecked = (s: ReviewSummary): boolean => rulesVerified(s) && s.rules.completeness === "checked";
+/** How many of the six layers did not reach a terminal complete status. Not run and unrecognised count. */
+export const layersNotCompleted = (s: ReviewSummary): number => s.layers.filter((l) => !l.completed).length;
+
+/** True only when all six layers completed, the rules are verified and completeness says it was checked. */
+export const completenessChecked = (s: ReviewSummary): boolean =>
+  layersNotCompleted(s) === 0 && rulesVerified(s) && s.rules.completeness === "checked";
 
 export const RULES_UNVERIFIED_NOTE =
   "The statutory rules behind these checks are not verified. Treat statutory results as unconfirmed.";
@@ -181,9 +229,18 @@ export const COMPLETENESS_NOT_CHECKED_NOTE = "Completeness was not checked on th
 export const STUB_CORPUS_NOTE = "Citations were checked against a stub corpus: a short list of section ids, not statute text.";
 export const FOR_ADVOCATE_REVIEW_LABEL = "For advocate review";
 
-/** The reason completeness was not checked, or null when it was. */
+export function completenessNotConfirmedNote(n: number): string {
+  return `Completeness not confirmed: ${n} ${n === 1 ? "layer" : "layers"} did not complete.`;
+}
+
+/**
+ * The reason completeness is not confirmed, or null when it was checked. A layer that did not complete
+ * comes first; only when all six completed do the rules and the required-clause list decide the wording.
+ */
 export function completenessNote(s: ReviewSummary): string | null {
   if (completenessChecked(s)) return null;
+  const notCompleted = layersNotCompleted(s);
+  if (notCompleted > 0) return completenessNotConfirmedNote(notCompleted);
   if (!rulesVerified(s)) return COMPLETENESS_UNVERIFIED_NOTE;
   return s.rules.completeness === "no_required_clause_list" ? COMPLETENESS_NO_LIST_NOTE : COMPLETENESS_NOT_CHECKED_NOTE;
 }
@@ -214,7 +271,7 @@ export function caveatLine(s: ReviewSummary): string {
  * checked against a stub corpus. Reachable only through a rules layer with review_status "complete".
  */
 export function isCleanSummary(s: ReviewSummary): boolean {
-  return s.reviewed && completenessChecked(s) && s.gate?.corpus !== "stub" && s.layers.every((l) => l.tone === "done");
+  return s.reviewed && completenessChecked(s) && s.gate?.corpus === "database" && s.layers.every((l) => l.tone === "done");
 }
 
 /** One plain sentence over the chips. "All 6 layers completed" is said only for the clean state. */
@@ -223,14 +280,19 @@ export function layersHeadline(s: ReviewSummary, clauseCount: number): string {
   if (clauseCount === 0) return "This draft has no clauses, so there was nothing for the layers to check.";
   if (isCleanSummary(s)) return `All 6 layers completed on the ${clauseCount} ${clauseCount === 1 ? "clause" : "clauses"}.`;
   const done = s.layers.filter((l) => l.tone === "done").length;
+  const unconfirmed = s.layers.filter((l) => l.status === "completed" && l.tone !== "done").length;
   const n = (status: LayerStatusWord) => s.layers.filter((l) => l.status === status).length;
   const parts = [
     `${done} of 6 layers completed`,
     n("partial") ? `${n("partial")} partial` : null,
     n("deferred") ? `${n("deferred")} deferred` : null,
     n("failed") ? `${n("failed")} failed` : null,
+    n("assessed") ? `${n("assessed")} assessed` : null,
     n("not_assessed") ? `${n("not_assessed")} not assessed` : null,
+    n("unrecognised") ? `${n("unrecognised")} status not recognised` : null,
     n("not_run") ? `${n("not_run")} not run` : null,
+    // Completed on paper but not drawn green: rules layer on unverified rules, citation gate on a stub corpus.
+    unconfirmed ? `${unconfirmed} not confirmed` : null,
   ].filter(Boolean);
   return `${parts.join(", ")}.`;
 }

@@ -19,9 +19,10 @@ import {
  * The advocate's summary of what the review did on this draft: the six layers as status chips, then
  * four rows (findings, triage, rules, gates and completeness). Folded under the status strip.
  *
- * A layer is green only when it concluded and, for the rules layer, only when the rules are verified
- * (review_status complete). Partial, deferred and failed layers read amber-side, not assessed and not run
- * read neutral. It starts open only for the clean state (rules verified, completeness checked, every layer
+ * A layer is green only when it concluded; the rules layer also needs verified rules (review_status complete)
+ * and the citation gate needs the statute database, so a stub corpus draws it amber with a note on the chip.
+ * Partial, deferred and failed read amber-side; assessed (until its terminal status is confirmed), not
+ * assessed, not run and an unrecognised status read neutral. It starts open only for the clean state (rules verified, completeness checked, every layer
  * green); everything else starts folded, with the notices joined on one line in the header. It never says
  * a draft has "no issues": with unverified rules and no findings it says nothing was checked.
  *
@@ -95,9 +96,10 @@ function LayerChip({ layer }: { layer: SummaryLayer }) {
       data-layer={layer.key}
       data-status={layer.status}
       data-tone={layer.tone}
-      title={`${layer.label}: ${label}`}
+      title={`${layer.label}: ${label}${layer.note ? `. ${layer.note}` : ""}`}
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded-full border bg-surface px-3 py-1.5 text-meta text-ink",
+        "flex min-w-0 items-center gap-2 border bg-surface px-3 py-1.5 text-meta text-ink",
+        layer.note ? "flex-wrap rounded-2xl" : "rounded-full",
         layer.tone === "caution" ? "border-dashed border-ink/60" : "border-line",
       )}
     >
@@ -120,6 +122,11 @@ function LayerChip({ layer }: { layer: SummaryLayer }) {
           <span className="sr-only">
             {layer.findings} {layer.findings === 1 ? "finding" : "findings"}
           </span>
+        </span>
+      )}
+      {layer.note && (
+        <span className="basis-full pl-7 text-label text-ink" data-testid="layer-note">
+          {layer.note}
         </span>
       )}
     </li>

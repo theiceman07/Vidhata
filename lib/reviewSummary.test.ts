@@ -8,6 +8,7 @@ import { getReviewSummary } from "@/lib/api/reviewSummary";
 import {
   parseSummaryVariant,
   SUMMARY_CASES,
+  SUMMARY_COMPLETENESS_SKIPPED,
   SUMMARY_FAILED,
   SUMMARY_LIVE_VERIFIED,
   SUMMARY_RULES_UNVERIFIED,
@@ -17,10 +18,16 @@ import {
 } from "@/lib/mock/reviewSummary.mock";
 import {
   adaptReviewSummary,
+  ASSESSED_IS_TERMINAL,
   caveatLine,
   completenessChecked,
   completenessLine,
+  COMPLETENESS_NO_LIST_NOTE,
+  COMPLETENESS_NOT_CHECKED_NOTE,
   COMPLETENESS_UNVERIFIED_NOTE,
+  GATE_CORPUS_UNKNOWN_NOTE,
+  GATE_STUB_NOTE,
+  layersNotCompleted,
   findingsLine,
   FOR_ADVOCATE_REVIEW_LABEL,
   isCleanSummary,
@@ -63,10 +70,26 @@ describe("adaptReviewSummary", () => {
     expect(layer.findings).toBeUndefined();
   });
 
-  it("reads unknown status words as not assessed and ignores unknown layer keys", () => {
-    const s = adapt({ layers: [{ key: "R2_intake", ran: true, status: "done" }, { key: "MYSTERY", ran: true, status: "completed" }] });
-    expect(s.layers[0].status).toBe("not_assessed");
-    expect(s.layers.slice(1).every((l) => l.status === "not_run")).toBe(true);
+  it("reads an unknown or missing status word as unrecognised, neutral and not completed, and ignores unknown keys", () => {
+    for (const status of ["done", "COMPLETED", "ok", "", 3, null, undefined]) {
+      const s = adapt({ layers: [{ key: "R2_intake", ran: true, status }, { key: "MYSTERY", ran: true, status: "completed" }] });
+      expect(s.layers[0].status, String(status)).toBe("unrecognised");
+      expect(s.layers[0].tone, String(status)).toBe("neutral");
+      expect(s.layers[0].completed, String(status)).toBe(false);
+      expect(s.layers.slice(1).every((l) => l.status === "not_run")).toBe(true);
+    }
+  });
+
+  it("draws an unrecognised status as neutral with the text status not recognised, never green", () => {
+    const raw = {
+      ...SUMMARY_LIVE_VERIFIED,
+      layers: SUMMARY_LIVE_VERIFIED.layers!.map((l) => (l.key === "R6_consistency" ? { ...l, status: "finished" } : l)),
+    };
+    const html = render(raw);
+    expect(html).toMatch(/data-layer="R6_consistency" data-status="unrecognised" data-tone="neutral"/);
+    expect(html).toMatch(/Status not recognised/i);
+    expect(html).not.toContain("All 6 layers completed");
+    expect((html.match(/data-tone="done"/g) ?? []).length).toBe(5);
   });
 
   it("treats a missing or malformed count as not recorded, never as zero", () => {
@@ -117,7 +140,43 @@ describe("verified means review_status complete", () => {
     const tone = (status: string) => toneOf({ layers: [{ key: "R6_consistency", ran: true, status }] }, "R6_consistency");
     expect([tone("partial"), tone("deferred"), tone("failed")]).toEqual(["caution", "caution", "caution"]);
     expect([tone("not_assessed"), tone("nonsense")]).toEqual(["neutral", "neutral"]);
-    expect([tone("completed"), tone("assessed")]).toEqual(["done", "done"]);
+    expect(tone("completed")).toBe("done");
+  });
+
+  it("holds assessed neutral behind ASSESSED_IS_TERMINAL, and one flip makes it green and completed", () => {
+    expect(ASSESSED_IS_TERMINAL).toBe(false);
+    const raw = { layers: [{ key: "R7_asymmetry", ran: true, status: "assessed" }] };
+    const layer = (r: ReturnType<typeof adaptReviewSummary>) => r!.layers.find((l) => l.key === "R7_asymmetry")!;
+    expect(layer(adaptReviewSummary(raw))).toMatchObject({ status: "assessed", tone: "neutral", completed: false });
+    expect(layer(adaptReviewSummary(raw, { assessedIsTerminal: false }))).toMatchObject({ tone: "neutral", completed: false });
+    expect(layer(adaptReviewSummary(raw, { assessedIsTerminal: true }))).toMatchObject({ tone: "done", completed: true });
+  });
+
+  it("with assessed not terminal, a fixture whose asymmetry layer is assessed is not clean", () => {
+    const raw = {
+      ...SUMMARY_LIVE_VERIFIED,
+      layers: SUMMARY_LIVE_VERIFIED.layers!.map((l) => (l.key === "R7_asymmetry" ? { ...l, status: "assessed" } : l)),
+    };
+    expect(isCleanSummary(adapt(raw))).toBe(false);
+    expect(completenessLine(adapt(raw))).toBe("Completeness not confirmed: 1 layer did not complete.");
+    expect(isCleanSummary(adaptReviewSummary(raw, { assessedIsTerminal: true })!)).toBe(true);
+  });
+
+  it("never draws the citation gate green on a stub or unrecorded corpus, and puts a note on the chip", () => {
+    const gateTone = (gate: unknown) =>
+      adapt({ ...SUMMARY_LIVE_VERIFIED, gate }).layers.find((l) => l.key === "R8_citation_gate")!;
+    expect(gateTone({ screened: 1, passed: 1, blocked: 0, corpus: "database" })).toMatchObject({ tone: "done" });
+    expect(gateTone({ screened: 1, passed: 1, blocked: 0, corpus: "stub" })).toMatchObject({ tone: "caution", note: GATE_STUB_NOTE });
+    expect(gateTone({ screened: 1, passed: 1, blocked: 0 })).toMatchObject({ tone: "caution", note: GATE_CORPUS_UNKNOWN_NOTE });
+    expect(gateTone(undefined)).toMatchObject({ tone: "caution" });
+    const stub = render(SUMMARY_STUB_CORPUS);
+    expect(stub).toMatch(/data-layer="R8_citation_gate" data-status="completed" data-tone="caution"/);
+    expect(stub).toContain('data-testid="layer-note">' + GATE_STUB_NOTE);
+    expect(render(SUMMARY_LIVE_VERIFIED)).not.toContain("layer-note");
+    // Even a stub corpus with everything else verified is not the clean state.
+    const verifiedStub = { ...SUMMARY_LIVE_VERIFIED, gate: { screened: 1, passed: 1, blocked: 0, corpus: "stub" } };
+    expect(isCleanSummary(adapt(verifiedStub))).toBe(false);
+    expect(render(verifiedStub)).toContain("Not fully checked");
   });
 });
 
@@ -131,20 +190,47 @@ describe("what the summary says", () => {
     }
   });
 
-  it("says completeness was checked only when review_status is complete AND completeness_status is checked", () => {
+  it("says completeness was checked only when all six layers completed, review_status is complete AND completeness_status is checked", () => {
     expect(completenessLine(adapt(SUMMARY_LIVE_VERIFIED))).toBe("Completeness checked");
+    // All six completed, rules layer not verified or completeness not checked: the existing wordings.
+    expect(completenessLine(adapt(withRules({ review_status: "partial_unverified_rules" })))).toBe(COMPLETENESS_UNVERIFIED_NOTE);
+    expect(completenessLine(adapt(withRules({ review_status: "no_rules_verified" })))).toBe(COMPLETENESS_UNVERIFIED_NOTE);
+    expect(completenessLine(adapt(withRules({ completeness_status: "no_required_clause_list" })))).toBe(COMPLETENESS_NO_LIST_NOTE);
+    expect(completenessLine(adapt(withRules({ completeness_status: "skipped_unverified_in_strict_mode" })))).toBe(
+      COMPLETENESS_NOT_CHECKED_NOTE,
+    );
+    expect(completenessLine(adapt(withRules({ completeness_status: undefined })))).toBe(COMPLETENESS_NOT_CHECKED_NOTE);
     for (const patch of [
       { review_status: "partial_unverified_rules" },
       { review_status: "no_rules_verified" },
       { completeness_status: "no_required_clause_list" },
-      { completeness_status: "skipped_unverified_in_strict_mode" },
       { completeness_status: undefined },
     ]) {
-      const s = adapt(withRules(patch));
-      expect(completenessChecked(s), JSON.stringify(patch)).toBe(false);
-      expect(completenessLine(s), JSON.stringify(patch)).not.toBe("Completeness checked");
+      expect(completenessChecked(adapt(withRules(patch))), JSON.stringify(patch)).toBe(false);
     }
-    expect(completenessLine(adapt(SUMMARY_STUB_CORPUS))).toBe(COMPLETENESS_UNVERIFIED_NOTE);
+  });
+
+  it("says Completeness not confirmed: N layers did not complete when any layer did not, whatever the rules say", () => {
+    expect(completenessLine(adapt(SUMMARY_STUB_CORPUS))).toBe("Completeness not confirmed: 2 layers did not complete.");
+    expect(completenessLine(adapt(SUMMARY_RULES_UNVERIFIED))).toBe("Completeness not confirmed: 2 layers did not complete.");
+    expect(completenessLine(adapt(SUMMARY_FAILED))).toBe("Completeness not confirmed: 4 layers did not complete.");
+    // Rules verified and completeness_status checked, but one layer is partial: not confirmed.
+    const raw = {
+      ...SUMMARY_LIVE_VERIFIED,
+      layers: SUMMARY_LIVE_VERIFIED.layers!.map((l) => (l.key === "R6_consistency" ? { ...l, status: "partial" } : l)),
+    };
+    expect(completenessChecked(adapt(raw))).toBe(false);
+    expect(completenessLine(adapt(raw))).toBe("Completeness not confirmed: 1 layer did not complete.");
+    expect(render(raw)).toContain("Completeness not confirmed: 1 layer did not complete.");
+    expect(render(raw)).not.toContain("Completeness checked");
+    // The count includes not run and unrecognised layers.
+    expect(layersNotCompleted(adapt({ layers: [{ key: "R2_intake", ran: true, status: "completed" }] }))).toBe(5);
+    expect(completenessLine(adapt(SUMMARY_COMPLETENESS_SKIPPED))).toBe(COMPLETENESS_NO_LIST_NOTE);
+  });
+
+  it('the words "Completeness checked" appear in no fixture but the fully verified one', () => {
+    for (const c of notClean) expect(render(c.raw), c.id).not.toMatch(/Completeness checked/);
+    expect(render(SUMMARY_LIVE_VERIFIED)).toContain("Completeness checked");
   });
 
   it("reads zero findings on unverified rules as nothing checked, never as no issues", () => {
@@ -167,7 +253,7 @@ describe("what the summary says", () => {
   it("says the all-layers sentence only for the clean state", () => {
     expect(layersHeadline(adapt(SUMMARY_LIVE_VERIFIED), 12)).toBe("All 6 layers completed on the 12 clauses.");
     for (const c of notClean) expect(layersHeadline(adapt(c.raw), 12), c.id).not.toMatch(/all 6/i);
-    expect(layersHeadline(adapt(SUMMARY_STUB_CORPUS), 12)).toBe("4 of 6 layers completed, 1 partial, 1 not assessed.");
+    expect(layersHeadline(adapt(SUMMARY_STUB_CORPUS), 12)).toBe("3 of 6 layers completed, 1 partial, 1 not assessed, 1 not confirmed.");
   });
 
   it("reads the triage tier, and says triage did not run when it did not", () => {
@@ -187,7 +273,7 @@ describe("the panel", () => {
   it("is green only on layers that concluded, and the rules layer is not green on unverified rules", () => {
     const green = (html: string) => (html.match(/data-tone="done"/g) ?? []).length;
     expect(green(render(SUMMARY_LIVE_VERIFIED))).toBe(6);
-    expect(green(render(SUMMARY_STUB_CORPUS))).toBe(4);
+    expect(green(render(SUMMARY_STUB_CORPUS))).toBe(3);
     expect(render(withRules({ review_status: "no_rules_verified" }))).toMatch(
       /data-layer="R3_R4_R5_rules" data-status="completed" data-tone="caution"/,
     );

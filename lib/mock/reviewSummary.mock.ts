@@ -9,7 +9,9 @@ type Layers = NonNullable<ReviewSummaryWire["layers"]>;
 
 const INTAKE = { key: "R2_intake", ran: true, status: "completed" } satisfies Layers[number];
 const CONSISTENCY = { key: "R6_consistency", ran: true, status: "completed", findings: 1 } satisfies Layers[number];
-const ASYMMETRY = { key: "R7_asymmetry", ran: true, status: "assessed", findings: 1 } satisfies Layers[number];
+const ASYMMETRY = { key: "R7_asymmetry", ran: true, status: "completed", findings: 1 } satisfies Layers[number];
+/** The backend's own word for a full read. Neutral until its terminal status is confirmed (ASSESSED_IS_TERMINAL). */
+const ASYMMETRY_ASSESSED = { key: "R7_asymmetry", ran: true, status: "assessed", findings: 1 } satisfies Layers[number];
 const GATE_LAYER = { key: "R8_citation_gate", ran: true, status: "completed" } satisfies Layers[number];
 const TRIAGE_LAYER = { key: "R9_triage", ran: true, status: "completed" } satisfies Layers[number];
 const RULES_VERIFIED = {
@@ -21,7 +23,7 @@ const RULES_VERIFIED = {
   completeness_status: "checked",
 } satisfies Layers[number];
 
-/** Live review, rules verified (review_status complete), completeness checked, citations against the statute database. */
+/** Live review: all six layers completed, rules verified (review_status complete), completeness checked, citations against the statute database. */
 export const SUMMARY_LIVE_VERIFIED: ReviewSummaryWire = {
   reviewed: true,
   mode: "strict",
@@ -53,7 +55,7 @@ export const SUMMARY_STUB_CORPUS: ReviewSummaryWire = {
   triage: { tier: "enhanced", score: 4.75, provisional: true },
 };
 
-/** Advocate-review mode: some rules unverified, findings recorded on them. For an advocate to confirm or dismiss. */
+/** Advocate-review mode: some rules unverified, findings recorded on them, asymmetry layer "assessed" (neutral). For an advocate to confirm or dismiss. */
 export const SUMMARY_RULES_UNVERIFIED: ReviewSummaryWire = {
   reviewed: true,
   mode: "advocate_review",
@@ -68,7 +70,7 @@ export const SUMMARY_RULES_UNVERIFIED: ReviewSummaryWire = {
       completeness_status: "skipped_unverified_in_strict_mode",
     },
     CONSISTENCY,
-    ASYMMETRY,
+    ASYMMETRY_ASSESSED,
     GATE_LAYER,
     TRIAGE_LAYER,
   ],
