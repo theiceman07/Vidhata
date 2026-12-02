@@ -296,6 +296,31 @@ export async function getDocumentForReview(
 }
 
 /**
+ * What an advocate can do with a document id they followed from the queue.
+ *
+ * - open: they may read it.
+ * - claim_first: it is in the queue and unclaimed. The backend lets an advocate read a document
+ *   only once it is assigned to them (backend/app/documents/service.py, _can_view), so GET
+ *   /documents/{id} answers 404 for it. The queue row (type, plan, client) is all that can be shown
+ *   until they claim it.
+ * - unavailable: it is not theirs and not in their queue: held by another advocate, no longer
+ *   queued, hidden by a declared conflict, or not there. The backend answers all of these with the
+ *   same 404, so the screen must not say "not found".
+ */
+export type ReviewAccess =
+  | { kind: "open"; doc: ContractDocument }
+  | { kind: "claim_first"; doc: ContractDocument }
+  | { kind: "unavailable" };
+
+export async function getReviewAccess(id: string): Promise<ReviewAccess> {
+  const doc = await getDocumentForReview(id);
+  if (doc) return { kind: "open", doc };
+  if (!backendDataEnabled()) return { kind: "unavailable" };
+  const queued = (await listBackendQueue()).find((q) => q.id === id);
+  return queued ? { kind: "claim_first", doc: queued } : { kind: "unavailable" };
+}
+
+/**
  * The drafts of one document as they were handed on, oldest first. This is a
  * detail-page read: the head is the working copy and may be ahead of the
  * last snapshot.

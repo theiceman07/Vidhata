@@ -1,3 +1,4 @@
+import { hasSampleFindings } from "@/lib/sampleFindings";
 import { clientVisibleFindings, firstPassFindings } from "@/lib/findings";
 import {
   clauseNumberFromReference,
@@ -69,6 +70,7 @@ export function shapeClientDocument(record: ContractDocument, options: ShapeOpti
     otherClauseCount: doc.clauses.length - shown.length,
     findingCount: firstPassFindings(doc).length,
     findingList: shapeClientFindings(doc, options),
+    sampleReview: hasSampleFindings(doc.findings),
     executionSteps: signOff ? structuredClone(doc.executionSteps) : [],
     checklist: { done: applicable.filter((s) => s.complete).length, total: applicable.length },
   };

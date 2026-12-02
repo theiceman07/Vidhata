@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PARTY_ROLES, asksMutual, buildDraftRequest, draftFormReady, emptyDraftForm, questionsToAsk } from "@/lib/draftForm";
 import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
 
@@ -106,5 +106,51 @@ describe("party labels by backend code", () => {
     expect(partyRolesFor("msa", "msa")).toEqual({ first: "Buyer", second: "Supplier" });
     expect(partyRolesFor(undefined, "nda").first).toBe("Disclosing party");
     expect(partyRolesFor("unknown_code", "other")).toEqual({ first: "First party", second: "Second party" });
+  });
+});
+
+describe("baseline fixes (Poornaa, 1 Dec)", () => {
+  it("shows server values as words", async () => {
+    const { answerLabel } = await import("@/lib/draftForm");
+    expect(answerLabel("true")).toBe("Yes");
+    expect(answerLabel("False")).toBe("No");
+    expect(answerLabel("aadhaar_esign")).toBe("Aadhaar e-sign");
+    expect(answerLabel("msa_with_po")).toBe("MSA with purchase orders");
+    expect(answerLabel("some_new_code")).toBe("Some new code");
+    expect(answerLabel("Mumbai")).toBe("Mumbai");
+  });
+  it("carries the wizard's names and term into the draft form", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    const { saveDraftPrefill, draftFormWithPrefill } = await import("@/lib/draftForm");
+    saveDraftPrefill("d1", { firstName: " Test Alpha ", secondName: "Test Beta", termMonths: 24 });
+    const f = draftFormWithPrefill("d1");
+    expect([f.first.name, f.second.name, f.term_months]).toEqual(["Test Alpha", "Test Beta", "24"]);
+    expect(draftFormWithPrefill("other").first.name).toBe("");
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("brief and State prefill (Poornaa, 1 Dec)", () => {
+  it("reads one-way or mutual only when the brief is clear", async () => {
+    const { briefHints } = await import("@/lib/draftForm");
+    expect(briefHints("A one-way NDA for our pitch").mutual).toBe(false);
+    expect(briefHints("Mutual NDA with a partner").mutual).toBe(true);
+    expect(briefHints("one-way, or maybe mutual").mutual).toBeUndefined();
+    expect(briefHints("an NDA").mutual).toBeUndefined();
+  });
+  it("reads a single clear start date", async () => {
+    const { briefHints } = await import("@/lib/draftForm");
+    expect(briefHints("start on 15 December 2026").effectiveDate).toBe("2026-12-15");
+    expect(briefHints("1st January 2027 or 2 February 2027").effectiveDate).toBeUndefined();
+  });
+  it("suggests the city for the wizard's State and applies the brief", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    const { saveDraftPrefill, draftFormWithPrefill } = await import("@/lib/draftForm");
+    saveDraftPrefill("d2", { state: "Tamil Nadu", effectiveDate: "2026-12-15", mutual: false });
+    const f = draftFormWithPrefill("d2");
+    expect([f.seat, f.effective_date, f.mutual]).toEqual(["Chennai", "2026-12-15", false]);
+    vi.unstubAllGlobals();
   });
 });

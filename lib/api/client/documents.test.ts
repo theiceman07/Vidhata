@@ -71,6 +71,7 @@ describe("a document as a client reads it, before sign-off", () => {
       "otherClauseCount",
       "paidAt",
       "plan",
+      "sampleReview",
       "signOff",
       "status",
       "title",

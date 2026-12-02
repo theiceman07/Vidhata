@@ -545,3 +545,12 @@ describe("no [STUB] text in the frontend", () => {
     expect(hits, `${STUB} found in: ${hits.join(", ")}`).toEqual([]);
   });
 });
+
+describe("plainReport", () => {
+  it("takes out card ids and internal keys", async () => {
+    const { plainReport } = await import("@/lib/drafting");
+    const r = plainReport("Skipped VEN-04, SHR-01 for missing text. hr_stamp|Check the stamp duty.");
+    expect(r).not.toMatch(/VEN-04|SHR-01|hr_stamp/);
+    expect(r).toContain("Check the stamp duty.");
+  });
+});

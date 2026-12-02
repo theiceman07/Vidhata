@@ -103,6 +103,8 @@ export interface Finding {
   /** ISO timestamp of the advocate's decision. Null while open. */
   resolvedAt: string | null;
   changeRequest: ChangeRequest | null;
+  /** True only for the server's fixed stub-mode samples (marked by the server), never a real finding. */
+  sample?: boolean;
 }
 
 /**
@@ -448,6 +450,11 @@ export interface ClientDocument
    */
   findingCount: number;
   findingList: ClientFinding[];
+  /**
+   * True when the findings are the server's fixed stub-mode samples, not a review of this
+   * contract. Document-level only: it says nothing about any single finding.
+   */
+  sampleReview: boolean;
   /** After sign-off only. Empty before. */
   executionSteps: ExecutionStep[];
   /** After sign-off only: applicable steps done, and in all. Zero before. */

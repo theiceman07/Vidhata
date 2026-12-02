@@ -12,7 +12,8 @@ import {
   asksMutual,
   buildDraftRequest,
   draftFormReady,
-  emptyDraftForm,
+  answerLabel,
+  draftFormWithPrefill,
   questionsToAsk,
   type DraftForm,
   type PartyFields,
@@ -32,7 +33,7 @@ const FIELD = "h-11 w-full rounded-control border border-line bg-surface px-3 te
  */
 export function ClientDraftLive({ docId, type = "other", code }: { docId: string; type?: ModelledContractType | "other"; code?: string }) {
   const roles = partyRolesFor(code, type);
-  const [form, setForm] = useState<DraftForm>(emptyDraftForm);
+  const [form, setForm] = useState<DraftForm>(() => draftFormWithPrefill(docId));
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<DraftOutcome | null>(null);
@@ -177,7 +178,7 @@ function PartyFieldset({
 function QuestionField({ q, value, onChange }: { q: DraftQuestion; value: string; onChange: (v: string) => void }) {
   const id = `q_${q.slot}`;
   const hint =
-    q.status === "default" && q.default ? `Left blank, the draft uses: ${q.default}` : null;
+    q.status === "default" && q.default ? `Left blank, the draft uses: ${answerLabel(q.default)}` : null;
   if (q.kind === "yes_no") {
     return (
       <div className="space-y-1">
@@ -202,7 +203,7 @@ function QuestionField({ q, value, onChange }: { q: DraftQuestion; value: string
           <option value="">Not answered yet</option>
           {q.options.map((o) => (
             <option key={o} value={o}>
-              {o}
+              {answerLabel(o)}
             </option>
           ))}
         </select>
