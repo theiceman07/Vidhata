@@ -1,29 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ReviewLayers } from "@/components/domain/review-layers";
-import { getLayerRuns } from "@/lib/api/layers";
-import type { LayerRun } from "@/lib/layers";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Tick } from "@/components/shared/tick";
 import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { DocumentWorkspace } from "@/components/document/workspace";
 import { ReviewAgent } from "@/components/document/review-agent";
 import type { PaletteCommand } from "@/components/shared/command-palette";
 import { AddFindingDialog } from "@/components/domain/add-finding-dialog";
 import { ClaimDialog } from "@/components/domain/claim-dialog";
+import { ReviewLayers } from "@/components/domain/review-layers";
+import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   addFinding,
   claimDocument,
-  getDocumentForReview,
+  getReviewAccess,
   getDocumentVersions,
   requestChange,
   updateFinding,
 } from "@/lib/api/documents";
 import { getAdvocateProfile } from "@/lib/api/advocate";
+import { getLayerRuns } from "@/lib/api/layers";
+import type { LayerRun } from "@/lib/layers";
 import { addNote, deleteNote, listNotes, updateNote } from "@/lib/api/notes";
 import { backendDataEnabled } from "@/lib/api/source";
 import { canWriteNotes } from "@/lib/noteAccess";
@@ -52,8 +54,6 @@ export default function ReviewPage() {
   const router = useRouter();
   const initialFindingId = useSearchParams().get("finding");
   const [doc, setDoc] = useState<ContractDocument | null>(null);
-  // What was recorded of each layer on this draft, or null (none recorded, or unreadable: then none is claimed).
-  const [layerRuns, setLayerRuns] = useState<LayerRun[] | null>(null);
   const [state, setState] = useState<LoadState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -64,12 +64,17 @@ export default function ReviewPage() {
   const [available, setAvailable] = useState(true);
   const [notes, setNotes] = useState<AdvocateNote[]>([]);
   const [versions, setVersions] = useState<DocumentVersion[]>([]);
+  // In the queue and unclaimed: the backend shows an advocate nothing of it until they claim it.
+  const [claimFirst, setClaimFirst] = useState<ContractDocument | null>(null);
+  // What was recorded of each layer on this draft, or null (none recorded, or it could not be read: then none is claimed).
+  const [layerRuns, setLayerRuns] = useState<LayerRun[] | null>(null);
 
   const load = useCallback(async () => {
     setState("loading");
+    setClaimFirst(null);
     try {
-      const [result, profile, ownNotes, drafts, recorded] = await Promise.all([
-        getDocumentForReview(params.id),
+      const [access, profile, ownNotes, drafts, recorded] = await Promise.all([
+        getReviewAccess(params.id),
         notAvailableInBackend()
           ? Promise.resolve({
               available: true,
@@ -84,13 +89,22 @@ export default function ReviewPage() {
           : getDocumentVersions(params.id),
         getLayerRuns(params.id).catch(() => null),
       ]);
-      if (!result) throw new Error("Document not found.");
-      setDoc(result);
+      if (access.kind === "unavailable") {
+        throw new Error(
+          "This document isn't open to you. It may be held by another advocate, may have left your queue, or may not exist.",
+        );
+      }
       setAvailable(profile.available);
       setDeclaredConflicts(profile.declaredConflicts);
-      setNotes(ownNotes);
-      setVersions(drafts);
       setLayerRuns(recorded);
+      if (access.kind === "claim_first") {
+        setDoc(null);
+        setClaimFirst(access.doc);
+      } else {
+        setDoc(access.doc);
+        setNotes(ownNotes);
+        setVersions(drafts);
+      }
       setState("loaded");
     } catch (err) {
       setErrorMessage(
@@ -295,13 +309,15 @@ export default function ReviewPage() {
   const handleClaim = useCallback(() => setClaimOpen(true), []);
 
   const confirmClaim = useCallback(async () => {
-    if (!doc) return;
+    const target = doc ?? claimFirst;
+    if (!target) return;
     setClaiming(true);
     try {
-      const updated = await claimDocument(doc.id, advocate, {
+      const updated = await claimDocument(target.id, advocate, {
         noConflictWithEitherParty: true,
       });
       setDoc(updated);
+      setClaimFirst(null);
       setClaimOpen(false);
       toast.success("Claimed. The document is yours to review.");
     } catch (err) {
@@ -311,7 +327,7 @@ export default function ReviewPage() {
     } finally {
       setClaiming(false);
     }
-  }, [doc, advocate]);
+  }, [doc, claimFirst, advocate]);
 
   const blockers = useMemo(
     () => (doc ? signOffBlockers(doc, advocate.id) : []),
@@ -371,6 +387,43 @@ export default function ReviewPage() {
             <Skeleton className="h-4 w-1/2" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (state === "loaded" && !doc && claimFirst) {
+    return (
+      <div className="w-full">
+        <PageHeader
+          back={{ fallbackHref: "/queue", label: "Queue" }}
+          eyebrow="In your queue · unclaimed"
+          title={claimFirst.title}
+        />
+        <p role="status" className="mt-4 max-w-prose text-body text-ink">
+          The text and findings open once you claim this document. Until then the service shows
+          you only what the queue lists.
+        </p>
+        <div className="mt-6 flex gap-3">
+          <Button onClick={handleClaim} disabled={claiming || !available}>
+            {claiming ? "Claiming" : "Claim to read"}
+          </Button>
+          <Button variant="outline" onClick={() => router.push("/queue")}>
+            Back to the queue
+          </Button>
+        </div>
+        {!available && (
+          <p className="mt-3 text-meta text-muted-fg">
+            You are marked unavailable for new claims. Change this in your profile.
+          </p>
+        )}
+        <ClaimDialog
+          doc={claimFirst}
+          declaredConflicts={declaredConflicts}
+          open={claimOpen}
+          onOpenChange={setClaimOpen}
+          onConfirm={confirmClaim}
+          claiming={claiming}
+        />
       </div>
     );
   }
@@ -464,18 +517,10 @@ export default function ReviewPage() {
                   if (updated) setDialogOpen(false);
                 }}
               />
-              <Button
-                size="sm"
-                disabled={blockers.length > 0}
+              <SignOffButton
+                blockers={blockers}
                 onClick={() => router.push(`/review/${doc.id}/sign-off`)}
-                title={
-                  blockers.length > 0
-                    ? "Resolve the items in the status strip first"
-                    : undefined
-                }
-              >
-                Sign off
-              </Button>
+              />
             </>
           ) : null
         }
@@ -493,5 +538,36 @@ export default function ReviewPage() {
         claiming={claiming}
       />
     </>
+  );
+}
+
+/**
+ * Sign off, locked while anything stands in the way. A disabled button gets no hover, so the reason
+ * sits on the wrapper (a tooltip) and in text a screen reader is pointed at, with a small lock so it
+ * reads as locked and not broken.
+ */
+function SignOffButton({ blockers, onClick }: { blockers: { findingId?: string | null }[]; onClick: () => void }) {
+  if (blockers.length === 0) {
+    return (
+      <Button size="sm" onClick={onClick}>
+        Sign off
+      </Button>
+    );
+  }
+  const open = blockers.filter((b) => b.findingId).length;
+  const reason =
+    open === blockers.length
+      ? `${open} ${open === 1 ? "finding" : "findings"} open`
+      : `${blockers.length} ${blockers.length === 1 ? "item" : "items"} open before sign-off`;
+  return (
+    <span title={reason} className="inline-flex">
+      <Button size="sm" disabled aria-describedby="sign-off-locked" className="gap-1 max-sm:px-3">
+        <Icon name="lock" size={16} />
+        Sign off
+      </Button>
+      <span id="sign-off-locked" className="sr-only">
+        {reason}
+      </span>
+    </span>
   );
 }
