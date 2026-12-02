@@ -11,7 +11,7 @@ import { ReviewAgent } from "@/components/document/review-agent";
 import type { PaletteCommand } from "@/components/shared/command-palette";
 import { AddFindingDialog } from "@/components/domain/add-finding-dialog";
 import { ClaimDialog } from "@/components/domain/claim-dialog";
-import { ReviewLayers } from "@/components/domain/review-layers";
+import { ReviewSummaryPanel } from "@/components/domain/review-summary-panel";
 import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,8 +24,8 @@ import {
   updateFinding,
 } from "@/lib/api/documents";
 import { getAdvocateProfile } from "@/lib/api/advocate";
-import { getLayerRuns } from "@/lib/api/layers";
-import type { LayerRun } from "@/lib/layers";
+import { getReviewSummary } from "@/lib/api/reviewSummary";
+import type { ReviewSummary } from "@/lib/reviewSummary";
 import { addNote, deleteNote, listNotes, updateNote } from "@/lib/api/notes";
 import { backendDataEnabled } from "@/lib/api/source";
 import { canWriteNotes } from "@/lib/noteAccess";
@@ -52,7 +52,10 @@ export default function ReviewPage() {
   const advocate = useAdvocate();
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const initialFindingId = useSearchParams().get("finding");
+  const searchParams = useSearchParams();
+  const initialFindingId = searchParams.get("finding");
+  // Mock mode only (getReviewSummary ignores it with the real backend): picks a review summary fixture.
+  const layersVariant = searchParams.get("layers");
   const [doc, setDoc] = useState<ContractDocument | null>(null);
   const [state, setState] = useState<LoadState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -66,8 +69,8 @@ export default function ReviewPage() {
   const [versions, setVersions] = useState<DocumentVersion[]>([]);
   // In the queue and unclaimed: the backend shows an advocate nothing of it until they claim it.
   const [claimFirst, setClaimFirst] = useState<ContractDocument | null>(null);
-  // What was recorded of each layer on this draft, or null (none recorded, or it could not be read: then none is claimed).
-  const [layerRuns, setLayerRuns] = useState<LayerRun[] | null>(null);
+  // The review summary recorded for this draft, or null (none recorded, or it could not be read: then nothing is claimed).
+  const [summary, setSummary] = useState<ReviewSummary | null>(null);
 
   const load = useCallback(async () => {
     setState("loading");
@@ -87,7 +90,7 @@ export default function ReviewPage() {
         notAvailableInBackend()
           ? Promise.resolve([])
           : getDocumentVersions(params.id),
-        getLayerRuns(params.id).catch(() => null),
+        getReviewSummary(params.id, layersVariant).catch(() => null),
       ]);
       if (access.kind === "unavailable") {
         throw new Error(
@@ -96,7 +99,7 @@ export default function ReviewPage() {
       }
       setAvailable(profile.available);
       setDeclaredConflicts(profile.declaredConflicts);
-      setLayerRuns(recorded);
+      setSummary(recorded);
       if (access.kind === "claim_first") {
         setDoc(null);
         setClaimFirst(access.doc);
@@ -112,7 +115,7 @@ export default function ReviewPage() {
       );
       setState("error");
     }
-  }, [params.id, advocate.id]);
+  }, [params.id, advocate.id, layersVariant]);
 
   useEffect(() => {
     load();
@@ -474,11 +477,10 @@ export default function ReviewPage() {
           ) : undefined
         }
         layers={
-          <ReviewLayers
-            layers={layerRuns}
+          <ReviewSummaryPanel
+            summary={summary}
             clauseCount={doc.clauses.length}
             draft={doc.version}
-            sample={!backendDataEnabled()}
           />
         }
         commands={commands}
