@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readRefusal, type DraftOutcome, type DraftRequest, type DraftResult } from "@/lib/drafting";
 import { mockDraft } from "@/lib/mock/drafting.mock";
+import { readDetail } from "@/lib/net/failure";
 import { accessToken, apiBase, ApiError, API_TIMEOUT_MS, bounded, codeOfStatus, type Fetcher } from "./backend";
 import { MockApiError, randomDelay, shouldSimulateFailure } from "./delay";
 import { backendDataEnabled, draftBackendEnabled } from "./source";
@@ -16,7 +17,8 @@ import { refuseInBackendMode } from "./unavailable";
  *  - backend mode without that flag: refuses with "Not available yet.", as before.
  *
  * The real call answers 200 with the draft, or 422/409 with a wrapped `{ detail }` body read
- * through `readRefusal`. Any other status, or a 422/409 body that is none of the three shapes, throws.
+ * through `readRefusal`. Any other status, or a 422/409 body that is none of the three shapes, throws;
+ * a 401, 403, 404 or 503 throws with the server's `detail` text.
  */
 export async function requestDraft(documentId: string, request: DraftRequest): Promise<DraftOutcome> {
   if (backendDataEnabled() && draftBackendEnabled()) return requestDraftLive(documentId, request);
@@ -81,9 +83,10 @@ const DraftResultSchema = z
       .object({
         state: z.string().nullable(),
         status: z.string(),
-        article: z.string().nullable(),
-        duty: z.string().nullable(),
-        source: z.string().nullable(),
+        // The server leaves these three out of a row that quotes no figure; absent reads as null.
+        article: z.string().nullable().default(null),
+        duty: z.string().nullable().default(null),
+        source: z.string().nullable().default(null),
         message: z.string().nullable(),
       })
       .passthrough(),
@@ -96,6 +99,8 @@ const DraftResultSchema = z
     saved: z.boolean(),
   })
   .passthrough();
+
+const SHOWS_DETAIL = new Set([401, 403, 404, 503]);
 
 /** Not exported for screens; exported for tests (fetchImpl). */
 export async function requestDraftLive(
@@ -136,7 +141,13 @@ export async function requestDraftLive(
         // A refusal is an outcome the screen draws, not a failure: carry it out through a typed throw.
         if (refusal) throw new DraftRefused({ ok: false, status: res.status, refusal });
       }
-      return new ApiError(codeOfStatus(res.status), { status: res.status });
+      const failure = new ApiError(codeOfStatus(res.status), { status: res.status });
+      // These statuses say why in `detail`: show the server's own text. Without text, the fixed message stays.
+      if (SHOWS_DETAIL.has(res.status)) {
+        const text = (await readDetail(res))?.trim();
+        if (text) failure.message = text;
+      }
+      return failure;
     },
   ).catch((err: unknown) => {
     if (err instanceof DraftRefused) return err.outcome;

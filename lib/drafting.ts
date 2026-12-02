@@ -137,6 +137,10 @@ export type DraftOutcome =
   | { ok: true; result: DraftResult }
   | { ok: false; status: DraftErrorStatus; refusal: DraftRefusal };
 
+/** The backend can pass its validator's raw report through as `detail`. It is never shown. */
+const VALIDATOR_DUMP = /^\s*\d+ validation errors? for /;
+const MESSAGE_CORRECT_DEAL_DETAILS = "Please correct the deal details.";
+
 /**
  * Reads the body of a 422 or 409 into one of the three shapes, or null when it is none of them (then
  * the caller treats it as a failure, not as a refusal it can draw). Only the wrapped `detail` is read:
@@ -145,7 +149,10 @@ export type DraftOutcome =
 export function readRefusal(body: unknown): DraftRefusal | null {
   if (typeof body !== "object" || body === null) return null;
   const detail = (body as Record<string, unknown>).detail;
-  if (typeof detail === "string") return detail.trim() ? { kind: "text", text: detail } : null;
+  if (typeof detail === "string") {
+    if (!detail.trim()) return null;
+    return { kind: "text", text: VALIDATOR_DUMP.test(detail) ? MESSAGE_CORRECT_DEAL_DETAILS : detail };
+  }
   if (Array.isArray(detail)) {
     const out: ValidationDetail[] = [];
     for (const d of detail) {

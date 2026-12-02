@@ -229,8 +229,14 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
   const totalMarkers = result.markers.to_be_confirmed + result.markers.default + result.markers.advocate;
   return (
     <div className="w-full space-y-4">
-      {/* The banner is the response's own words, and the first thing on the page: kept short and quiet. */}
+      {/* The banner is the response's own words, and the first thing on the page: kept short and quiet.
+          A label that does not say the draft is for settlement gets that line above it. */}
       <div role="note" aria-label="Draft status" className="rounded-control bg-ink px-4 py-2 text-paper">
+        {!/draft for advocate settlement/i.test(result.draft_label) && (
+          <p data-testid="draft-settlement-line" className="text-label font-medium leading-snug">
+            Draft for Advocate Settlement
+          </p>
+        )}
         <p className="flex items-center gap-2.5 text-label font-medium leading-snug">
           <Icon name="flag" size={18} className="shrink-0" />
           <span data-testid="draft-banner" className="[text-wrap:balance]">{result.draft_label}</span>
