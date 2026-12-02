@@ -11,7 +11,11 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Framing: only vidhataa.com's own pages may frame it. No site is
+          // known to embed it (searched both repos, 2 Dec 2026); name any
+          // site that does here before it ships. Replaces X-Frame-Options,
+          // which cannot list other sites.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
