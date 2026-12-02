@@ -30,6 +30,8 @@ import { canWriteNotes } from "@/lib/noteAccess";
 import { notAvailableInBackend } from "@/lib/api/unavailable";
 import { buildAuditTrail } from "@/lib/audit";
 import { findingNumbers, signOffBlockers } from "@/lib/findings";
+import { hasSampleFindings } from "@/lib/sampleFindings";
+import { SampleReviewBanner } from "@/components/domain/sample-review-banner";
 import { useAdvocate } from "@/lib/auth/identity";
 import { reviewScope } from "@/lib/reviewScope";
 import { revisionCycle } from "@/lib/revisions";
@@ -389,6 +391,7 @@ export default function ReviewPage() {
 
   return (
     <>
+      {hasSampleFindings(doc.findings) && <SampleReviewBanner />}
       <DocumentWorkspace
         doc={doc}
         role="advocate"
