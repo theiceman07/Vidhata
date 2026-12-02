@@ -143,23 +143,44 @@ describe("verified means review_status complete", () => {
     expect(tone("completed")).toBe("done");
   });
 
-  it("holds assessed neutral behind ASSESSED_IS_TERMINAL, and one flip makes it green and completed", () => {
-    expect(ASSESSED_IS_TERMINAL).toBe(false);
+  it("counts assessed on the asymmetry layer as concluded: green and completed", () => {
+    expect(ASSESSED_IS_TERMINAL).toBe(true);
     const raw = { layers: [{ key: "R7_asymmetry", ran: true, status: "assessed" }] };
     const layer = (r: ReturnType<typeof adaptReviewSummary>) => r!.layers.find((l) => l.key === "R7_asymmetry")!;
-    expect(layer(adaptReviewSummary(raw))).toMatchObject({ status: "assessed", tone: "neutral", completed: false });
+    expect(layer(adaptReviewSummary(raw))).toMatchObject({ status: "assessed", tone: "done", completed: true });
     expect(layer(adaptReviewSummary(raw, { assessedIsTerminal: false }))).toMatchObject({ tone: "neutral", completed: false });
-    expect(layer(adaptReviewSummary(raw, { assessedIsTerminal: true }))).toMatchObject({ tone: "done", completed: true });
   });
 
-  it("with assessed not terminal, a fixture whose asymmetry layer is assessed is not clean", () => {
-    const raw = {
-      ...SUMMARY_LIVE_VERIFIED,
-      layers: SUMMARY_LIVE_VERIFIED.layers!.map((l) => (l.key === "R7_asymmetry" ? { ...l, status: "assessed" } : l)),
-    };
-    expect(isCleanSummary(adapt(raw))).toBe(false);
-    expect(completenessLine(adapt(raw))).toBe("Completeness not confirmed: 1 layer did not complete.");
-    expect(isCleanSummary(adaptReviewSummary(raw, { assessedIsTerminal: true })!)).toBe(true);
+  it("keeps assessed on any other layer neutral and not completed, and it blocks completeness", () => {
+    for (const { key } of SUMMARY_LAYERS.filter((l) => l.key !== "R7_asymmetry")) {
+      const raw = {
+        ...SUMMARY_LIVE_VERIFIED,
+        layers: SUMMARY_LIVE_VERIFIED.layers!.map((l) => (l.key === key ? { ...l, status: "assessed" } : l)),
+      };
+      expect(adapt(raw).layers.find((l) => l.key === key), key).toMatchObject({ status: "assessed", tone: "neutral", completed: false });
+      expect(completenessLine(adapt(raw)), key).toBe("Completeness not confirmed: 1 layer did not complete.");
+      expect(isCleanSummary(adapt(raw)), key).toBe(false);
+    }
+  });
+
+  it("shows Completeness checked on the live fixture, whose asymmetry layer is assessed", () => {
+    for (const fixture of [SUMMARY_LIVE_VERIFIED, SUMMARY_COMPLETENESS_SKIPPED]) {
+      expect(fixture.layers!.find((l) => l.key === "R7_asymmetry")!.status).toBe("assessed");
+    }
+    expect(completenessLine(adapt(SUMMARY_LIVE_VERIFIED))).toBe("Completeness checked");
+    expect(render(SUMMARY_LIVE_VERIFIED)).toContain("Completeness checked");
+  });
+
+  it("is blocked by any completeness_status other than checked", () => {
+    for (const completeness_status of ["skipped_unverified_in_strict_mode", "no_required_clause_list", "Checked", undefined]) {
+      const raw = withRules({ completeness_status });
+      expect(completenessChecked(adapt(raw)), String(completeness_status)).toBe(false);
+      expect(render(raw), String(completeness_status)).not.toContain("Completeness checked");
+    }
+  });
+
+  it("does not count a concluded assessed layer twice in the headline", () => {
+    expect(layersHeadline(adapt(SUMMARY_RULES_UNVERIFIED), 12)).toBe("5 of 6 layers completed, 1 partial.");
   });
 
   it("never draws the citation gate green on a stub or unrecorded corpus, and puts a note on the chip", () => {
@@ -212,7 +233,7 @@ describe("what the summary says", () => {
 
   it("says Completeness not confirmed: N layers did not complete when any layer did not, whatever the rules say", () => {
     expect(completenessLine(adapt(SUMMARY_STUB_CORPUS))).toBe("Completeness not confirmed: 2 layers did not complete.");
-    expect(completenessLine(adapt(SUMMARY_RULES_UNVERIFIED))).toBe("Completeness not confirmed: 2 layers did not complete.");
+    expect(completenessLine(adapt(SUMMARY_RULES_UNVERIFIED))).toBe("Completeness not confirmed: 1 layer did not complete.");
     expect(completenessLine(adapt(SUMMARY_FAILED))).toBe("Completeness not confirmed: 4 layers did not complete.");
     // Rules verified and completeness_status checked, but one layer is partial: not confirmed.
     const raw = {

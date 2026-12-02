@@ -9,8 +9,7 @@ type Layers = NonNullable<ReviewSummaryWire["layers"]>;
 
 const INTAKE = { key: "R2_intake", ran: true, status: "completed" } satisfies Layers[number];
 const CONSISTENCY = { key: "R6_consistency", ran: true, status: "completed", findings: 1 } satisfies Layers[number];
-const ASYMMETRY = { key: "R7_asymmetry", ran: true, status: "completed", findings: 1 } satisfies Layers[number];
-/** The backend's own word for a full read. Neutral until its terminal status is confirmed (ASSESSED_IS_TERMINAL). */
+/** The asymmetry layer's own word for a full read: concluded, on this layer only (ASSESSED_IS_TERMINAL). */
 const ASYMMETRY_ASSESSED = { key: "R7_asymmetry", ran: true, status: "assessed", findings: 1 } satisfies Layers[number];
 const GATE_LAYER = { key: "R8_citation_gate", ran: true, status: "completed" } satisfies Layers[number];
 const TRIAGE_LAYER = { key: "R9_triage", ran: true, status: "completed" } satisfies Layers[number];
@@ -27,7 +26,7 @@ const RULES_VERIFIED = {
 export const SUMMARY_LIVE_VERIFIED: ReviewSummaryWire = {
   reviewed: true,
   mode: "strict",
-  layers: [INTAKE, RULES_VERIFIED, CONSISTENCY, ASYMMETRY, GATE_LAYER, TRIAGE_LAYER],
+  layers: [INTAKE, RULES_VERIFIED, CONSISTENCY, ASYMMETRY_ASSESSED, GATE_LAYER, TRIAGE_LAYER],
   gate: { screened: 5, passed: 4, blocked: 1, corpus: "database" },
   triage: { tier: "standard", score: 2.5, provisional: false },
 };
@@ -55,7 +54,7 @@ export const SUMMARY_STUB_CORPUS: ReviewSummaryWire = {
   triage: { tier: "enhanced", score: 4.75, provisional: true },
 };
 
-/** Advocate-review mode: some rules unverified, findings recorded on them, asymmetry layer "assessed" (neutral). For an advocate to confirm or dismiss. */
+/** Advocate-review mode: some rules unverified, findings recorded on them, asymmetry layer "assessed" (concluded). For an advocate to confirm or dismiss. */
 export const SUMMARY_RULES_UNVERIFIED: ReviewSummaryWire = {
   reviewed: true,
   mode: "advocate_review",
@@ -85,7 +84,7 @@ export const SUMMARY_COMPLETENESS_SKIPPED: ReviewSummaryWire = {
     INTAKE,
     { ...RULES_VERIFIED, findings: 1, completeness_status: "no_required_clause_list" },
     CONSISTENCY,
-    ASYMMETRY,
+    ASYMMETRY_ASSESSED,
     GATE_LAYER,
     TRIAGE_LAYER,
   ],

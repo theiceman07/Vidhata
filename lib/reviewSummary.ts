@@ -55,10 +55,14 @@ export type LayerStatusWord =
 
 /**
  * Whether the backend's "assessed" (the asymmetry layer's word for a full read) is a terminal, complete
- * status. Not confirmed with the backend owner yet, so it is false: "assessed" draws neutral and does not
- * count as a completed layer. When it is confirmed, flip this one line.
+ * status. It is, for that layer only (Tejaswi's decision): on any other layer "assessed" draws neutral and
+ * does not count as a completed layer.
  */
-export const ASSESSED_IS_TERMINAL = false;
+export const ASSESSED_IS_TERMINAL = true;
+
+/** True when this layer's status is a terminal complete one. */
+const concluded = (key: SummaryLayerKey, status: LayerStatusWord, assessedIsTerminal: boolean): boolean =>
+  status === "completed" || (status === "assessed" && key === "R7_asymmetry" && assessedIsTerminal);
 export type RulesReviewStatus = "complete" | "partial_unverified_rules" | "no_rules_verified" | "not_recorded";
 export type CompletenessStatus = "checked" | "skipped_unverified_in_strict_mode" | "no_required_clause_list" | "not_recorded";
 export type GateCorpus = "stub" | "database";
@@ -73,7 +77,7 @@ export interface SummaryLayer {
   /** Raised findings, only when the layer gave a count. */
   findings?: number;
   tone: LayerTone;
-  /** True when the layer reached a terminal complete status (completed, or assessed when that is terminal). */
+  /** True when the layer reached a terminal complete status (completed, or assessed on the asymmetry layer). */
   completed: boolean;
   /** A short note drawn on the chip itself, for example that the citation gate ran on a stub corpus. */
   note?: string;
@@ -130,17 +134,17 @@ export const GATE_STUB_NOTE = "Stub corpus, not statute text";
 export const GATE_CORPUS_UNKNOWN_NOTE = "Corpus not recorded";
 
 /**
- * Green only for a layer that concluded: completed (or assessed, when ASSESSED_IS_TERMINAL says it is
- * terminal). The rules layer is green only when its review_status is complete, and the citation gate only
- * when its corpus is the statute database: on a stub or an unrecorded corpus it is amber. Partial, deferred
- * and failed are "caution"; assessed (while not terminal), not assessed, not run and unrecognised are neutral.
+ * Green only for a layer that concluded: completed, or assessed on the asymmetry layer. The rules layer is
+ * green only when its review_status is complete, and the citation gate only when its corpus is the statute
+ * database: on a stub or an unrecorded corpus it is amber. Partial, deferred and failed are "caution";
+ * assessed on any other layer, not assessed, not run and unrecognised are neutral.
  */
 function toneFor(
   key: SummaryLayerKey,
   status: LayerStatusWord,
   ctx: { rulesAreVerified: boolean; corpus: GateCorpus | null; assessedIsTerminal: boolean },
 ): LayerTone {
-  if (status === "completed" || (status === "assessed" && ctx.assessedIsTerminal)) {
+  if (concluded(key, status, ctx.assessedIsTerminal)) {
     if (key === "R3_R4_R5_rules" && !ctx.rulesAreVerified) return "caution";
     if (key === "R8_citation_gate" && ctx.corpus !== "database") return "caution";
     return "done";
@@ -178,7 +182,7 @@ export function adaptReviewSummary(
     // is missing or not one of the known ones is "unrecognised", never read as a good state.
     const status: LayerStatusWord =
       !entry || entry.ran === false ? "not_run" : (pick(STATUS_WORDS, entry.status) ?? "unrecognised");
-    const completed = status === "completed" || (status === "assessed" && assessedIsTerminal);
+    const completed = concluded(key, status, assessedIsTerminal);
     const layer: SummaryLayer = {
       key,
       label,
@@ -282,12 +286,14 @@ export function layersHeadline(s: ReviewSummary, clauseCount: number): string {
   const done = s.layers.filter((l) => l.tone === "done").length;
   const unconfirmed = s.layers.filter((l) => l.status === "completed" && l.tone !== "done").length;
   const n = (status: LayerStatusWord) => s.layers.filter((l) => l.status === status).length;
+  const unconcludedAssessed = s.layers.filter((l) => l.status === "assessed" && !l.completed).length;
   const parts = [
     `${done} of 6 layers completed`,
     n("partial") ? `${n("partial")} partial` : null,
     n("deferred") ? `${n("deferred")} deferred` : null,
     n("failed") ? `${n("failed")} failed` : null,
-    n("assessed") ? `${n("assessed")} assessed` : null,
+    // A concluded "assessed" is already in the completed count.
+    unconcludedAssessed ? `${unconcludedAssessed} assessed` : null,
     n("not_assessed") ? `${n("not_assessed")} not assessed` : null,
     n("unrecognised") ? `${n("unrecognised")} status not recognised` : null,
     n("not_run") ? `${n("not_run")} not run` : null,

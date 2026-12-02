@@ -21,8 +21,8 @@ import {
  *
  * A layer is green only when it concluded; the rules layer also needs verified rules (review_status complete)
  * and the citation gate needs the statute database, so a stub corpus draws it amber with a note on the chip.
- * Partial, deferred and failed read amber-side; assessed (until its terminal status is confirmed), not
- * assessed, not run and an unrecognised status read neutral. It starts open only for the clean state (rules verified, completeness checked, every layer
+ * Assessed concludes the asymmetry layer only. Partial, deferred and failed read amber-side; assessed on any
+ * other layer, not assessed, not run and an unrecognised status read neutral. It starts open only for the clean state (rules verified, completeness checked, every layer
  * green); everything else starts folded, with the notices joined on one line in the header. It never says
  * a draft has "no issues": with unverified rules and no findings it says nothing was checked.
  *
