@@ -94,6 +94,21 @@ describe("markers and notes", () => {
   });
 });
 
+describe("party labels by backend code", () => {
+  it("covers all 19 catalogue codes", async () => {
+    const { PARTY_ROLES_BY_CODE } = await import("@/lib/draftForm");
+    const codes = "nda sow msa sla loi offer_letter conf_ip_assignment employment_contract vendor_supplier service_agreement sales_agreement partnership_deed consultant_freelancer dpa founders_agreement sha term_sheet_investment pre_sha esop".split(" ");
+    expect(Object.keys(PARTY_ROLES_BY_CODE).sort()).toEqual([...codes].sort());
+  });
+  it("uses the code first, then the modelled type", async () => {
+    const { partyRolesFor } = await import("@/lib/draftForm");
+    expect(partyRolesFor("sha", "other")).toEqual({ first: "Company", second: "Investor" });
+    expect(partyRolesFor("msa", "msa")).toEqual({ first: "Buyer", second: "Supplier" });
+    expect(partyRolesFor(undefined, "nda").first).toBe("Disclosing party");
+    expect(partyRolesFor("unknown_code", "other")).toEqual({ first: "First party", second: "Second party" });
+  });
+});
+
 describe("baseline fixes (Poornaa, 1 Dec)", () => {
   it("shows server values as words", async () => {
     const { answerLabel } = await import("@/lib/draftForm");

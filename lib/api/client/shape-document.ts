@@ -46,6 +46,7 @@ export function shapeClientDocument(record: ContractDocument, options: ShapeOpti
     id: doc.id,
     title: doc.title,
     type: doc.type,
+    ...(doc.typeCode ? { typeCode: doc.typeCode } : {}),
     status: doc.status,
     plan: doc.plan,
     version: doc.version,

@@ -149,7 +149,7 @@ function planOf(stated: PlanId | null | undefined, type: ContractDocument["type"
 function base(code: string): Omit<ContractDocument, "id" | "orgId" | "status" | "plan" | "clientName" | "stateOfExecution" | "transactionValue" | "createdAt" | "advocate" | "settledAt" | "claimedAt"> {
   const { type, title } = typeAndTitle(code);
   return {
-    title, type, counterpartyName: NOT_RECORDED, counterpartyIsMsme: false, durationMonths: 0,
+    title, type, typeCode: code, counterpartyName: NOT_RECORDED, counterpartyIsMsme: false, durationMonths: 0,
     governingLaw: NOT_RECORDED, keyTerms: null, version: 1, revisionCount: 0, analysisCompletesAt: null,
     clauses: [], findings: [], executionSteps: [],
   };
