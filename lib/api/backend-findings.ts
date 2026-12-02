@@ -150,7 +150,7 @@ export function clientFindingToScreen(raw: ClientFindingWire, number: string): F
     severity: raw.severity as Severity,
     clauseReference: clauseOf(raw.clause_reference),
     clauseText: "",
-    description: raw.description,
+    description: splitStub(raw.description).text,
     ruleApplied: "",
     remedySuggested: raw.remedy_suggested?.trim() ?? "",
     citation: raw.citation?.trim() ?? "",
@@ -160,6 +160,7 @@ export function clientFindingToScreen(raw: ClientFindingWire, number: string): F
     overrideNote: null,
     resolvedAt: null,
     changeRequest: null,
+    ...(splitStub(raw.description).sample ? { sample: true } : {}),
   };
 }
 

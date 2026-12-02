@@ -15,3 +15,17 @@ describe("stub-mode sample findings", () => {
     expect(hasSampleFindings(undefined)).toBe(false);
   });
 });
+
+describe("client documents carry only a document-level sample flag", () => {
+  it("never puts the stub marker or a per-finding sample flag in a client finding", async () => {
+    const { clientFindingToScreen } = await import("@/lib/api/backend-findings");
+    const { STUB_PREFIX } = await import("@/lib/sampleFindings");
+    const f = clientFindingToScreen(
+      { finding_id: "f1", origin: "agent", severity: "high", description: `${STUB_PREFIX}No notice period.`,
+        status: "unreviewed" } as never,
+      "01",
+    );
+    expect(f.description).toBe("No notice period.");
+    expect(f.sample).toBe(true);
+  });
+});
