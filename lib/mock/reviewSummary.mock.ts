@@ -1,87 +1,107 @@
 /**
- * MOCK. Raw replies shaped like GET /documents/{id}/review-summary, before the adapter reads them.
- * The route does not exist yet, so each one is a stand-in for a case the panel must draw truthfully.
- * They are typed as the wire shape and are never read by a screen without adaptReviewSummary.
+ * MOCK. Raw replies in the six-layer shape the backend's review-summary route is documented to return,
+ * before the adapter reads them. Nothing calls that route: these are stand-ins for the cases the panel
+ * must draw truthfully, typed as the wire shape and never read by a screen without adaptReviewSummary.
  */
 import type { ReviewSummaryWire } from "@/lib/reviewSummary";
 
-const LAYER_ROWS = [
-  { layer: "INTAKE", status: "ran", findings: 0, ms: 410 },
-  { layer: "COMPLETENESS", status: "ran", findings: 1, ms: 120 },
-  { layer: "STATUTORY", status: "ran", findings: 2, ms: 980 },
-  { layer: "CONSISTENCY", status: "ran", findings: 1, ms: 640 },
-  { layer: "RISK_ASYMMETRY", status: "ran", findings: 1, ms: 530 },
-  { layer: "CITATION_GATE", status: "ran", findings: 0, ms: 310 },
-  { layer: "TRIAGE", status: "ran", findings: 0, ms: 15 },
-] satisfies NonNullable<ReviewSummaryWire["layers"]>;
+type Layers = NonNullable<ReviewSummaryWire["layers"]>;
 
-/**
- * A live review, every layer ran, completeness checked. It carries no advocate-verified field, so the
- * rules read as unverified and the unverified notice shows. No fixture here sets that field to true:
- * the clean state is not reachable from mock mode.
- */
-export const SUMMARY_LIVE_COMPLETE: ReviewSummaryWire = {
-  document_id: "doc-live-complete",
-  draft_version: 2,
-  mode: "live",
-  layers: LAYER_ROWS,
-  gate_counts: { passed: 4, blocked: 1, total: 5 },
-  triage: { high: 1, medium: 2, low: 2 },
+const INTAKE = { key: "R2_intake", ran: true, status: "completed" } satisfies Layers[number];
+const CONSISTENCY = { key: "R6_consistency", ran: true, status: "completed", findings: 1 } satisfies Layers[number];
+const ASYMMETRY = { key: "R7_asymmetry", ran: true, status: "assessed", findings: 1 } satisfies Layers[number];
+const GATE_LAYER = { key: "R8_citation_gate", ran: true, status: "completed" } satisfies Layers[number];
+const TRIAGE_LAYER = { key: "R9_triage", ran: true, status: "completed" } satisfies Layers[number];
+const RULES_VERIFIED = {
+  key: "R3_R4_R5_rules",
+  ran: true,
+  status: "completed",
+  findings: 2,
+  review_status: "complete",
   completeness_status: "checked",
+} satisfies Layers[number];
+
+/** Live review, rules verified (review_status complete), completeness checked, citations against the statute database. */
+export const SUMMARY_LIVE_VERIFIED: ReviewSummaryWire = {
+  reviewed: true,
+  mode: "strict",
+  layers: [INTAKE, RULES_VERIFIED, CONSISTENCY, ASYMMETRY, GATE_LAYER, TRIAGE_LAYER],
+  gate: { screened: 5, passed: 4, blocked: 1, corpus: "database" },
+  triage: { tier: "standard", score: 2.5, provisional: false },
 };
 
-/** Server stub output: fixed samples. Must be labelled as sample whatever else it says. */
-export const SUMMARY_STUB: ReviewSummaryWire = {
-  ...SUMMARY_LIVE_COMPLETE,
-  document_id: "doc-sample-output",
-  mode: "stub",
-  completeness_status: "not_checked",
-};
-
-/** Live, advocate verification explicitly false, and the statutory layer did not complete. */
-export const SUMMARY_RULES_UNVERIFIED: ReviewSummaryWire = {
-  ...SUMMARY_LIVE_COMPLETE,
-  document_id: "doc-rules-unverified",
-  advocate_verified: false,
-  layers: LAYER_ROWS.map((l) =>
-    l.layer === "STATUTORY"
-      ? { layer: l.layer, status: "skipped", reason: "The statutory rules could not be confirmed current." }
-      : l,
-  ),
-};
-
-/** Live, but the completeness layer was skipped. Zero findings from it must not read as "complete". */
-export const SUMMARY_COMPLETENESS_NOT_CHECKED: ReviewSummaryWire = {
-  ...SUMMARY_LIVE_COMPLETE,
-  document_id: "doc-completeness-not-checked",
-  layers: LAYER_ROWS.map((l) =>
-    l.layer === "COMPLETENESS"
-      ? { layer: l.layer, status: "skipped", reason: "The contract type has no completeness checklist." }
-      : l,
-  ),
-  completeness_status: "not_checked",
-};
-
-/** A layer failed, the layers after it never started, and no counts were recorded. */
-export const SUMMARY_FAILED_PARTIAL: ReviewSummaryWire = {
-  document_id: "doc-failed-partial",
-  draft_version: 1,
-  mode: "live",
+/** What production sends today: a stub citation corpus and no rule verified, so the rules layer concluded nothing. */
+export const SUMMARY_STUB_CORPUS: ReviewSummaryWire = {
+  reviewed: true,
+  mode: "strict",
   layers: [
-    LAYER_ROWS[0],
-    LAYER_ROWS[1],
-    LAYER_ROWS[2],
-    { layer: "CONSISTENCY", status: "failed", reason: "The layer stopped before it finished." },
+    INTAKE,
+    {
+      key: "R3_R4_R5_rules",
+      ran: true,
+      status: "not_assessed",
+      findings: 0,
+      review_status: "no_rules_verified",
+      completeness_status: "skipped_unverified_in_strict_mode",
+    },
+    CONSISTENCY,
+    { key: "R7_asymmetry", ran: true, status: "partial", findings: 0 },
+    GATE_LAYER,
+    TRIAGE_LAYER,
   ],
-  completeness_status: "checked",
+  gate: { screened: 4, passed: 3, blocked: 1, corpus: "stub" },
+  triage: { tier: "enhanced", score: 4.75, provisional: true },
+};
+
+/** Advocate-review mode: some rules unverified, findings recorded on them. For an advocate to confirm or dismiss. */
+export const SUMMARY_RULES_UNVERIFIED: ReviewSummaryWire = {
+  reviewed: true,
+  mode: "advocate_review",
+  layers: [
+    INTAKE,
+    {
+      key: "R3_R4_R5_rules",
+      ran: true,
+      status: "partial",
+      findings: 3,
+      review_status: "partial_unverified_rules",
+      completeness_status: "skipped_unverified_in_strict_mode",
+    },
+    CONSISTENCY,
+    ASYMMETRY,
+    GATE_LAYER,
+    TRIAGE_LAYER,
+  ],
+  gate: { screened: 6, passed: 5, blocked: 1, corpus: "database" },
+  triage: { tier: "enhanced", score: 4.25, provisional: true },
+};
+
+/** Rules verified, but the contract type has no required-clause list, so completeness was skipped. */
+export const SUMMARY_COMPLETENESS_SKIPPED: ReviewSummaryWire = {
+  ...SUMMARY_LIVE_VERIFIED,
+  layers: [
+    INTAKE,
+    { ...RULES_VERIFIED, findings: 1, completeness_status: "no_required_clause_list" },
+    CONSISTENCY,
+    ASYMMETRY,
+    GATE_LAYER,
+    TRIAGE_LAYER,
+  ],
+};
+
+/** A layer failed and the layers after it never started: no gate counts, no triage. */
+export const SUMMARY_FAILED: ReviewSummaryWire = {
+  reviewed: true,
+  mode: "strict",
+  layers: [INTAKE, RULES_VERIFIED, { key: "R6_consistency", ran: true, status: "failed" }],
 };
 
 export const SUMMARY_CASES = [
-  { id: "live-complete", raw: SUMMARY_LIVE_COMPLETE },
-  { id: "stub", raw: SUMMARY_STUB },
+  { id: "live-verified", raw: SUMMARY_LIVE_VERIFIED },
+  { id: "stub-corpus", raw: SUMMARY_STUB_CORPUS },
   { id: "rules-unverified", raw: SUMMARY_RULES_UNVERIFIED },
-  { id: "completeness-not-checked", raw: SUMMARY_COMPLETENESS_NOT_CHECKED },
-  { id: "failed-partial", raw: SUMMARY_FAILED_PARTIAL },
+  { id: "completeness-skipped", raw: SUMMARY_COMPLETENESS_SKIPPED },
+  { id: "failed", raw: SUMMARY_FAILED },
 ] as const;
 
 /**
@@ -89,11 +109,11 @@ export const SUMMARY_CASES = [
  * mock document. Mock mode only: nothing reads this with the real backend on.
  */
 export const SUMMARY_VARIANTS = {
-  live: SUMMARY_LIVE_COMPLETE,
-  stub: SUMMARY_STUB,
+  live: SUMMARY_LIVE_VERIFIED,
+  stub: SUMMARY_STUB_CORPUS,
   unverified: SUMMARY_RULES_UNVERIFIED,
-  unchecked: SUMMARY_COMPLETENESS_NOT_CHECKED,
-  failed: SUMMARY_FAILED_PARTIAL,
+  unchecked: SUMMARY_COMPLETENESS_SKIPPED,
+  failed: SUMMARY_FAILED,
 } as const satisfies Record<string, ReviewSummaryWire>;
 
 export type SummaryVariant = keyof typeof SUMMARY_VARIANTS;
@@ -107,7 +127,7 @@ export function parseSummaryVariant(value: string | null | undefined): SummaryVa
 
 /** What the mock "recorded" per document. A document with no entry has no record, and the screen says so. */
 export const MOCK_REVIEW_SUMMARIES: Record<string, ReviewSummaryWire> = {
-  "doc-msa-pending": SUMMARY_RULES_UNVERIFIED,
-  "doc-vendor-revision": SUMMARY_COMPLETENESS_NOT_CHECKED,
-  "doc-employment-rereview": SUMMARY_LIVE_COMPLETE,
+  "doc-msa-pending": SUMMARY_STUB_CORPUS,
+  "doc-vendor-revision": SUMMARY_COMPLETENESS_SKIPPED,
+  "doc-employment-rereview": SUMMARY_LIVE_VERIFIED,
 };

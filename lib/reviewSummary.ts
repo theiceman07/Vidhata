@@ -1,138 +1,206 @@
-import { LAYER_NAMES, layerFromName } from "@/lib/layerNames";
-import type { LayerRun, LayerStatus } from "@/lib/layers";
+import { LAYER_FAILED_MESSAGE } from "@/lib/layers";
 
 /**
- * The review summary for one draft, as GET /documents/{id}/review-summary is expected to return it.
- * The route is not built yet: the wire shape below is the frontend's working assumption, read through
- * adaptReviewSummary so that when the real reply lands only this file has to change.
+ * The review summary for one draft, in the six-layer shape the backend's review-summary reply is
+ * documented to have (R2_intake, R3_R4_R5_rules, R6_consistency, R7_asymmetry, R8_citation_gate,
+ * R9_triage). The frontend does not call that route: with the real backend on, the screen says "not
+ * recorded yet". The mock fixtures are the only source, read through adaptReviewSummary so that when the
+ * route is wired only this file has to change.
  *
- * Nothing here is assumed to be fine. A field that is missing or malformed becomes "not recorded" (a
- * null count, a layer that did not run, completeness not checked, rules unverified), never a clean
- * result.
+ * Nothing here is assumed to be fine. A field that is missing or malformed reads as "not recorded": a
+ * layer that did not run, rules unverified, completeness not checked. Rules count as verified only when
+ * the rules layer's review_status is exactly "complete".
  */
 export interface ReviewSummaryWire {
-  document_id?: string;
-  draft_version?: number;
-  /** "live" for a real review. Anything else is treated as sample output. */
+  reviewed?: boolean;
+  /** "strict" or "advocate_review". Anything else is not recorded. */
   mode?: string;
-  layers?: { layer?: string; status?: string; findings?: number; ms?: number; reason?: string }[];
-  /** Citation and verification gates: how many findings passed, how many were held back. */
-  gate_counts?: { passed?: number; blocked?: number; total?: number };
-  /** Findings by triage band. */
-  triage?: { high?: number; medium?: number; low?: number };
-  /** "checked", "gaps_found" or "not_checked". */
-  completeness_status?: string;
-  /**
-   * Whether an advocate verified the statutory rules behind the checks. Read only when it is exactly
-   * `true`. The backend does not send it yet, so every reply is read as unverified until it does.
-   */
-  advocate_verified?: boolean;
+  layers?: {
+    key?: string;
+    ran?: boolean;
+    /** completed | partial | assessed | deferred | not_assessed (and failed, when a layer did not finish). */
+    status?: string;
+    findings?: number;
+    skipped_because?: string;
+    /** Rules layer: complete | partial_unverified_rules | no_rules_verified. */
+    review_status?: string;
+    /** Rules layer: checked | skipped_unverified_in_strict_mode | no_required_clause_list. */
+    completeness_status?: string;
+  }[];
+  gate?: { screened?: number; passed?: number; blocked?: number; corpus?: string | null };
+  triage?: { tier?: string | null; score?: number | null; provisional?: boolean; assessment_complete?: boolean | null };
 }
 
-export type CompletenessStatus = "checked" | "gaps_found" | "not_checked";
-export type RulesStatus = "verified" | "unverified";
+export const SUMMARY_LAYERS = [
+  { key: "R2_intake", label: "Intake" },
+  { key: "R3_R4_R5_rules", label: "Rules" },
+  { key: "R6_consistency", label: "Consistency" },
+  { key: "R7_asymmetry", label: "Risk asymmetry" },
+  { key: "R8_citation_gate", label: "Citation gate" },
+  { key: "R9_triage", label: "Triage" },
+] as const;
+
+export type SummaryLayerKey = (typeof SUMMARY_LAYERS)[number]["key"];
+export type SummaryMode = "strict" | "advocate_review";
+export type LayerStatusWord = "completed" | "partial" | "assessed" | "deferred" | "not_assessed" | "failed" | "not_run";
+export type RulesReviewStatus = "complete" | "partial_unverified_rules" | "no_rules_verified" | "not_recorded";
+export type CompletenessStatus = "checked" | "skipped_unverified_in_strict_mode" | "no_required_clause_list" | "not_recorded";
+export type GateCorpus = "stub" | "database";
+export type TriageTier = "standard" | "enhanced" | "senior_counsel";
+/** What colour a layer may be drawn in. Only "done" is green. */
+export type LayerTone = "done" | "caution" | "neutral";
+
+export interface SummaryLayer {
+  key: SummaryLayerKey;
+  label: string;
+  status: LayerStatusWord;
+  /** Raised findings, only when the layer gave a count. */
+  findings?: number;
+  tone: LayerTone;
+}
 
 export interface GateCounts {
-  passed: number;
-  blocked: number;
-  total: number;
+  screened: number | null;
+  passed: number | null;
+  blocked: number | null;
+  corpus: GateCorpus | null;
 }
 
-export interface TriageCounts {
-  high: number;
-  medium: number;
-  low: number;
+export interface TriageResult {
+  tier: TriageTier;
+  score: number | null;
+  provisional: boolean;
 }
 
 export interface ReviewSummary {
-  documentId: string | null;
-  draft: number | null;
-  /** True unless the reply says it is a live review: stub and unknown modes are both sample output. */
-  stub: boolean;
-  /** Always seven, layers 0 to 6 in order. A layer the reply did not mention is "not_run". */
-  layers: LayerRun[];
-  /** Null when the reply gave no usable counts. Not the same as zero. */
-  gates: GateCounts | null;
-  triage: TriageCounts | null;
-  completeness: CompletenessStatus;
-  rules: RulesStatus;
+  reviewed: boolean;
+  mode: SummaryMode | null;
+  /** Always six, in order. A layer the reply did not mention is "not_run". */
+  layers: SummaryLayer[];
+  rules: { reviewStatus: RulesReviewStatus; completeness: CompletenessStatus };
+  /** Null when the reply carried no gate counts at all. */
+  gate: GateCounts | null;
+  triage: TriageResult | null;
 }
 
-const STATUSES: readonly LayerStatus[] = ["ran", "skipped", "failed", "not_run"];
+const STATUS_WORDS: readonly LayerStatusWord[] = ["completed", "partial", "assessed", "deferred", "not_assessed", "failed"];
+const REVIEW_STATUSES: readonly RulesReviewStatus[] = ["complete", "partial_unverified_rules", "no_rules_verified"];
+const COMPLETENESS_STATUSES: readonly CompletenessStatus[] = [
+  "checked",
+  "skipped_unverified_in_strict_mode",
+  "no_required_clause_list",
+];
+const TIERS: readonly TriageTier[] = ["standard", "enhanced", "senior_counsel"];
 
 const count = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
+const pick = <T extends string>(list: readonly T[], v: unknown): T | null => list.find((x) => x === v) ?? null;
 
-function adaptLayers(raw: ReviewSummaryWire["layers"]): LayerRun[] {
-  const byIndex = new Map<number, NonNullable<ReviewSummaryWire["layers"]>[number]>();
-  if (Array.isArray(raw)) {
-    for (const entry of raw) {
-      const index = typeof entry?.layer === "string" ? layerFromName(entry.layer) : null;
-      if (index !== null && !byIndex.has(index)) byIndex.set(index, entry);
-    }
+export const STATUS_LABEL: Record<LayerStatusWord, string> = {
+  completed: "Completed",
+  partial: "Partial",
+  assessed: "Assessed",
+  deferred: "Deferred",
+  not_assessed: "Not assessed",
+  failed: "Failed",
+  not_run: "Not run",
+};
+
+/**
+ * Green only for a layer that concluded: completed (or assessed, the asymmetry layer's word for a full
+ * read), and for the rules layer only when its review_status is complete. Partial, deferred and failed are
+ * "caution" (amber side); not assessed and not run are neutral. A rules layer that completed on rules no one
+ * verified is caution, never green.
+ */
+function toneFor(key: SummaryLayerKey, status: LayerStatusWord, rulesAreVerified: boolean): LayerTone {
+  if (status === "completed" || status === "assessed") {
+    return key === "R3_R4_R5_rules" && !rulesAreVerified ? "caution" : "done";
   }
-  return LAYER_NAMES.map(({ name, index }): LayerRun => {
-    const entry = byIndex.get(index);
-    const status = STATUSES.find((s) => s === entry?.status) ?? "not_run";
-    const run: LayerRun = { layer: index, name, status };
-    const findings = count(entry?.findings);
-    // A layer that did not run raised nothing, so no count is carried for it.
-    if (status === "ran" && findings !== null) run.findings = findings;
-    const ms = count(entry?.ms);
-    if (status === "ran" && ms !== null) run.ms = ms;
-    if ((status === "skipped" || status === "failed") && typeof entry?.reason === "string" && entry.reason.trim()) {
-      run.reason = entry.reason.trim();
-    }
-    return run;
-  });
-}
-
-function adaptGates(raw: ReviewSummaryWire["gate_counts"]): GateCounts | null {
-  const passed = count(raw?.passed);
-  const blocked = count(raw?.blocked);
-  if (passed === null || blocked === null) return null;
-  return { passed, blocked, total: count(raw?.total) ?? passed + blocked };
-}
-
-function adaptTriage(raw: ReviewSummaryWire["triage"]): TriageCounts | null {
-  const high = count(raw?.high);
-  const medium = count(raw?.medium);
-  const low = count(raw?.low);
-  if (high === null || medium === null || low === null) return null;
-  return { high, medium, low };
+  if (status === "partial" || status === "deferred" || status === "failed") return "caution";
+  return "neutral";
 }
 
 /** The one place the wire reply becomes what the screen draws. Null when the reply is not an object at all. */
 export function adaptReviewSummary(raw: unknown): ReviewSummary | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
   const wire = raw as ReviewSummaryWire;
+  const entries = new Map<string, NonNullable<ReviewSummaryWire["layers"]>[number]>();
+  if (Array.isArray(wire.layers)) {
+    for (const e of wire.layers) if (typeof e?.key === "string" && !entries.has(e.key)) entries.set(e.key, e);
+  }
+  const rulesEntry = entries.get("R3_R4_R5_rules");
+  const reviewStatus = pick(REVIEW_STATUSES, rulesEntry?.review_status) ?? "not_recorded";
+  const completeness = pick(COMPLETENESS_STATUSES, rulesEntry?.completeness_status) ?? "not_recorded";
+  const verified = reviewStatus === "complete";
+
+  const layers = SUMMARY_LAYERS.map(({ key, label }): SummaryLayer => {
+    const entry = entries.get(key);
+    // ran:false means the whole layer was skipped, whatever status word came with it.
+    const status: LayerStatusWord =
+      !entry || entry.ran === false ? "not_run" : (pick(STATUS_WORDS, entry.status) ?? "not_assessed");
+    const layer: SummaryLayer = { key, label, status, tone: toneFor(key, status, verified) };
+    const findings = count(entry?.findings);
+    if (status !== "not_run" && findings !== null) layer.findings = findings;
+    return layer;
+  });
+
+  const g = wire.gate;
+  const corpus = pick(["stub", "database"] as const, g?.corpus);
+  const gate: GateCounts | null =
+    typeof g === "object" && g !== null && (count(g.screened) !== null || count(g.passed) !== null || corpus)
+      ? { screened: count(g.screened), passed: count(g.passed), blocked: count(g.blocked), corpus }
+      : null;
+
+  const t = wire.triage;
+  const tier = pick(TIERS, t?.tier);
+  const triage: TriageResult | null =
+    typeof t === "object" && t !== null && tier
+      ? { tier, score: typeof t.score === "number" ? t.score : null, provisional: t.provisional !== false }
+      : null;
+
   return {
-    documentId: typeof wire.document_id === "string" ? wire.document_id : null,
-    draft: count(wire.draft_version),
-    stub: wire.mode !== "live",
-    layers: adaptLayers(wire.layers),
-    gates: adaptGates(wire.gate_counts),
-    triage: adaptTriage(wire.triage),
-    completeness:
-      wire.completeness_status === "checked" || wire.completeness_status === "gaps_found"
-        ? wire.completeness_status
-        : "not_checked",
-    // Verified only on an explicit advocate-verified `true`: missing, false or any other value stays unverified.
-    rules: wire.advocate_verified === true ? "verified" : "unverified",
+    reviewed: wire.reviewed !== false,
+    mode: pick(["strict", "advocate_review"] as const, wire.mode),
+    layers,
+    rules: { reviewStatus, completeness },
+    gate,
+    triage,
   };
 }
 
-export const SAMPLE_OUTPUT_NOTE = "Sample output from the review stub. It is not a review of this contract.";
+/** True only when the rules layer's review_status is "complete". The one definition of verified. */
+export const rulesVerified = (s: ReviewSummary): boolean => s.rules.reviewStatus === "complete";
+
+/** True only when the rules are verified and completeness says it was checked. */
+export const completenessChecked = (s: ReviewSummary): boolean => rulesVerified(s) && s.rules.completeness === "checked";
+
 export const RULES_UNVERIFIED_NOTE =
   "The statutory rules behind these checks are not verified. Treat statutory results as unconfirmed.";
-export const COMPLETENESS_NOT_CHECKED_NOTE =
-  "Completeness was not checked on this draft, so missing clauses have not been looked for.";
+export const COMPLETENESS_UNVERIFIED_NOTE = "Completeness was not checked because the rules are unverified.";
+export const COMPLETENESS_NO_LIST_NOTE = "Completeness was not checked: this contract type has no required-clause list.";
+export const COMPLETENESS_NOT_CHECKED_NOTE = "Completeness was not checked on this draft.";
+export const STUB_CORPUS_NOTE = "Citations were checked against a stub corpus: a short list of section ids, not statute text.";
+export const FOR_ADVOCATE_REVIEW_LABEL = "For advocate review";
 
-/** What the reader must be told before trusting the rest. Empty only when nothing is sample, unverified or unchecked, which needs advocate-verified rules. */
+/** The reason completeness was not checked, or null when it was. */
+export function completenessNote(s: ReviewSummary): string | null {
+  if (completenessChecked(s)) return null;
+  if (!rulesVerified(s)) return COMPLETENESS_UNVERIFIED_NOTE;
+  return s.rules.completeness === "no_required_clause_list" ? COMPLETENESS_NO_LIST_NOTE : COMPLETENESS_NOT_CHECKED_NOTE;
+}
+
+/**
+ * What the reader must be told before trusting the rest, in order. When the rules are unverified the
+ * completeness reason is already in the Completeness row, so it is not repeated here.
+ */
 export function summaryCaveats(s: ReviewSummary): string[] {
   const notes: string[] = [];
-  if (s.stub) notes.push(SAMPLE_OUTPUT_NOTE);
-  if (s.rules === "unverified") notes.push(RULES_UNVERIFIED_NOTE);
-  if (s.completeness === "not_checked") notes.push(COMPLETENESS_NOT_CHECKED_NOTE);
+  if (!rulesVerified(s)) notes.push(RULES_UNVERIFIED_NOTE);
+  else {
+    const completeness = completenessNote(s);
+    if (completeness) notes.push(completeness);
+  }
+  if (s.gate?.corpus === "stub") notes.push(STUB_CORPUS_NOTE);
+  if (s.layers.some((l) => l.status === "failed")) notes.push(LAYER_FAILED_MESSAGE);
   return notes;
 }
 
@@ -141,41 +209,68 @@ export function caveatLine(s: ReviewSummary): string {
   return summaryCaveats(s).join(" · ");
 }
 
-/** True when the reader has nothing to be warned about. Only advocate-verified rules can get here. */
+/**
+ * The clean state: rules verified, completeness checked, every layer concluded (green), citations not
+ * checked against a stub corpus. Reachable only through a rules layer with review_status "complete".
+ */
 export function isCleanSummary(s: ReviewSummary): boolean {
-  return summaryCaveats(s).length === 0 && s.layers.every((l) => l.status === "ran");
+  return s.reviewed && completenessChecked(s) && s.gate?.corpus !== "stub" && s.layers.every((l) => l.tone === "done");
 }
 
-export function completenessLine(status: CompletenessStatus): string {
-  if (status === "checked") return "Completeness checked";
-  if (status === "gaps_found") return "Completeness checked, gaps found";
-  return "Completeness not checked";
+/** One plain sentence over the chips. "All 6 layers completed" is said only for the clean state. */
+export function layersHeadline(s: ReviewSummary, clauseCount: number): string {
+  if (!s.reviewed) return "No review recorded for this draft.";
+  if (clauseCount === 0) return "This draft has no clauses, so there was nothing for the layers to check.";
+  if (isCleanSummary(s)) return `All 6 layers completed on the ${clauseCount} ${clauseCount === 1 ? "clause" : "clauses"}.`;
+  const done = s.layers.filter((l) => l.tone === "done").length;
+  const n = (status: LayerStatusWord) => s.layers.filter((l) => l.status === status).length;
+  const parts = [
+    `${done} of 6 layers completed`,
+    n("partial") ? `${n("partial")} partial` : null,
+    n("deferred") ? `${n("deferred")} deferred` : null,
+    n("failed") ? `${n("failed")} failed` : null,
+    n("not_assessed") ? `${n("not_assessed")} not assessed` : null,
+    n("not_run") ? `${n("not_run")} not run` : null,
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
 }
 
-export function rulesLine(status: RulesStatus): string {
-  return status === "verified" ? "Rules verified" : "Rules not verified";
+export function rulesLine(s: ReviewSummary): string {
+  if (rulesVerified(s)) return "Rules verified";
+  return s.rules.reviewStatus === "partial_unverified_rules"
+    ? "Rules partly verified, the rest not yet verified"
+    : "Rules not yet verified";
 }
 
-export function gatesLine(gates: GateCounts | null): string {
-  if (!gates) return "Gate counts not recorded";
-  return `${gates.passed} passed · ${gates.blocked} held back · ${gates.total} total`;
+/** "Completeness checked" only when the rules are verified and completeness says checked. */
+export function completenessLine(s: ReviewSummary): string {
+  return completenessNote(s) ?? "Completeness checked";
 }
 
-/** Triage numbers are drawn only when the triage layer ran: otherwise they would describe a step that did not happen. */
+export function gateLine(g: GateCounts | null): string {
+  if (!g || g.screened === null || g.passed === null || g.blocked === null) return "Gate counts not recorded";
+  const corpus = g.corpus === "stub" ? "stub corpus" : g.corpus === "database" ? "statute database" : "corpus not recorded";
+  return `${g.passed} passed · ${g.blocked} withheld · ${g.screened} screened · ${corpus}`;
+}
+
 export function triageLine(s: ReviewSummary): string {
-  const triageRan = s.layers.find((l) => l.name === "TRIAGE")?.status === "ran";
-  if (!triageRan) return "Triage did not run";
-  if (!s.triage) return "Triage counts not recorded";
-  return `High ${s.triage.high} · Medium ${s.triage.medium} · Low ${s.triage.low}`;
+  const triage = s.layers.find((l) => l.key === "R9_triage");
+  if (!triage || triage.status === "not_run") return "Triage did not run";
+  if (!s.triage) return "Triage tier not recorded";
+  const tier = { standard: "Standard", enhanced: "Enhanced", senior_counsel: "Senior counsel" }[s.triage.tier];
+  return `${tier} review tier${s.triage.provisional ? " · provisional" : ""}`;
 }
 
 /**
- * How many findings the layers that ran recorded. It counts a recorded figure only, and is worded as a
- * count, never as "no issues": zero findings from checks that were unverified or skipped is not a clean bill.
+ * Findings the layers recorded. With rules not verified and none recorded it says so in the words the
+ * backend asks for, and never "no issues": nothing was checked, so zero is not a result.
  */
 export function findingsLine(s: ReviewSummary): string {
-  const counted = s.layers.filter((l) => l.status === "ran" && l.findings !== undefined);
-  if (counted.length === 0) return "No finding counts recorded";
+  const counted = s.layers.filter((l) => l.findings !== undefined);
   const total = counted.reduce((sum, l) => sum + (l.findings ?? 0), 0);
-  return `${total} ${total === 1 ? "finding" : "findings"} recorded by the layers that ran`;
+  const word = total === 1 ? "finding" : "findings";
+  if (!rulesVerified(s)) {
+    return total === 0 ? "Rules not yet verified; nothing was checked" : `${total} ${word} recorded, on rules not yet verified`;
+  }
+  return counted.length === 0 ? "No finding counts recorded" : `${total} ${word} recorded by the layers that ran`;
 }
