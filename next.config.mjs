@@ -19,8 +19,8 @@ const connectSources = [
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Enforced: nothing may frame the site, no plugins, no rewritten base address.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+  // Enforced: only the site's own pages may frame it, no plugins, no rewritten base address.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
   // Not enforced: violations are only reported (to the browser console; there is no collector).
   { key: "Content-Security-Policy-Report-Only", value: `script-src 'self'; connect-src ${connectSources.join(" ")}` },
 ];
