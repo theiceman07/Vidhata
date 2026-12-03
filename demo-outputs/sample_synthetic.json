@@ -1,0 +1,25 @@
+{
+  "run": { "mode": "demo", "timestamp": "2026-12-03T00:00:00+00:00" },
+  "document": {
+    "slot": "sample_synthetic",
+    "file": "sample-synthetic-nda.txt",
+    "contract_type": "nda",
+    "is_synthetic": true,
+    "source_note": "Written by hand for the frontend as a stand-in. Not the output of a review run."
+  },
+  "findings": [
+    {
+      "verification": "unverified, for advocate review",
+      "severity": "low",
+      "clause_reference": "Clause 1",
+      "description": "Test finding. It stands in for a saved finding and says nothing about any real contract.",
+      "rule_applied": "SAMPLE_RULE_A",
+      "remedy_suggested": "Test remedy text."
+    }
+  ],
+  "blocked": [{ "rule_applied": "SAMPLE_RULE_B", "reason": "test_reason" }],
+  "not_assessed": [
+    { "layer": "rules", "id": "SAMPLE_RULE_C", "reason": "test entry: this check produced no answer" },
+    { "layer": "all", "id": "cross_document", "reason": "test entry: comparison with other documents is not supported" }
+  ]
+}

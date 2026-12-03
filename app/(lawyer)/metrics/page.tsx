@@ -1,5 +1,6 @@
 "use client";
 
+import { noFindingsText } from "@/lib/demo/copy";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -130,7 +131,7 @@ export default function MetricsPage() {
         <Figure
           label="Addition rate"
           ratio={metrics.additions}
-          none="There are no findings on the record yet."
+          none={noFindingsText("There are no findings on the record yet.")}
           definition="Of every finding on the record, the share an advocate added because the first pass missed it."
         />
       </div>

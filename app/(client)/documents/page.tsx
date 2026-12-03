@@ -1,5 +1,6 @@
 "use client";
 
+import { noFindingsText } from "@/lib/demo/copy";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -287,7 +288,7 @@ function YourRecord({ docs }: { docs: ClientDocumentSummary[] }) {
       label: "Findings raised",
       dot: "bg-blocked",
       value: findings,
-      note: findingsNote(screened.length),
+      note: findings === 0 ? noFindingsText(findingsNote(screened.length)) : findingsNote(screened.length),
     },
     {
       label: "Signed off",

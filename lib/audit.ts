@@ -1,3 +1,4 @@
+import { noFindingsText } from "@/lib/demo/copy";
 import { clauseNumberFromReference, type ContractDocument } from "@/lib/types";
 import {
   clientVisibleFindings,
@@ -68,7 +69,7 @@ export function buildAuditTrail(doc: ContractDocument): AuditEntry[] {
       actor: "AI first pass",
       action:
         raised === 0
-          ? "Screening completed · no findings raised"
+          ? `Screening completed · ${noFindingsText("no findings raised")}`
           : `Screening completed · ${raised} ${raised === 1 ? "finding" : "findings"} raised`,
       findingId: null,
       ref: null,

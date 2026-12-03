@@ -34,6 +34,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# saved demo outputs: only the hand-written sample is committed (demo-outputs/README.md)
+/demo-outputs/*
+!/demo-outputs/README.md
+!/demo-outputs/sample_synthetic.json
+
 # vercel
 .vercel
 
