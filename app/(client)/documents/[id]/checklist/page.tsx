@@ -1,5 +1,6 @@
 "use client";
 
+import { chatSurfaceEnabled } from "@/lib/api/source";
 import { TextLink } from "@/components/shared/text-link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -590,12 +591,14 @@ function AgreementAndDocument({ doc }: { doc: ClientDocument }) {
               Read the settled document
             </Link>
           </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/documents/${doc.id}/chat`}>
-              <Icon name="send" size={18} />
-              Ask about a clause
-            </Link>
-          </Button>
+          {chatSurfaceEnabled() && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/documents/${doc.id}/chat`}>
+                <Icon name="send" size={18} />
+                Ask about a clause
+              </Link>
+            </Button>
+          )}
         </div>
       </section>
     </div>

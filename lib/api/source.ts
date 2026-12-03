@@ -15,6 +15,15 @@ export function chatBackendEnabled(): boolean {
 }
 
 /**
+ * Whether the chat page and the chat panel are shown at all. Off unless NEXT_PUBLIC_VIDHATA_CHAT=1, so a
+ * build without the flag (the demo, production) has no way into chat, whatever the data source is.
+ * Until the real conversational pipeline is wired, the backend answers from a keyword stub.
+ */
+export function chatSurfaceEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_VIDHATA_CHAT === "1";
+}
+
+/**
  * Whether a started draft shows the "Upload your contract" step. The SRD defers Path 2 (reviewing a
  * contract the client already has), so production hides it. Set NEXT_PUBLIC_VIDHATA_UPLOAD=1 to
  * test the upload and review path against the backend.

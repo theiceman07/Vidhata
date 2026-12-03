@@ -30,6 +30,7 @@ import { ClientReader } from "@/components/document/client-reader";
 import { Provenance } from "@/components/document/provenance";
 import { ChangeRequests } from "@/components/document/change-requests";
 import { DocumentAgent } from "@/components/document/document-agent";
+import { chatSurfaceEnabled } from "@/lib/api/source";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -505,9 +506,13 @@ function SettledDocument({
         </>
       }
       tabs={<DocumentTabs documentId={doc.id} signedOff={Boolean(doc.signOff)} checklist={doc.checklist} />}
-      companion={({ goToClause, activeClause }) => (
-        <DocumentAgent doc={doc} onCite={goToClause} activeClause={activeClause} />
-      )}
+      companion={
+        chatSurfaceEnabled()
+          ? ({ goToClause, activeClause }) => (
+              <DocumentAgent doc={doc} onCite={goToClause} activeClause={activeClause} />
+            )
+          : undefined
+      }
       next={
         stepsLeft > 0 ? (
           <Button asChild size="sm" variant="primary">
