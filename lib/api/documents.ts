@@ -103,14 +103,14 @@ function buildExecutionSteps(doc: ContractDocument): ExecutionStep[] {
 // In-memory mutable store so adjudication/claim/sign-off actions persist
 // for the duration of the tab. Resets on reload — there is no backend yet.
 let store: ContractDocument[] = restored("documents");
-register("documents", () => store);
+register("documents", () => store, (value) => void (store = value));
 
 // Snapshots of drafts as they were handed on. They are written at hand-off
 // points only (see DocumentVersion), never on every edit, and kept apart from
 // the documents so list and queue reads stay light. Documents seeded before
 // snapshots existed have none.
 const versionStore: DocumentVersion[] = restored("versions");
-register("versions", () => versionStore);
+register("versions", () => versionStore, (value) => void versionStore.splice(0, versionStore.length, ...value));
 
 // Every number a document has ever given a finding, in any draft. A finding
 // that has gone from the head still holds its number in a snapshot, so the next

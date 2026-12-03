@@ -31,7 +31,7 @@ function unchangeable(documentId: string, advocateId: string): void {
 // so they survive a refresh and die with the tab. They used to be in
 // localStorage, which kept them for days and across tabs.
 let notes: AdvocateNote[] = restored("notes");
-register("notes", () => notes);
+register("notes", () => notes, (value) => void (notes = value));
 
 const readAll = () => notes;
 const writeAll = (next: AdvocateNote[]) => {
