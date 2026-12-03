@@ -1,5 +1,6 @@
 "use client";
 
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { format } from "date-fns";
@@ -154,6 +155,7 @@ export function FindingDetail({
             <StateLabel state={state} />
             {finding.source === "advocate" && <AddedByLabel />}
             {tag && <ScopeTagLabel tag={tag} />}
+            <UnverifiedRuleBadge finding={finding} />
           </div>
           {/* Said only where there is a decision to make. What was decided
               before, or decided this round, has its tag and nothing more. */}

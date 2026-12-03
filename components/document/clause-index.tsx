@@ -1,5 +1,7 @@
 "use client";
 
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
+import { noFindingsText } from "@/lib/demo/copy";
 import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
@@ -256,7 +258,7 @@ export function ClauseIndex({
         >
           {findings.length === 0 ? (
             <p className="px-2 text-meta text-muted-fg">
-              The first pass raised no findings against this document.
+              {noFindingsText("The first pass raised no findings against this document.")}
             </p>
           ) : shown.length === 0 ? (
             <p className="px-2 text-meta text-muted-fg">
@@ -308,6 +310,9 @@ export function ClauseIndex({
                       </span>
                       <span className="mt-1 line-clamp-2 block text-label leading-snug text-muted-fg">
                         {finding.description}
+                      </span>
+                      <span className="mt-1 block empty:hidden">
+                        <UnverifiedRuleBadge finding={finding} />
                       </span>
                       <span className="mt-2 inline-flex items-center gap-1 text-label text-ink">
                         {state === "settled" && (

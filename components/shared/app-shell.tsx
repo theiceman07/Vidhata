@@ -1,5 +1,6 @@
 "use client";
 
+import { demoEnabled } from "@/lib/api/source";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -130,7 +131,7 @@ function ShellBody({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-screen flex-col bg-paper md:flex-row">
+      <div className={cn("flex flex-col bg-paper md:flex-row", demoEnabled() ? "min-h-[calc(100vh-2.5rem)]" : "min-h-screen")}>
         {/* Desktop · the rail, tucked to a sliver until it is wanted. */}
         <Rail
           sections={sections}
@@ -167,7 +168,7 @@ function ShellBody({
 
         {/* The page and the preview banner share one column, so the banner
             takes its own row and the page scrolls beneath it. */}
-        <div className="flex min-w-0 flex-1 flex-col md:h-screen">
+        <div className={cn("flex min-w-0 flex-1 flex-col", demoEnabled() ? "md:h-[calc(100vh-2.5rem)]" : "md:h-screen")}>
           {/* PreviewBanner hidden for now. */}
           <main
             className={cn(

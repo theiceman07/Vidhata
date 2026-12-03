@@ -1,3 +1,4 @@
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { supportEmail } from "@/lib/config/contact";
@@ -199,6 +200,9 @@ export default function SamplePage() {
                         <StateLabel state={findingState(finding)} />
                       </p>
                       <p className="mt-3 text-body text-ink">{finding.description}</p>
+                      <p className="mt-2 empty:hidden">
+                        <UnverifiedRuleBadge finding={finding} />
+                      </p>
                       <div className="mt-4">
                         <CitationBlock citation={finding.citation} />
                       </div>

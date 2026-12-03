@@ -1,3 +1,4 @@
+import { noFindingsText } from "@/lib/demo/copy";
 import { SHOW_ADVOCATE_ADDED_AFTER_SIGN_OFF } from "@/lib/config/visibility";
 import {
   SEVERITY_ORDER,
@@ -15,7 +16,7 @@ export function isScreened(status: DocumentStatus): boolean {
 /** The line over the findings list when there are no findings to list. */
 export function noFindingsLine(status: DocumentStatus, scoped: boolean): string {
   if (!isScreened(status)) return "Not screened yet";
-  return scoped ? "No findings in this round" : "No findings raised";
+  return noFindingsText(scoped ? "No findings in this round" : "No findings raised");
 }
 
 /**

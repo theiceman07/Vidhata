@@ -1,3 +1,4 @@
+import { noFindingsText } from "@/lib/demo/copy";
 import { cn } from "@/lib/utils";
 import { SEVERITY_ORDER, type Severity } from "@/lib/types";
 
@@ -84,7 +85,7 @@ export function SeverityCounts({
     <span
       role="img"
       className={cn("inline-flex items-center gap-3", className)}
-      aria-label={summary ? `Severity: ${summary}` : "No findings"}
+      aria-label={summary ? `Severity: ${summary}` : noFindingsText("No findings")}
     >
       {order.map((s) => (
         <span
