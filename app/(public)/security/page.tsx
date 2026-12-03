@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Security and data",
-  description: "Where Vidhataa keeps client data, how it is protected, and when it is used.",
-};
+  description:
+    "Where Vidhataa keeps the contracts and details clients share, how that data is protected, and when it is used.",
+  path: "/security",
+});
 
 // The four commitments are the product's own, from the fixes list. They are
 // stated without detail the source does not give: no algorithm, region or

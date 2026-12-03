@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Scope and limits",
-  description: "What Vidhataa does not do, and what it is: a technology provider, not a law firm.",
-};
+  description:
+    "What Vidhataa does not do, and what it is: a technology provider to advocate-owned professional entities, not a law firm.",
+  path: "/scope",
+});
 
 // The out-of-scope list is the product's own, from the fixes list. Do not
 // add to it or reword it here: it is a statement of what the product is not.
