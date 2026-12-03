@@ -1,3 +1,4 @@
+import { onTabDataCleared } from "@/lib/tab-data";
 import { CONSULTATION } from "@/lib/config/pricing";
 import { PLANS } from "@/lib/config/plans";
 import { CORPUS } from "@/lib/mock/corpus.mock";
@@ -176,10 +177,16 @@ export function restored<K extends Slice>(slice: K): DemoState[K] {
 
 const getters: { [K in Slice]?: () => DemoState[K] } = {};
 
-/** How a store hands over what it holds, to be saved. */
-export function register<K extends Slice>(slice: K, get: () => DemoState[K]): void {
+const resets: { [K in Slice]?: () => void } = {};
+
+/** How a store hands over what it holds, to be saved, and takes the fixtures back when forgotten. */
+export function register<K extends Slice>(slice: K, get: () => DemoState[K], set: (value: DemoState[K]) => void): void {
   getters[slice] = get as never;
+  resets[slice] = () => set(SEEDS[slice]());
 }
+
+// A session that ends takes what was done in it along (lib/session-end).
+onTabDataCleared(() => Object.values(resets).forEach((reset) => reset()));
 
 /**
  * Everything, as it would be stored. A store's module loads when a screen first

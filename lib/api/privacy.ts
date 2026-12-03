@@ -14,7 +14,10 @@ import { refuseInBackendMode } from "./unavailable";
 // In-memory, like everything in the preview: it resets on reload. One state
 // per organisation. Training use starts off.
 const states = new Map<string, PrivacyState>(restored("privacy"));
-register("privacy", () => [...states]);
+register("privacy", () => [...states], (entries) => {
+  states.clear();
+  for (const [key, value] of entries) states.set(key, value);
+});
 
 function stateOf(orgId: string): PrivacyState {
   let state = states.get(orgId);
