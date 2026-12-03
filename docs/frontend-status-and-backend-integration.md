@@ -511,7 +511,7 @@ This is a Vercel setting, not a code change. The value is baked into the build, 
    - `/login` and `/advocate-login` show the sign-in form and **Use the preview workspace**.
    - Pressing **Use the preview workspace** opens the portal with a banner: "Preview. Sample data, kept in this browser tab only. Nothing is sent."
 
-The mock credentials are `admin` and `admin` (`lib/mock/auth.mock.ts`). They are in a public repository whether or not the switch is on.
+The mock credentials are in `lib/mock/auth.mock.ts`. They are in a public repository whether or not the switch is on.
 
 ### 7.4 What turning it on does and does not mean
 
