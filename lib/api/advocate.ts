@@ -9,7 +9,11 @@ import { refuseInBackendMode } from "./unavailable";
 // reload — there is no backend yet. QA 3.6: this used to be untracked
 // useState inside the profile page, so it had no effect on the queue.
 const profile: AdvocateProfile = restored("advocate");
-register("advocate", () => profile);
+register("advocate", () => profile, (value) => {
+  // Same object, new contents: a field the fixtures do not have must not survive.
+  for (const key of Object.keys(profile)) delete (profile as unknown as Record<string, unknown>)[key];
+  Object.assign(profile, value);
+});
 
 export interface AdvocateProfile {
   available: boolean;

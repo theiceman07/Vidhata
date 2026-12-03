@@ -6,7 +6,10 @@ import { refuseInBackendMode } from "./unavailable";
 
 // Which invitations have been used. Held for this browser tab, like everything in the preview.
 const used = new Set<string>(restored("invitationsUsed"));
-register("invitationsUsed", () => [...used]);
+register("invitationsUsed", () => [...used], (tokens) => {
+  used.clear();
+  for (const token of tokens) used.add(token);
+});
 
 export type InviteLookup =
   | { state: "valid"; invitation: Invitation }

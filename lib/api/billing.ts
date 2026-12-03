@@ -11,7 +11,10 @@ import { refuseInBackendMode } from "./unavailable";
 // In-memory, like everything in the preview: it resets on reload, and nothing
 // is sent anywhere. One profile per organisation.
 const profiles = new Map<string, BillingProfile>(restored("billing"));
-register("billing", () => [...profiles]);
+register("billing", () => [...profiles], (entries) => {
+  profiles.clear();
+  for (const [key, value] of entries) profiles.set(key, value);
+});
 
 function profileOf(orgId: string): BillingProfile {
   let profile = profiles.get(orgId);
