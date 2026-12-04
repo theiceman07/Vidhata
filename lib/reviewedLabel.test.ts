@@ -1,0 +1,27 @@
+import * as React from "react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { ReviewedByAdvocate } from "@/components/domain/reviewed-label";
+import { signOffRecord } from "@/lib/api/client/shape-findings";
+
+// The shared Icon relies on the global React under this test runner.
+vi.stubGlobal("React", React);
+
+const advocate = { id: "a1", name: "Test Advocate", bar: "TEST/1" };
+const at = "2026-12-04T10:00:00Z";
+const html = (status: Parameters<typeof signOffRecord>[0]["status"], who: typeof advocate | null = advocate, when: string | null = at) =>
+  renderToStaticMarkup(createElement(ReviewedByAdvocate, { signOff: signOffRecord({ status, advocate: who, settledAt: when }) }));
+
+describe("the Reviewed by advocate label", () => {
+  it("shows once sign-off is on record", () => {
+    for (const s of ["settled", "executed"] as const) expect(html(s)).toContain("Reviewed by advocate");
+  });
+  it("is absent before sign-off, including on an AI draft", () => {
+    for (const s of ["draft", "analysing", "pending_review", "under_review", "revision", "ai_draft"] as const) expect(html(s)).toBe("");
+  });
+  it("is absent when the advocate or the date is missing", () => {
+    expect(html("settled", null)).toBe("");
+    expect(html("settled", advocate, null)).toBe("");
+  });
+});
