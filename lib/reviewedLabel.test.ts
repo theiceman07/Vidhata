@@ -24,4 +24,9 @@ describe("the Reviewed by advocate label", () => {
     expect(html("settled", null)).toBe("");
     expect(html("settled", advocate, null)).toBe("");
   });
+  it("is absent without an enrolment number or a name", () => {
+    expect(html("settled", { ...advocate, bar: "" })).toBe("");
+    expect(html("settled", { ...advocate, bar: "  " })).toBe("");
+    expect(html("settled", { ...advocate, name: "" })).toBe("");
+  });
 });
