@@ -1,5 +1,6 @@
 import type { DeliveryResult } from "@/lib/types";
 import { MockApiError, randomDelay, shouldSimulateFailure } from "./delay";
+import { signOffRecord } from "./client/shape-findings";
 import { shapeClientSettlementNotes } from "./client/shape-settlement-notes";
 import { getDocument } from "./documents";
 import { summaryResultFor } from "./summaries";
@@ -21,8 +22,8 @@ export async function getDelivery(documentId: string): Promise<DeliveryResult> {
   const doc = await getDocument(documentId);
   if (!doc) throw new MockApiError("Document not found.");
 
-  const signedOff = doc.status === "settled" || doc.status === "executed";
-  if (!signedOff || !doc.advocate || !doc.settledAt) return { state: "not_available" };
+  const signOff = signOffRecord(doc);
+  if (!signOff) return { state: "not_available" };
 
   const summary = summaryResultFor(doc);
   const steps = doc.executionSteps.filter((s) => s.applicable);
@@ -34,7 +35,7 @@ export async function getDelivery(documentId: string): Promise<DeliveryResult> {
       title: doc.title,
       counterparty: doc.counterpartyName,
       status: doc.status as "settled" | "executed",
-      signOff: { advocate: doc.advocate.name, enrolment: doc.advocate.bar, at: doc.settledAt },
+      signOff,
       summary: summary.state === "ready" ? summary.summary : null,
       checklist: { done: steps.filter((s) => s.complete).length, total: steps.length },
       // Released notes only, through the one shaper that names their fields.
