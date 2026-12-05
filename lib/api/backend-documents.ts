@@ -103,6 +103,16 @@ function typeAndTitle(code: string): { type: ContractDocument["type"]; title: st
 const plan = z.enum(["freemium", "standard", "business", "premium"]).nullish();
 const money = z.coerce.number().nullable();
 
+// Backend #28: who signed the document off, sent only with a real name and enrolment number. Null or
+// absent (a backend without it) leaves the advocate unnamed, and no sign-off is shown.
+const signoff = z
+  .object({
+    advocate_name: z.string().trim().min(1),
+    advocate_enrolment_number: z.string().trim().min(1),
+    signed_off_at: z.string().min(1),
+  })
+  .nullish();
+
 export const documentRowSchema = z.object({
   id: z.string().uuid(),
   org_id: z.string(),
@@ -114,6 +124,7 @@ export const documentRowSchema = z.object({
   assigned_lawyer_id: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
+  signoff,
 });
 export type DocumentRow = z.infer<typeof documentRowSchema>;
 
@@ -167,13 +178,17 @@ function parseRow<S extends z.ZodTypeAny>(schema: S, raw: unknown): z.infer<S> {
 export function toContractDocument(raw: unknown): ContractDocument {
   const r = parseRow(documentRowSchema, raw);
   const status = statusOf(r.state, r.assigned_lawyer_id);
+  // A sign-off is read only on a settled document.
+  const signed = status === "settled" ? r.signoff : null;
   return {
     ...base(r.doc_type),
     id: r.id, orgId: r.org_id, status, plan: planOf(r.plan, typeAndTitle(r.doc_type).type),
     clientName: NOT_RECORDED, stateOfExecution: r.state_of_execution ?? NOT_RECORDED,
     transactionValue: r.transaction_value ?? 0, createdAt: r.created_at,
-    advocate: r.assigned_lawyer_id ? { id: r.assigned_lawyer_id, name: "Assigned advocate", bar: "" } : null,
-    claimedAt: null, settledAt: status === "settled" ? r.updated_at : null,
+    advocate: signed
+      ? { id: r.assigned_lawyer_id ?? "", name: signed.advocate_name, bar: signed.advocate_enrolment_number }
+      : r.assigned_lawyer_id ? { id: r.assigned_lawyer_id, name: "Assigned advocate", bar: "" } : null,
+    claimedAt: null, settledAt: signed ? signed.signed_off_at : status === "settled" ? r.updated_at : null,
   };
 }
 
