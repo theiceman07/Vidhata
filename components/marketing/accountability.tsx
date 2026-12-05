@@ -53,12 +53,11 @@ export function Accountability() {
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:items-center">
         <div>
           <h2 className="max-w-3xl font-display text-display text-paper">
-            A named advocate stands behind the result.
+            Vetted by legal experts.
           </h2>
           <p className="mt-8 max-w-lg text-lead text-paper/85">
-            Not a disclaimer, and not a panel of reviewers in the abstract. One
-            empanelled advocate adjudicates every finding on your document and
-            signs it. Their name and Bar enrolment number stay on the record.
+            Not a disclaimer. Every finding on your document is vetted by
+            legal experts before the result reaches you.
           </p>
           <p className="mt-5 max-w-lg text-body text-paper/60">
             No reviewed document reaches you without that sign-off. A finding

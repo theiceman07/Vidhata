@@ -8,8 +8,8 @@ export function Statement() {
       <Reveal>
         <p className="max-w-[1400px] text-balance font-display text-statement text-ink">
           Vidhataa drafts the contract and screens it against Indian statute.{" "}
-          <Highlight>A named advocate</Highlight> settles every finding and signs
-          off before it reaches you.
+          Every finding is <Highlight>vetted by legal experts</Highlight> before it
+          reaches you.
         </p>
       </Reveal>
     </section>
