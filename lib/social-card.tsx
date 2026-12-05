@@ -39,7 +39,7 @@ export function socialCard() {
             AI drafts. Advocates decide.
           </div>
           <div style={{ marginTop: 32, fontSize: 34, color: hexOf("text-secondary", "dark"), display: "flex" }}>
-            Contracts for Indian startups and MSMEs. A named advocate signs off.
+            Contracts for Indian startups and MSMEs. On paid plans, vetted by a legal expert.
           </div>
         </div>
         <div style={{ height: 6, width: 160, background: hexOf("tile-inverse", "dark"), borderRadius: 3, display: "flex" }} />

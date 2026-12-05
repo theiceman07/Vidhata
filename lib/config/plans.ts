@@ -43,7 +43,7 @@ export const PLANS: Plan[] = [
     per: "per month, 1 contract",
     summary: "One contract a month. You get the AI draft and every finding the screen raises, immediately.",
     warning:
-      "No advocate reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
+      "No advocate review on this plan.",
     includes: ["AI drafting", "Basic review"],
     advocateReview: false,
     agreements: ["NDA", "Letter of Intent", "Offer Letter", "Consultancy Agreement", "Basic Service Agreement"],
