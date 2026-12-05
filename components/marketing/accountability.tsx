@@ -53,11 +53,11 @@ export function Accountability() {
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:items-center">
         <div>
           <h2 className="max-w-3xl font-display text-display text-paper">
-            Vetted by a legal expert.
+            On paid plans, vetted by a legal expert.
           </h2>
           <p className="mt-8 max-w-lg text-lead text-paper/85">
-            Not a disclaimer. Every finding on your document is vetted by
-            a legal expert before the result reaches you.
+            Not a disclaimer. On paid plans, your draft is vetted by
+            a legal expert before it is released to you.
           </p>
           <p className="mt-5 max-w-lg text-body text-paper/60">
             No reviewed document reaches you without that sign-off. A finding

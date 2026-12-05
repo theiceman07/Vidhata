@@ -52,7 +52,7 @@ export function HowItWorks() {
           <h2 className="font-display text-display">How it works</h2>
           <p className="max-w-xl text-lead text-muted-fg">
             Four steps from a description of the deal to a document you can
-            sign, vetted by a legal expert in the middle.
+            sign. On paid plans it is vetted by a legal expert in the middle.
           </p>
         </div>
 
