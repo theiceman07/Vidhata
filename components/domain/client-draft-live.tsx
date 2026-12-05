@@ -135,7 +135,17 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
           {error}
         </p>
       )}
-      {outcome && <DraftingOutput outcome={outcome} />}
+      {outcome && (outcome.ok ? <DraftHeld /> : <DraftingOutput outcome={outcome} />)}
+    </section>
+  );
+}
+
+/** A client reads no draft text, clause, note or report before an advocate signs off. */
+export function DraftHeld() {
+  return (
+    <section role="status" data-testid="draft-held" className="w-full rounded-card bg-surface p-6">
+      <h2 className="font-display text-h3 text-ink">Draft for Advocate Settlement</h2>
+      <p className="mt-2 text-body text-ink">The draft is not shown here. You read the document after an advocate signs it off.</p>
     </section>
   );
 }
