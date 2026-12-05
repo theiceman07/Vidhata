@@ -37,9 +37,19 @@ const base = {
   remedy_suggested: z.string().nullish(),
 };
 
+/**
+ * Who last decided a finding, and whether this advocate still has to. Optional: a backend without
+ * the field sends neither, and the screen then reads the status as it always has.
+ */
+const decision = {
+  decided_by: z.object({ advocate_id: z.string(), name: z.string().nullish(), you: z.boolean() }).nullish(),
+  needs_your_decision: z.boolean().optional(),
+};
+
 const agentSchema = z
   .object({
     ...base,
+    ...decision,
     origin: z.literal("agent"),
     layer: z.string().nullish(), // the layer's name, e.g. "STATUTORY"
     rule_applied: z.string().nullish(),
@@ -54,6 +64,7 @@ const agentSchema = z
 const advocateSchema = z
   .object({
     ...base,
+    ...decision,
     origin: z.literal("advocate"),
     rule_applied: z.string().nullish(),
     advocate_notes: z.string().nullish(),
@@ -87,6 +98,13 @@ function readItem<S extends z.ZodTypeAny>(schema: S, raw: unknown): z.infer<S> {
 const clauseOf = (reference: string | null | undefined): string => reference?.trim() || WHOLE_DOCUMENT;
 
 /** One advocate-view finding as the screens' `Finding`. `number` is its place in the list. */
+function decisionFields(raw: LawyerFinding): Pick<Finding, "decidedBy" | "needsYourDecision"> {
+  return {
+    ...(raw.decided_by ? { decidedBy: { name: raw.decided_by.name?.trim() || null, you: raw.decided_by.you } } : {}),
+    ...(raw.needs_your_decision === undefined ? {} : { needsYourDecision: raw.needs_your_decision }),
+  };
+}
+
 export function lawyerFindingToScreen(raw: LawyerFinding, number: string): Finding {
   if (raw.origin === "advocate") {
     return {
@@ -102,17 +120,21 @@ export function lawyerFindingToScreen(raw: LawyerFinding, number: string): Findi
       ruleApplied: raw.rule_applied?.trim() ?? "",
       remedySuggested: raw.remedy_suggested?.trim() ?? "",
       citation: "", // an advocate's own finding carries no citation on the backend
-      disposition: "confirmed", // already the advocate's decision
+      // Already an advocate's decision, unless an earlier advocate made it and this one has to.
+      disposition: raw.needs_your_decision ? "pending" : "confirmed",
       overrideNote: null,
-      resolvedAt: raw.adjudicated_at ?? null,
+      resolvedAt: raw.needs_your_decision ? null : (raw.adjudicated_at ?? null),
       changeRequest: null,
+      ...decisionFields(raw),
     };
   }
   const layer = raw.layer ? layerFromName(raw.layer) : null;
   const citation = raw.citation?.trim();
   if (layer === null) throw new ApiError("bad_reply", { detail: `finding ${raw.finding_id}: unknown layer` });
   if (!citation) throw new ApiError("bad_reply", { detail: `finding ${raw.finding_id}: an agent finding has no citation` });
-  const disposition = raw.status === "added" ? "confirmed" : raw.status;
+  const decided = raw.status === "added" ? "confirmed" : raw.status;
+  // An earlier advocate's decision is not this one's: it stays open until they decide it.
+  const disposition = raw.needs_your_decision ? "pending" : decided;
   return {
     findingId: raw.finding_id,
     number,
@@ -127,9 +149,10 @@ export function lawyerFindingToScreen(raw: LawyerFinding, number: string): Findi
     remedySuggested: raw.remedy_suggested?.trim() ?? "",
     citation,
     disposition,
-    overrideNote: disposition === "overridden" ? raw.advocate_notes?.trim() || null : null,
-    resolvedAt: raw.adjudicated_at ?? null,
+    overrideNote: decided === "overridden" ? raw.advocate_notes?.trim() || null : null,
+    resolvedAt: raw.needs_your_decision ? null : (raw.adjudicated_at ?? null),
     changeRequest: null,
+    ...decisionFields(raw),
     ...(splitStub(raw.description).sample ? { sample: true } : {}),
   };
 }
