@@ -131,13 +131,18 @@ export type DraftRefusal =
   | { kind: "refused"; message: string; issues: string[] }
   | { kind: "text"; text: string }
   /** Not an error body: a 200 from a backend whose drafting is still the stub. Nothing of it is kept. */
-  | { kind: "test_mode"; text: string };
+  | { kind: "test_mode"; text: string }
+  /**
+   * Not an error body either: a 200 to a client before sign-off. The server sends no draft wording
+   * (`text` null, `clauses` empty), its own `withheld` line and the questions still open.
+   */
+  | { kind: "held"; text: string; questions: DraftQuestionGroup[] };
 
 export type DraftErrorStatus = 422 | 409;
 
 export type DraftOutcome =
   | { ok: true; result: DraftResult }
-  /** `status` is 200 only for "test_mode". */
+  /** `status` is 200 only for "test_mode" and "held". */
   | { ok: false; status: DraftErrorStatus | 200; refusal: DraftRefusal };
 
 export const MESSAGE_TEST_MODE = "The drafting service is in test mode. This is not a real draft.";

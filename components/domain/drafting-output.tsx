@@ -29,6 +29,13 @@ export function DraftingOutput({ outcome, action }: { outcome: DraftOutcome; act
 // ---------------------------------------------------------------------------- refusal
 
 export function DraftRefused({ refusal }: { refusal: DraftRefusal }) {
+  if (refusal.kind === "held") {
+    return (
+      <section role="status" data-testid="draft-held" className="w-full rounded-card bg-surface p-6">
+        <h2 className="font-display text-h3 text-ink">{refusal.text}</h2>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="draft-refused" className="w-full">
       <div role="alert" className="border-l-4 border-blocked bg-blocked-tint p-6">

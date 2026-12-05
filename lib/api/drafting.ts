@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isStubReply, MESSAGE_TEST_MODE, readRefusal, type DraftOutcome, type DraftRequest, type DraftResult } from "@/lib/drafting";
+import { isStubReply, MESSAGE_TEST_MODE, readRefusal, type DraftOutcome, type DraftRefusal, type DraftRequest, type DraftResult } from "@/lib/drafting";
 import { mockDraft } from "@/lib/mock/drafting.mock";
 import { readDetail } from "@/lib/net/failure";
 import { accessToken, apiBase, ApiError, API_TIMEOUT_MS, bounded, codeOfStatus, type Fetcher } from "./backend";
@@ -102,6 +102,15 @@ const DraftResultSchema = z
   })
   .passthrough();
 
+/** The client's reply before sign-off. Any draft wording in it makes it not this shape. */
+const HeldDraftSchema = z.object({
+  draft_label: z.string(),
+  withheld: z.string().min(1),
+  text: z.null(),
+  clauses: z.array(z.unknown()).length(0),
+  questions: DraftResultSchema.shape.questions.default([]),
+});
+
 const SHOWS_DETAIL = new Set([401, 403, 404, 503]);
 
 /** Not exported for screens; exported for tests (fetchImpl). */
@@ -125,6 +134,11 @@ export async function requestDraftLive(
       const body: unknown = await res.json();
       // Checked before the schema, so the stub is named as such and none of it reaches the screen.
       if (isStubReply(body)) return { ok: false, status: 200, refusal: { kind: "test_mode", text: MESSAGE_TEST_MODE } };
+      const held = HeldDraftSchema.safeParse(fromServer(body));
+      if (held.success) {
+        const { withheld, questions } = held.data;
+        return { ok: false, status: 200, refusal: { kind: "held", text: withheld, questions } as DraftRefusal };
+      }
       const parsed = DraftResultSchema.safeParse(fromServer(body));
       if (!parsed.success) {
         throw new ApiError("bad_reply", {
