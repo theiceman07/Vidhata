@@ -340,7 +340,7 @@ function Header() {
       <p className="max-w-xl text-lead text-muted-fg">
         Not a tile in a dashboard. Every concern the first pass raises
         stays attached to the words that caused it, carries the source it
-        rests on, and is vetted by legal experts before anything
+        rests on, and is vetted by a legal expert before anything
         reaches you.
       </p>
     </div>

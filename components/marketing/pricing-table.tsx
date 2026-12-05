@@ -7,7 +7,7 @@ import { LISTED_CATALOGUE } from "@/lib/mock/intake-options.mock";
 import { cn } from "@/lib/utils";
 
 /**
- * Four plans, priced per contract, chosen up front (owner's call, 25 Nov 2026). Each card says
+ * Plans with advocate review only (the other plan is on hold), priced per contract, chosen up front (owner's call, 25 Nov 2026). Each card says
  * what the plan includes and which agreements it covers, so a visitor can find their contract and
  * read its price off the card.
  *
@@ -19,8 +19,8 @@ export function PricingTable() {
 
   return (
     <div>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {PLANS.map((plan) => (
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {PLANS.filter((plan) => plan.advocateReview).map((plan) => (
           <div key={plan.id} className="flex flex-col rounded-card border border-line bg-paper p-8">
             <h2 className="text-lead font-medium text-ink">{plan.label}</h2>
             <p className="mt-6 font-display text-[clamp(40px,4vw,52px)] font-medium leading-none tracking-[-0.02em] text-ink">
