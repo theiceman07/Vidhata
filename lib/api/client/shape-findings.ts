@@ -37,7 +37,11 @@ export function signOffRecord(
   doc: Pick<ContractDocument, "status" | "advocate" | "settledAt">,
 ): SignOffRecord | null {
   if (doc.status !== "settled" && doc.status !== "executed") return null;
-  if (!doc.advocate || !doc.settledAt) return null;
+  // All three or nothing, so a stand-in is never read as a real sign-off. The real backend sends no
+  // name or enrolment yet and its adapter fills the name with a placeholder.
+  const name = doc.advocate?.name.trim();
+  if (!doc.advocate || !name || name === "Assigned advocate") return null;
+  if (!doc.advocate.bar.trim() || !doc.settledAt?.trim()) return null;
   return { advocate: doc.advocate.name, enrolment: doc.advocate.bar, at: doc.settledAt };
 }
 

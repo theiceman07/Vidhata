@@ -146,7 +146,9 @@ describe("the client's findings from the backend", () => {
       [`GET /documents/${DOC}/client-findings`]: () => json(200, [clientRow(), clientRow({ finding_id: F2, id: F2, origin: "advocate", status: "added", citation: null })]),
     });
     const findings = await listBackendClientFindings(DOC);
-    const settled = { ...toContractDocument(docRow({ state: "lawyer_approved" })), findings };
+    // The backend sends no advocate name or enrolment yet, and without them nothing reads as signed off.
+    const row = toContractDocument(docRow({ state: "lawyer_approved" }));
+    const settled = { ...row, advocate: { id: "a1", name: "Test Advocate", bar: "TEST/1" }, findings };
     const shaped = shapeClientFindings(settled);
     expect(shaped).toHaveLength(2);
     for (const s of shaped) {

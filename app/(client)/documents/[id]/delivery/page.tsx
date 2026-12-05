@@ -1,5 +1,6 @@
 "use client";
 
+import { ReviewedByAdvocate } from "@/components/domain/reviewed-label";
 import { CONSULTATIONS_ENABLED } from "@/lib/config/consultations";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -143,6 +144,7 @@ export default function DeliveryPage() {
           <Tick state="done" size="lg" />
           Signed off by {delivery.signOff.advocate}
         </h2>
+        <ReviewedByAdvocate signOff={delivery.signOff} />
         <dl className="contents">
           <div className="flex flex-col gap-0.5">
             <dt className="text-label text-muted-fg">Bar enrolment</dt>

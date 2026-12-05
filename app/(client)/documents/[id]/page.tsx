@@ -16,6 +16,7 @@ import {
   OnYourDesk,
   WhatHappensNext,
 } from "@/components/domain/document-context";
+import { ReviewedByAdvocate } from "@/components/domain/reviewed-label";
 import { CoveragePanel } from "@/components/domain/coverage-panel";
 import { Assurances, StatusHero, StatusStrip } from "@/components/domain/status-hero";
 import { PaymentPanel } from "@/components/domain/payment-panel";
@@ -494,6 +495,7 @@ function SettledDocument({
       back={{ href: "/documents", label: "Documents" }}
       aside={
         <>
+          <ReviewedByAdvocate signOff={doc.signOff} />
           {doc.signOff && (
             <span
               className="inline-flex items-center gap-1 text-meta text-muted-fg"

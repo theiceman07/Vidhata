@@ -15,6 +15,7 @@
         "components/domain/chat-status.tsx",
         "components/domain/contract-type-picker.tsx",
         "components/domain/coverage-panel.tsx",
+        "components/domain/reviewed-label.tsx",
         "components/domain/layers-panel.tsx",
         "components/domain/document-context.tsx",
         "components/domain/download-options.tsx",
