@@ -245,7 +245,7 @@ const FILL_HEIGHT: Record<Fill, string> = { none: "h-0", half: "h-1/2", full: "h
  * The lifecycle as one row of equal segments, always visible. Done is ink,
  * the stage in hand fills by its own progress, and each segment is labelled
  * with its name and who or when. The signed-off label alone carries the
- * green seal, because that is the step that means approval.
+ * green seal, and only once signed off, because that step means approval.
  */
 export function LifecycleStepper({
   doc,
@@ -307,7 +307,7 @@ export function LifecycleStepper({
                   current ? "font-semibold" : "font-medium",
                 )}
               >
-                {stage.key === "signed" && (
+                {stage.key === "signed" && stage.state === "done" && (
                   <Icon name="check_circle" size={16} className="shrink-0 text-done" />
                 )}
                 <span className="truncate">{SHORT_LABEL[stage.key]}</span>
