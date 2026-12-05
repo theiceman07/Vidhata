@@ -40,7 +40,8 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
   const [error, setError] = useState<string | null>(null);
 
   const ready = draftFormReady(form);
-  const questions = outcome?.ok ? questionsToAsk(outcome.result.questions) : [];
+  const open = outcome?.ok ? outcome.result.questions : outcome?.refusal.kind === "held" ? outcome.refusal.questions : null;
+  const questions = open ? questionsToAsk(open) : [];
 
   async function preview(e: React.FormEvent) {
     e.preventDefault();

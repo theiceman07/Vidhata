@@ -129,13 +129,40 @@ export interface ValidationDetail {
 export type DraftRefusal =
   | { kind: "validation"; detail: ValidationDetail[] }
   | { kind: "refused"; message: string; issues: string[] }
-  | { kind: "text"; text: string };
+  | { kind: "text"; text: string }
+  /** Not an error body: a 200 from a backend whose drafting is still the stub. Nothing of it is kept. */
+  | { kind: "test_mode"; text: string }
+  /**
+   * Not an error body either: a 200 to a client before sign-off. The server sends no draft wording
+   * (`text` null, `clauses` empty), its own `withheld` line and the questions still open.
+   */
+  | { kind: "held"; text: string; questions: DraftQuestionGroup[] };
 
 export type DraftErrorStatus = 422 | 409;
 
 export type DraftOutcome =
   | { ok: true; result: DraftResult }
-  | { ok: false; status: DraftErrorStatus; refusal: DraftRefusal };
+  /** `status` is 200 only for "test_mode" and "held". */
+  | { ok: false; status: DraftErrorStatus | 200; refusal: DraftRefusal };
+
+export const MESSAGE_TEST_MODE = "The drafting service is in test mode. This is not a real draft.";
+
+/** The fields only the real Drafting Agent sends; the backend's stub sends none of them. */
+const REAL_DRAFT_FIELDS = ["text", "questions", "stamp_duty", "markers", "complete", "skipped", "notes", "report", "version_no", "saved"];
+
+/**
+ * True for the stub's reply: a label and a clause list with not one of the real draft fields. A reply
+ * that has some of them and lacks others is a broken reply, not test mode.
+ */
+export function isStubReply(body: unknown): boolean {
+  if (typeof body !== "object" || body === null) return false;
+  const b = body as Record<string, unknown>;
+  return typeof b.draft_label === "string" && Array.isArray(b.clauses) && REAL_DRAFT_FIELDS.every((f) => !(f in b));
+}
+
+/** The backend can pass its validator's raw report through as `detail`. It is never shown. */
+const VALIDATOR_DUMP = /^\s*\d+ validation errors? for /;
+const MESSAGE_CORRECT_DEAL_DETAILS = "Please correct the deal details.";
 
 /**
  * Reads the body of a 422 or 409 into one of the three shapes, or null when it is none of them (then
@@ -145,7 +172,10 @@ export type DraftOutcome =
 export function readRefusal(body: unknown): DraftRefusal | null {
   if (typeof body !== "object" || body === null) return null;
   const detail = (body as Record<string, unknown>).detail;
-  if (typeof detail === "string") return detail.trim() ? { kind: "text", text: detail } : null;
+  if (typeof detail === "string") {
+    if (!detail.trim()) return null;
+    return { kind: "text", text: VALIDATOR_DUMP.test(detail) ? MESSAGE_CORRECT_DEAL_DETAILS : detail };
+  }
   if (Array.isArray(detail)) {
     const out: ValidationDetail[] = [];
     for (const d of detail) {
