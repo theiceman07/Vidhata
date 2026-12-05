@@ -299,8 +299,8 @@ export function AdvocatePanel({
         </>
       ) : (
         <p className={note}>
-          No advocate has claimed this document yet. The advocate who does holds it alone,
-          and is named with their enrolment number when they sign it off.
+          No advocate sign-off is recorded for this document. The advocate is named with their
+          enrolment number once a sign-off is recorded.
         </p>
       )}
     </ContextPanel>
