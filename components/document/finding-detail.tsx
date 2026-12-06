@@ -112,6 +112,9 @@ export function FindingDetail({
     (e) => (e.findingId ?? e.findingNumber) === finding.findingId,
   );
   const request = finding.changeRequest;
+  const earlier = finding.decidedBy && !finding.decidedBy.you ? finding.decidedBy : null;
+  // The backend refuses to reject a finding an earlier advocate added; it can only be confirmed.
+  const confirmOnly = Boolean(earlier) && finding.source === "advocate";
   // Each decision names the finding it is about, so a screen reader hears
   // which one a control acts on, not just the verb.
   const which = `finding ${number}, clause ${clauseNumber}`;
@@ -151,6 +154,10 @@ export function FindingDetail({
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <SeverityMark severity={finding.severity} />
+            {/* The figure is the pipeline's own until an advocate decides the finding: said, not hidden. */}
+            {role === "advocate" && finding.source === "pipeline" && finding.disposition === "pending" && !finding.decidedBy && (
+              <span className="text-meta text-muted-fg">Not yet rated</span>
+            )}
             <StateLabel state={state} />
             {finding.source === "advocate" && <AddedByLabel />}
             {tag && <ScopeTagLabel tag={tag} />}
@@ -159,6 +166,12 @@ export function FindingDetail({
               before, or decided this round, has its tag and nothing more. */}
           {tag && !settled && (
             <p className="mt-2 text-meta text-muted-fg">{scopeNote(tag, settled)}</p>
+          )}
+          {role === "advocate" && finding.decidedBy && (
+            <p className="mt-2 text-meta text-muted-fg">
+              Decided by {finding.decidedBy.you ? "you" : (finding.decidedBy.name ?? "an earlier advocate")}
+              {earlier && finding.needsYourDecision && " · Needs your decision"}
+            </p>
           )}
           <p className="mt-3 text-body text-ink">{finding.description}</p>
         </header>
@@ -356,15 +369,17 @@ export function FindingDetail({
                   Settle
                   <kbd className="font-mono text-label opacity-70">C</kbd>
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => open({ kind: "note" })}
-                  disabled={busy}
-                  aria-label={`Settle with note, ${which}`}
-                >
-                  Settle with note
-                </Button>
+                {!confirmOnly && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => open({ kind: "note" })}
+                    disabled={busy}
+                    aria-label={`Settle with note, ${which}`}
+                  >
+                    Settle with note
+                  </Button>
+                )}
                 {!request && !requestBlockedReason && (
                   <Button
                     size="sm"

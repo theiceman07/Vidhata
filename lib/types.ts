@@ -89,6 +89,10 @@ export interface Finding {
    * and never inferred from the rule id.
    */
   source: FindingSource;
+  /** Advocate view only: who last decided this finding, when the backend says. */
+  decidedBy?: { name: string | null; you: boolean } | null;
+  /** Advocate view only: true while this advocate still has to decide it. */
+  needsYourDecision?: boolean;
   layer: PipelineLayer;
   severity: Severity;
   clauseReference: string; // "Clause 7.2"
@@ -607,6 +611,9 @@ export interface WorkspaceFinding
   layer?: PipelineLayer;
   overrideNote?: string | null;
   resolvedAt?: string | null;
+  /** Advocate view only. A client's workspace is never given either. */
+  decidedBy?: Finding["decidedBy"];
+  needsYourDecision?: boolean;
 }
 
 /**
