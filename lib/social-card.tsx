@@ -36,10 +36,10 @@ export function socialCard() {
               display: "flex",
             }}
           >
-            AI drafts. Advocates decide.
+            Draft and review contracts.
           </div>
           <div style={{ marginTop: 32, fontSize: 34, color: hexOf("text-secondary", "dark"), display: "flex" }}>
-            Contracts for Indian startups and MSMEs. On paid plans, vetted by a legal expert.
+            For Indian startups and MSMEs. Each finding names its source.
           </div>
         </div>
         <div style={{ height: 6, width: 160, background: hexOf("tile-inverse", "dark"), borderRadius: 3, display: "flex" }} />
