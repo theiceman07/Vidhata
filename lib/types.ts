@@ -103,6 +103,8 @@ export interface Finding {
   /** ISO timestamp of the advocate's decision. Null while open. */
   resolvedAt: string | null;
   changeRequest: ChangeRequest | null;
+  /** True only when the rule behind it is recorded as verified. Absent means it is not. */
+  ruleVerified?: boolean;
   /** True only for the server's fixed stub-mode samples (marked by the server), never a real finding. */
   sample?: boolean;
 }
@@ -601,6 +603,7 @@ export interface WorkspaceFinding
     | "remedySuggested"
     | "citation"
     | "disposition"
+    | "ruleVerified"
   > {
   changeRequest: (Omit<ChangeRequest, "requestedBy"> & { requestedBy?: string }) | null;
   ruleApplied?: string;

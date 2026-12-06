@@ -1,3 +1,4 @@
+import { noFindingsText } from "@/lib/demo/copy";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Tick } from "@/components/shared/tick";
@@ -54,7 +55,9 @@ export function lifecycle(doc: LifecycleSource): Stage[] {
           ? "First pass running"
           : s === "awaiting_payment"
             ? "Screened · the fee is not yet paid"
-            : `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`,
+            : findings === 0
+              ? noFindingsText("First pass · 0 findings raised")
+              : `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`,
   };
 
   const review: Stage = {

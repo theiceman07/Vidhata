@@ -1,5 +1,6 @@
 "use client";
 
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
 import { useEffect, useMemo, useState } from "react";
 import { AddedByLabel } from "@/components/document/added-by-label";
 import { ErrorState } from "@/components/shared/error-state";
@@ -530,6 +531,9 @@ function FindingChange({ finding }: { finding: ClientFindingRow }) {
       {finding.description && (
         <p className="mt-1.5 text-meta text-muted-fg">{finding.description}</p>
       )}
+      <p className="mt-1.5 empty:hidden">
+        <UnverifiedRuleBadge finding={{ source: finding.advocateAdded ? "advocate" : "pipeline" }} />
+      </p>
       {/* Three different things, said apart and in the same place on every card: what changed in this draft, who raised it, and what the advocate decided. */}
       <dl className="mt-3 space-y-2.5 rounded-control bg-paper p-3.5 text-meta">
         <div className="flex items-baseline justify-between gap-4">

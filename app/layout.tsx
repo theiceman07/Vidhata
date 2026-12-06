@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { FONT_VARIABLES } from "./fonts";
 import { SessionProvider } from "@/lib/session";
+import { SyntheticBanner } from "@/components/domain/synthetic-banner";
+import { demoEnabled } from "@/lib/api/source";
 import { Toaster } from "@/components/ui/sonner";
 import { ConsentBanner } from "@/components/shared/consent-banner";
 import { MATERIAL_SYMBOLS_HREF } from "@/components/shared/icon";
@@ -75,6 +77,7 @@ export default function RootLayout({
           positioning wrapper throws them to the left edge. */}
       <body className="relative flex min-h-full flex-col">
         <SkipLink />
+        {demoEnabled() && <SyntheticBanner />}
         <SessionProvider>
           <div className="flex flex-1 flex-col [&>*]:w-full">{children}</div>
           {/* Top centre, below the preview banner: a toast sits over the

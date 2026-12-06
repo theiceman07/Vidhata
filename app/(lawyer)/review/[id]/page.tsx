@@ -27,7 +27,11 @@ import { getAdvocateProfile } from "@/lib/api/advocate";
 import { getReviewSummary } from "@/lib/api/reviewSummary";
 import type { ReviewSummary } from "@/lib/reviewSummary";
 import { addNote, deleteNote, listNotes, updateNote } from "@/lib/api/notes";
-import { backendDataEnabled } from "@/lib/api/source";
+import { backendDataEnabled, demoEnabled } from "@/lib/api/source";
+import { getReportSource, type ReportSource } from "@/lib/api/report";
+import { buildReport } from "@/lib/demo/report";
+import { showUnverifiedRuleBadge } from "@/lib/demo/rules";
+import { ReportSections } from "@/components/domain/report-sections";
 import { canWriteNotes } from "@/lib/noteAccess";
 import { notAvailableInBackend } from "@/lib/api/unavailable";
 import { buildAuditTrail } from "@/lib/audit";
@@ -72,11 +76,14 @@ export default function ReviewPage() {
   // The review summary recorded for this draft, or null (none recorded, or it could not be read: then nothing is claimed).
   const [summary, setSummary] = useState<ReviewSummary | null>(null);
 
+  // Demo only: what the report sections are built from.
+  const [report, setReport] = useState<ReportSource>({ raw: null, unreadable: false });
+
   const load = useCallback(async () => {
     setState("loading");
     setClaimFirst(null);
     try {
-      const [access, profile, ownNotes, drafts, recorded] = await Promise.all([
+      const [access, profile, ownNotes, drafts, recorded, reportSource] = await Promise.all([
         getReviewAccess(params.id),
         notAvailableInBackend()
           ? Promise.resolve({
@@ -91,6 +98,7 @@ export default function ReviewPage() {
           ? Promise.resolve([])
           : getDocumentVersions(params.id),
         getReviewSummary(params.id, layersVariant).catch(() => null),
+        getReportSource(params.id, layersVariant),
       ]);
       if (access.kind === "unavailable") {
         throw new Error(
@@ -100,6 +108,7 @@ export default function ReviewPage() {
       setAvailable(profile.available);
       setDeclaredConflicts(profile.declaredConflicts);
       setSummary(recorded);
+      setReport(reportSource);
       if (access.kind === "claim_first") {
         setDoc(null);
         setClaimFirst(access.doc);
@@ -477,11 +486,22 @@ export default function ReviewPage() {
           ) : undefined
         }
         layers={
-          <ReviewSummaryPanel
-            summary={summary}
-            clauseCount={doc.clauses.length}
-            draft={doc.version}
-          />
+          demoEnabled() ? (
+            <ReportSections
+              sections={buildReport(report.raw, {
+                findings: doc.findings.length,
+                unverified: doc.findings.filter(showUnverifiedRuleBadge).length,
+              })}
+              draft={doc.version}
+              unreadable={report.unreadable}
+            />
+          ) : (
+            <ReviewSummaryPanel
+              summary={summary}
+              clauseCount={doc.clauses.length}
+              draft={doc.version}
+            />
+          )
         }
         commands={commands}
         initialFindingId={initialFindingId}

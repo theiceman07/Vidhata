@@ -33,6 +33,15 @@ export function uploadPathEnabled(): boolean {
 }
 
 /**
+ * The demo build and the test environment only: the report sections on the review screen, the
+ * test-data banner, the unverified-rule badges and the saved outputs screen. Off unless
+ * NEXT_PUBLIC_VIDHATA_DEMO=1. Never set it on production.
+ */
+export function demoEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_VIDHATA_DEMO === "1";
+}
+
+/**
  * Whether the draft page calls the real POST /documents/{id}/draft. Off unless
  * NEXT_PUBLIC_VIDHATA_DRAFT=1 (and backend mode is on), so the mock stays the default
  * until the Drafting Agent is live on the server.

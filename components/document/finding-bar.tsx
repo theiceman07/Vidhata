@@ -1,5 +1,6 @@
 "use client";
 
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
 import { cn } from "@/lib/utils";
 import type { WorkspaceFinding } from "@/lib/types";
 import { AddedByLabel } from "./added-by-label";
@@ -62,6 +63,7 @@ export function FindingBar({
         <StateLabel state={state} />
         {finding.source === "advocate" && <AddedByLabel />}
         {tag && <ScopeTagLabel tag={tag} />}
+        <UnverifiedRuleBadge finding={finding} />
       </span>
 
       <span

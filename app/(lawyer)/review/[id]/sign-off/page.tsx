@@ -1,5 +1,6 @@
 "use client";
 
+import { noFindingsText } from "@/lib/demo/copy";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -106,7 +107,7 @@ function RecordList({ doc }: { doc: ContractDocument }) {
     [
       "Findings",
       r.findings === 0
-        ? "The first pass raised none"
+        ? noFindingsText("The first pass raised none")
         : `${r.settled} of ${plural(r.findings, "finding", "findings")} settled${r.withNote > 0 ? ` · ${r.withNote} with a recorded note` : ""}`,
     ],
     [

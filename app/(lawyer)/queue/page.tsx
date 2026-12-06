@@ -1,5 +1,7 @@
 "use client";
 
+import { UnverifiedRuleBadge } from "@/components/domain/unverified-rule-badge";
+import { noFindingsText } from "@/lib/demo/copy";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -761,6 +763,9 @@ function UpNext({
               <p className="mt-2 line-clamp-3 text-meta text-ink">
                 {finding.description}
               </p>
+              <p className="mt-2 empty:hidden">
+                <UnverifiedRuleBadge finding={finding} />
+              </p>
               <p className="mt-auto truncate pt-3 text-meta text-muted-fg">
                 {finding.source === "advocate"
                   ? "Added by advocate"
@@ -771,8 +776,7 @@ function UpNext({
         </ul>
       ) : (
         <p className="rounded-card bg-paper p-4 text-meta text-muted-fg">
-          The first pass raised no findings. The review is a read of the text
-          and the sign-off.
+          {noFindingsText("The first pass raised no findings. The review is a read of the text and the sign-off.")}
         </p>
       )}
 
