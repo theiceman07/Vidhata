@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listClientDocuments } from "@/lib/api/client/documents";
+import { backendDataEnabled } from "@/lib/api/source";
 import { MOCK_CLIENT_ORG, MOCK_CLIENT_PERSON } from "@/lib/mock/client.mock";
 import { greetingName, useIdentityName } from "@/lib/auth/identity";
 import { findingsNote } from "@/lib/screeningNote";
@@ -221,7 +222,7 @@ export default function DocumentsPage() {
           </div>
         )}
 
-        {docs.length > 0 && <YourRecord docs={docs} />}
+        {docs.length > 0 && <YourRecord docs={docs} findingsKnown={!backendDataEnabled()} />}
       </div>
     </div>
   );
@@ -262,7 +263,7 @@ function EmptyGroup({
  * Everything Vidhataa has done for this organisation, counted from the
  * documents themselves. Nothing here is estimated.
  */
-function YourRecord({ docs }: { docs: ClientDocumentSummary[] }) {
+function YourRecord({ docs, findingsKnown }: { docs: ClientDocumentSummary[]; findingsKnown: boolean }) {
   const screened = docs.filter((d) => d.status !== "draft" && d.status !== "analysing");
   // What the first passes raised. Findings an advocate added are not counted:
   // before sign-off they reach the client only through a request.
@@ -276,7 +277,7 @@ function YourRecord({ docs }: { docs: ClientDocumentSummary[] }) {
     new Set(signedOff.map((d) => d.signOff?.advocate).filter((n): n is string => Boolean(n))),
   );
 
-  const figures: { label: string; value: number; note: string; dot: string }[] = [
+  const figures: { label: string; value: number | null; note: string; dot: string }[] = [
     {
       label: "Documents",
       dot: "bg-brand",
@@ -286,8 +287,9 @@ function YourRecord({ docs }: { docs: ClientDocumentSummary[] }) {
     {
       label: "Findings raised",
       dot: "bg-blocked",
-      value: findings,
-      note: findingsNote(screened.length),
+      // The backend's list carries no finding counts, so a sum there would be a false 0.
+      value: findingsKnown ? findings : null,
+      note: findingsKnown ? findingsNote(screened.length) : "Not recorded in this list",
     },
     {
       label: "Signed off",
@@ -334,7 +336,7 @@ function YourRecord({ docs }: { docs: ClientDocumentSummary[] }) {
             {figure.label}
           </p>
           <div>
-            <p className="font-display text-h1 tabular-nums text-ink">{figure.value}</p>
+            <p className="font-display text-h1 tabular-nums text-ink">{figure.value ?? "–"}</p>
             <p className="mt-1 truncate text-meta text-muted-fg">{figure.note}</p>
           </div>
         </div>
@@ -412,7 +414,7 @@ function DocumentRow({ doc, move }: { doc: ClientDocumentSummary; move: Move | n
       </div>
 
       <div className="rounded-control bg-sand px-5 py-4 xl:col-span-2 2xl:col-span-1">
-        <LifecycleStepper doc={doc} />
+        <LifecycleStepper doc={doc} findingsKnown={!backendDataEnabled()} />
       </div>
 
       <div className="relative z-10 xl:col-start-2 xl:row-start-1 xl:justify-self-end 2xl:col-start-auto 2xl:row-start-auto">

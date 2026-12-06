@@ -38,7 +38,7 @@ function day(iso: string | null): string | null {
   return iso ? format(new Date(iso), "d MMM yyyy") : null;
 }
 
-export function lifecycle(doc: LifecycleSource): Stage[] {
+export function lifecycle(doc: LifecycleSource, findingsKnown = true): Stage[] {
   const s = doc.status;
   const { done, total } = doc.checklist;
   const findings = doc.findingCount;
@@ -54,7 +54,9 @@ export function lifecycle(doc: LifecycleSource): Stage[] {
           ? "First pass running"
           : s === "awaiting_payment"
             ? "Screened · the fee is not yet paid"
-            : `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`,
+            : findingsKnown
+              ? `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`
+              : "First pass done",
   };
 
   const review: Stage = {
@@ -250,11 +252,14 @@ const FILL_HEIGHT: Record<Fill, string> = { none: "h-0", half: "h-1/2", full: "h
 export function LifecycleStepper({
   doc,
   className,
+  findingsKnown = true,
 }: {
   doc: LifecycleSource;
   className?: string;
+  /** False where the list carries no finding counts: the count is then not stated, not shown as 0. */
+  findingsKnown?: boolean;
 }) {
-  const stages = lifecycle(doc);
+  const stages = lifecycle(doc, findingsKnown);
   const { done, total } = doc.checklist;
   const left = total - done;
   const summary =
