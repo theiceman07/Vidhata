@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Icon } from "@/components/shared/icon";
 import { agentAvailable } from "@/lib/chatAccess";
+import { chatSurfaceEnabled } from "@/lib/api/source";
 import { documentIdentity } from "@/lib/documentTitle";
 import { StateLabel } from "@/components/document/state-label";
 import { PageHeader } from "@/components/shared/page-header";
@@ -43,7 +44,7 @@ type LoadState = "loading" | "error" | "loaded";
  * explains the settled document and never advises, and there is nothing for it
  * to read until the advocate's sign-off is on record.
  */
-export default function ChatPage() {
+function ChatPageOpen() {
   const params = useParams<{ id: string }>();
   const [doc, setDoc] = useState<ClientDocument | null>(null);
   const [summary, setSummary] = useState<SettledSummary | null>(null);
@@ -309,4 +310,26 @@ export default function ChatPage() {
       </div>
     </div>
   );
+}
+
+/**
+ * The chat page exists only when NEXT_PUBLIC_VIDHATA_CHAT=1. Without it the page says so and loads nothing,
+ * so no question can reach the backend's keyword stub.
+ */
+export default function ChatPage() {
+  const params = useParams<{ id: string }>();
+  if (!chatSurfaceEnabled()) {
+    return (
+      <div className="w-full">
+        <PageHeader
+          title="Ask about this document"
+          back={{ fallbackHref: `/documents/${params.id}`, label: "Document" }}
+        />
+        <p className="border-l-2 border-line pl-4 text-body text-ink">
+          Questions about this document are not open yet.
+        </p>
+      </div>
+    );
+  }
+  return <ChatPageOpen />;
 }

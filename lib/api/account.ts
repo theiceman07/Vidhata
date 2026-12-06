@@ -13,7 +13,10 @@ import { refuseInBackendMode } from "./unavailable";
  * for this browser tab with the rest of the preview's data.
  */
 const accounts = new Map<string, Account>(restored("account"));
-register("account", () => [...accounts]);
+register("account", () => [...accounts], (entries) => {
+  accounts.clear();
+  for (const [key, value] of entries) accounts.set(key, value);
+});
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

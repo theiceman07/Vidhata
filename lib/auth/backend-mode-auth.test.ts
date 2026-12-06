@@ -1,18 +1,36 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mockCredentialsAccepted } from "./mock-credentials";
 import { identityName } from "./identity";
 
 afterEach(() => vi.unstubAllEnvs());
 
+/** The pair is decided when the module is evaluated, as a build decides it, so each case loads afresh. */
+async function load(env: { preview?: string; data?: string }) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_VIDHATA_PREVIEW_MODE", env.preview ?? "");
+  vi.stubEnv("NEXT_PUBLIC_VIDHATA_DATA", env.data ?? "");
+  const { MOCK_PREVIEW_CREDENTIALS: pair } = await import("@/lib/mock/auth.mock");
+  const { mockCredentialsAccepted } = await import("./mock-credentials");
+  return { pair, mockCredentialsAccepted };
+}
+
 describe("mock credentials", () => {
-  it("accepts the sample credentials when no backend is set (today's mock site)", () => {
-    expect(mockCredentialsAccepted("admin", "admin")).toBe(true);
-    expect(mockCredentialsAccepted("admin", "wrong")).toBe(false);
+  it("accepts the sample credentials in preview mode with the mock data", async () => {
+    const { pair, mockCredentialsAccepted } = await load({ preview: "1" });
+    expect(pair).not.toBeNull();
+    expect(mockCredentialsAccepted(pair!.username, pair!.password)).toBe(true);
+    expect(mockCredentialsAccepted(pair!.username, `${pair!.password}x`)).toBe(false);
   });
 
-  it("rejects admin/admin when the real backend is on, so the mock check is skipped", () => {
-    vi.stubEnv("NEXT_PUBLIC_VIDHATA_DATA", "backend");
-    expect(mockCredentialsAccepted("admin", "admin")).toBe(false);
+  it.each([undefined, "0", "true"])("holds no pair when the preview flag is %s", async (preview) => {
+    const sample = (await load({ preview: "1" })).pair!;
+    const { pair, mockCredentialsAccepted } = await load({ preview });
+    expect(pair).toBeNull();
+    expect(mockCredentialsAccepted(sample.username, sample.password)).toBe(false);
+  });
+
+  it("rejects the sample credentials when the real backend is on, preview flag or not", async () => {
+    const { pair, mockCredentialsAccepted } = await load({ preview: "1", data: "backend" });
+    expect(mockCredentialsAccepted(pair!.username, pair!.password)).toBe(false);
   });
 });
 
