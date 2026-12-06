@@ -4,7 +4,7 @@ const getSession = vi.fn();
 vi.mock("@/lib/auth/supabaseClient", () => ({ getSupabaseClient: () => ({ auth: { getSession } }) }));
 
 import { ApiError } from "@/lib/api/backend";
-import { requestDraftLive } from "@/lib/api/drafting";
+import { HELD_DRAFT_TEXT, requestDraftLive } from "@/lib/api/drafting";
 
 // Written from backend documents/visibility.py client_draft (5100592). Not a captured reply.
 const HELD = {
@@ -19,6 +19,10 @@ const call = (body: unknown) =>
 
 describe("the client's draft reply before sign-off", () => {
   beforeEach(() => getSession.mockResolvedValue({ data: { session: { access_token: "tok", user: { id: "u" } } } }));
+
+  it("uses the backend's sentence in the fallback too", () => {
+    expect(HELD_DRAFT_TEXT).toBe(HELD.withheld);
+  });
 
   it("is read as held, with the server's line and the open questions", async () => {
     const out = await call(HELD);

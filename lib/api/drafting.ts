@@ -102,6 +102,9 @@ const DraftResultSchema = z
   })
   .passthrough();
 
+/** The backend's own sentence for a held draft (documents/visibility.py). Shown only if an ok reply ever reaches a client; a real held reply shows the server's `withheld` itself. */
+export const HELD_DRAFT_TEXT = "The draft is with the advocate. You can read it once it is signed off.";
+
 /** The client's reply before sign-off. Any draft wording in it makes it not this shape. */
 const HeldDraftSchema = z.object({
   draft_label: z.string(),

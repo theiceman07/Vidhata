@@ -6,7 +6,7 @@ import { DocumentTitle } from "@/components/shared/document-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { requestDraft } from "@/lib/api/drafting";
+import { HELD_DRAFT_TEXT, requestDraft } from "@/lib/api/drafting";
 import {
   partyRolesFor,
   asksMutual,
@@ -145,8 +145,7 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
 export function DraftHeld() {
   return (
     <section role="status" data-testid="draft-held" className="w-full rounded-card bg-surface p-6">
-      <h2 className="font-display text-h3 text-ink">Draft for Advocate Settlement</h2>
-      <p className="mt-2 text-body text-ink">The draft is not shown here. You read the document after an advocate signs it off.</p>
+      <h2 className="font-display text-h3 text-ink">{HELD_DRAFT_TEXT}</h2>
     </section>
   );
 }
