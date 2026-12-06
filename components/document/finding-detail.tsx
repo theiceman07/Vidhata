@@ -154,6 +154,10 @@ export function FindingDetail({
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <SeverityMark severity={finding.severity} />
+            {/* The figure is the pipeline's own until an advocate decides the finding: said, not hidden. */}
+            {role === "advocate" && finding.source === "pipeline" && finding.disposition === "pending" && !finding.decidedBy && (
+              <span className="text-meta text-muted-fg">Not yet rated</span>
+            )}
             <StateLabel state={state} />
             {finding.source === "advocate" && <AddedByLabel />}
             {tag && <ScopeTagLabel tag={tag} />}
