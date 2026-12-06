@@ -36,7 +36,7 @@ export function Accountability() {
     "First pass completed",
     cited > 0
       ? `${cited} ${cited === 1 ? "finding" : "findings"} cited to a source`
-      : "Every finding cited to a source",
+      : "Findings cited to their sources",
     settledFindings > 0
       ? `${settledFindings} ${settledFindings === 1 ? "finding" : "findings"} settled`
       : "No findings left open",
@@ -53,18 +53,16 @@ export function Accountability() {
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:items-center">
         <div>
           <h2 className="max-w-3xl font-display text-display text-paper">
-            A named advocate stands behind the result.
+            On paid plans, vetted by a legal expert.
           </h2>
           <p className="mt-8 max-w-lg text-lead text-paper/85">
-            Not a disclaimer, and not a panel of reviewers in the abstract. One
-            empanelled advocate adjudicates every finding on your document and
-            signs it. Their name and Bar enrolment number stay on the record.
+            Not a disclaimer. On paid plans, your draft is vetted by
+            a legal expert before it is released to you.
           </p>
           <p className="mt-5 max-w-lg text-body text-paper/60">
-            No reviewed document reaches you without that sign-off. A finding
-            whose source could not be verified blocks it outright. Freemium
-            drafts are not reviewed: they are marked as such, on the page and
-            in the file.
+            No reviewed document reaches you before the legal expert has signed
+            it off. A finding whose source could not be verified is marked as
+            unverified.
           </p>
         </div>
 

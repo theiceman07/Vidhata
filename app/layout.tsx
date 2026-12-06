@@ -19,11 +19,11 @@ export const metadata: Metadata = {
     template: "%s · Vidhataa",
   },
   description:
-    "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
+    "AI-drafted contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified. On paid plans, your draft is vetted by a legal expert before it is released to you.",
   openGraph: {
     title: "Vidhataa · AI drafts. Advocates decide.",
     description:
-      "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
+      "AI-drafted contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified. On paid plans, your draft is vetted by a legal expert before it is released to you.",
     siteName: "Vidhataa",
     type: "website",
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Vidhataa · AI drafts. Advocates decide.",
     description:
-      "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
+      "AI-drafted contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified. On paid plans, your draft is vetted by a legal expert before it is released to you.",
   },
 };
 
