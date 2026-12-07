@@ -4,6 +4,6 @@ export const alt = "Vidhataa. Draft and review contracts for Indian startups and
 export const size = SOCIAL_CARD_SIZE;
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
   return socialCard();
 }
