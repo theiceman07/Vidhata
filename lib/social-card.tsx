@@ -39,7 +39,7 @@ export function socialCard() {
             Draft and review contracts.
           </div>
           <div style={{ marginTop: 32, fontSize: 34, color: hexOf("text-secondary", "dark"), display: "flex" }}>
-            For Indian startups and MSMEs. Each finding names its source.
+            For Indian startups and MSMEs.
           </div>
         </div>
         <div style={{ height: 6, width: 160, background: hexOf("tile-inverse", "dark"), borderRadius: 3, display: "flex" }} />

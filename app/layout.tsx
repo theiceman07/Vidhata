@@ -15,15 +15,15 @@ import { hexOf } from "@/lib/palette";
 export const metadata: Metadata = {
   metadataBase: new URL("https://vidhata-pi.vercel.app"),
   title: {
-    default: "Vidhataa · AI drafts. Advocates decide.",
+    default: "Vidhataa · Contracts for Indian startups",
     template: "%s · Vidhataa",
   },
   description:
-    "Draft and review contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified.",
+    "Draft and review contracts for Indian startups and MSMEs.",
   openGraph: {
     title: "Vidhataa · Contracts for Indian startups",
     description:
-      "Draft and review contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified.",
+      "Draft and review contracts for Indian startups and MSMEs.",
     siteName: "Vidhataa",
     type: "website",
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Vidhataa · Contracts for Indian startups",
     description:
-      "Draft and review contracts for Indian startups and MSMEs. Each finding names the source it rests on, or is marked unverified.",
+      "Draft and review contracts for Indian startups and MSMEs.",
   },
 };
 
