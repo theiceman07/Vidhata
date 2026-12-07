@@ -1166,7 +1166,7 @@ git commit -m "Rebuild the landing page: marquee hero and living document"
 
 - [ ] **Step 1: Rename the advocate login route**
 
-`/lawyer-login` becomes `/advocate-login`; the old path redirects. The existing admin/admin demo gating and its copy are preserved. Update `app/sitemap.ts`.
+`/lawyer-login` becomes `/advocate-login`; the old path redirects. The existing demo sign-in gating and its copy are preserved. Update `app/sitemap.ts`.
 
 - [ ] **Step 2: Retoken the auth screens**
 

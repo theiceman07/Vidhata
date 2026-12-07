@@ -241,7 +241,7 @@ Reality:
 | Org membership | A `startup_user` with no `org_id` cannot create documents (400) and sees an empty list. **No route or flow sets `org_id`.** Lawyers must have `org_id` null (DB check). | The invite and onboarding flows are mocks. BE change plus Decision: how a first user gets an organisation and how a lawyer's role is granted. |
 | CORS | `allow_origins = [FRONTEND_ORIGIN]` (default `http://localhost:3000`), all methods and headers, no credentials. Bearer works. | The deployed origin must be set in `FRONTEND_ORIGIN`. Only one origin is allowed. |
 | Errors | 401 with `WWW-Authenticate: Bearer` for missing or invalid token. 403 for wrong role. 404 hides other tenants' documents. | `kindOfStatus` maps statuses to fixed copy. `readDetail` keeps `detail` only when it is a string, so 422 validation lists are dropped from the debug text (harmless). |
-| Login UI | Real Supabase sign-in (email and password, or magic link). | `app/(public)/login` and `advocate-login` are gated by `NEXT_PUBLIC_VIDHATA_PREVIEW_MODE` and sign in with `admin/admin`. The session is a `localStorage` role flag and is presentation only (`docs/api-contract.md` section 9). |
+| Login UI | Real Supabase sign-in (email and password, or magic link). | `app/(public)/login` and `advocate-login` are gated by `NEXT_PUBLIC_VIDHATA_PREVIEW_MODE` and sign in with the preview sign-in pair (`lib/mock/auth.mock.ts`). The session is a `localStorage` role flag and is presentation only (`docs/api-contract.md` section 9). |
 
 ---
 
