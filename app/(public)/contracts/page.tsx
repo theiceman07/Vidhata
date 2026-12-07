@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata({
   title: "Agreements",
   description:
-    "The agreement types Vidhataa drafts today for Indian startups and MSMEs, and the ones coming next, each screened against Indian statute and signed off by an advocate.",
+    "The agreement types Vidhataa drafts today for Indian startups and MSMEs, and the ones coming next, each screened against Indian statute.",
   path: "/contracts",
 });
 

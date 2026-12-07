@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description:
-    "Vidhataa pricing: four plans, one fixed price per contract, for AI-drafted agreements reviewed and signed off by a named Indian advocate.",
+    "Vidhataa pricing: four plans, one fixed price per contract, to draft and review agreements for Indian startups and MSMEs.",
   path: "/pricing",
 });
 
