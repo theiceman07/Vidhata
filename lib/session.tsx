@@ -13,8 +13,7 @@ import {
   serialiseSession,
   type StoredRole,
 } from "@/lib/session-expiry";
-import { backendDataEnabled } from "@/lib/api/source";
-import { signOut as signOutOfBackend } from "@/lib/api/auth";
+import { endSession } from "@/lib/session-end";
 
 export type SessionRole = StoredRole | null;
 
@@ -71,6 +70,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setRoleState(null);
     setStartedAt(null);
     setExpiredRole(whose);
+    endSession();
   }, []);
 
   useEffect(() => {
@@ -116,8 +116,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // leaves no screen behind saying the session ended.
   const signOut = useCallback(() => {
     setRole(null);
-    // Also end the real Supabase session; a failure there must not keep the person signed in here.
-    if (backendDataEnabled()) void signOutOfBackend().catch(() => {});
+    endSession();
   }, [setRole]);
 
   // Children always render. This provider used to hold the whole app
