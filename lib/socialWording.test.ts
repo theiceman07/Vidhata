@@ -22,7 +22,7 @@ describe("copy that outside services keep", () => {
 
   it("states the Freemium warning in full", () => {
     expect(read("lib/config/plans.ts")).toContain(
-      "No advocate reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
+      "No legal expert reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
     );
   });
 });

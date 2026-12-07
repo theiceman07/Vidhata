@@ -43,7 +43,7 @@ export function BrandLoader({
           ))}
         </span>
         <span className="loader-rule mt-3 block h-[2px] w-full rounded-full bg-accent" />
-        <span className="mt-4 text-label text-muted-fg">AI drafts. Advocates decide.</span>
+        <span className="mt-4 text-label text-muted-fg">AI drafts. Legal experts decide.</span>
       </div>
     </div>
   );

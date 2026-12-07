@@ -55,7 +55,7 @@ export function SiteFooter() {
         <div className="grid gap-x-10 gap-y-14 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div className="sm:col-span-3 lg:col-span-1">
             <p className="max-w-xl font-display text-h1 text-paper">
-              No document reaches a client without a legal expert&rsquo;s sign-off.
+              On paid plans, no document reaches a client without a legal expert&rsquo;s sign-off.
             </p>
             <p className="mt-5 max-w-sm text-meta text-paper/70">
               Contracts for Indian startups and MSMEs, drafted from a
