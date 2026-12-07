@@ -17,15 +17,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "Vidhataa · AI-drafted, advocate-verified contracts for India",
+    default: "Vidhataa · Contracts for Indian startups",
     template: "%s · Vidhataa",
   },
   description:
-    "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+    "Draft and review contracts for Indian startups and MSMEs.",
   openGraph: {
-    title: "Vidhataa · AI-drafted, advocate-verified contracts for India",
+    title: "Vidhataa · Contracts for Indian startups",
     description:
-      "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+      "Draft and review contracts for Indian startups and MSMEs.",
     siteName: SITE_NAME,
     url: SITE_URL,
     locale: "en_IN",
@@ -35,9 +35,9 @@ export const metadata: Metadata = {
   // app/twitter-image.tsx.
   twitter: {
     card: "summary_large_image",
-    title: "Vidhataa · AI-drafted, advocate-verified contracts for India",
+    title: "Vidhataa · Contracts for Indian startups",
     description:
-      "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+      "Draft and review contracts for Indian startups and MSMEs.",
   },
 };
 
