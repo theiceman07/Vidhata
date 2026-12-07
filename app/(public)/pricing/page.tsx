@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Four plans, one fixed price per contract, for AI-drafted, advocate-reviewed contracts.",
+    "Four plans, one fixed price per contract, for AI-drafted contracts.",
 };
 
 /**

@@ -40,7 +40,7 @@ const MENUS = [
       { href: "/#how", label: "How it works", note: "Four steps, brief to signature" },
       { href: "/#arc", label: "Findings in the margin", note: "One clause through review" },
       { href: "/#india", label: "India checks", note: "Screened against Indian statute" },
-      { href: "/#advocates", label: "Advocate sign-off", note: "A named advocate on the record" },
+      { href: "/#advocates", label: "Legal expert sign-off", note: "On paid plans, vetted by a legal expert" },
     ],
   },
 ] as const;

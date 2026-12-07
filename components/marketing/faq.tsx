@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 const FAQS = [
   {
-    question: "Is this a marketplace that ranks advocates?",
+    question: "Is this a marketplace that ranks legal experts?",
     answer:
-      "No. Vidhataa is a technology provider to advocate-owned professional entities. We don't rank or market individual advocates.",
+      "No. Vidhataa is a technology provider to advocate-owned professional entities. We don't rank or market individual legal experts.",
   },
   {
     question: "What kinds of contracts does Vidhataa handle?",
@@ -20,17 +20,17 @@ const FAQS = [
   {
     question: "What happens if a citation can't be verified?",
     answer:
-      "It's held back, not guessed at. The citation gate, the fifth layer of the pipeline, stops it, and it goes to your advocate for judgment. It never reaches you disguised as settled.",
+      "It is marked as unverified, not guessed at. On paid plans it goes to the legal expert for judgment. It is never presented as settled.",
   },
   {
     question: "Is a Freemium draft safe to sign?",
     answer:
-      "No, and we would rather say so. Freemium gives you the draft and the findings so you can see what the screen catches and negotiate from something real. An advocate has not read it. Every paid plan includes an advocate settling each finding and signing off under their Bar enrolment. That sign-off is the legal act, and Freemium does not have it.",
+      "No, and we would rather say so. Freemium gives you the AI draft and its findings so you can see what the screen catches and negotiate from something real. No legal expert has read it. Paid plans add a legal expert's review before the draft is released to you.",
   },
   {
     question: "Which plan do I need?",
     answer:
-      "The one that lists your agreement. Each plan covers a set of agreement types at one fixed price per contract, so you know the price before you start. Freemium includes AI drafting and a basic review with no advocate; every other plan includes an advocate's review.",
+      "The one that lists your agreement. Each plan covers a set of agreement types at one fixed price per contract, so you know the price before you start.",
   },
 ];
 

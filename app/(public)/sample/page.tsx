@@ -19,7 +19,7 @@ import type { ExecutionStep } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Sample document",
   description:
-    "A settled document as a client receives it: the text, each finding with its source, the advocate's sign-off and the execution checklist. Fictional parties, read-only.",
+    "A settled document as a client receives it: the text, each finding with its source, the legal expert's sign-off and the execution checklist. Fictional parties, read-only.",
 };
 
 /**
@@ -106,7 +106,7 @@ export default function SamplePage() {
         <PageOpening
           label="Sample document"
           title={doc.title}
-          lead="This is a settled document as a client receives it. The parties and the advocate are fictional, and nothing on this page can be changed."
+          lead="This is a settled document as a client receives it. The parties and the legal expert are fictional, and nothing on this page can be changed."
         >
           <dl className="grid gap-x-8 gap-y-6 rounded-card border border-line bg-paper p-8 text-body sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -137,7 +137,7 @@ export default function SamplePage() {
         <section className="tile-grain w-full bg-parchment">
           <div className="site-wrap py-24 md:py-32">
             <SectionHead title="The text and its findings">
-              The settled text is on the left. A clause an advocate raised a finding on is ruled
+              The settled text is on the left. A clause a legal expert raised a finding on is ruled
               in the margin and carries its finding number; the findings stay in view on the
               right, each with the source it rests on.
             </SectionHead>
@@ -226,14 +226,14 @@ export default function SamplePage() {
 
         <section className="site-wrap py-24 md:py-32">
           <SectionHead title="The sign-off">
-            Nothing reaches a client without a recorded advocate sign-off. The record is kept with
+            Nothing reaches a client without a recorded legal expert sign-off. The record is kept with
             the document.
           </SectionHead>
           {doc.advocate && doc.settledAt && (
             <dl className="mt-16 grid gap-6 rounded-card bg-parchment p-8 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <dt className="text-meta font-medium text-muted-fg">Signed off by</dt>
-                <dd className="mt-1 font-display text-h2 text-ink">{doc.advocate.name}, advocate</dd>
+                <dd className="mt-1 font-display text-h2 text-ink">{doc.advocate.name}, legal expert</dd>
               </div>
               <div>
                 <dt className="text-meta font-medium text-muted-fg">Bar enrolment</dt>
@@ -251,7 +251,7 @@ export default function SamplePage() {
               <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-meta text-muted-fg">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden className="h-2 w-2 rounded-full border border-accent bg-accent" />
-                  A decision by the advocate
+                  A decision by the legal expert
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden className="h-2 w-2 rounded-full border border-muted-fg bg-paper" />
@@ -269,7 +269,7 @@ export default function SamplePage() {
           <div className="site-wrap py-24 md:py-32">
             <SectionHead title="The execution checklist">
               What remains before a settled document takes effect. The entries below are a sample:
-              on a real document the checklist states no stamp-duty figure, and your advocate
+              on a real document the checklist states no stamp-duty figure, and your legal expert
               confirms the amount for the state you sign in.
             </SectionHead>
             <ol className="mt-16 grid gap-5 md:grid-cols-3">

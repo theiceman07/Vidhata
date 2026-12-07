@@ -46,7 +46,7 @@ const ADVOCATE = getMockDocumentById("doc-nda-settled")?.advocate;
 const STAGES = [
   { n: "01", label: "Document", caption: "As drafted" },
   { n: "02", label: "AI interpretation", caption: "Finding raised" },
-  { n: "03", label: "Human review", caption: "Advocate revises" },
+  { n: "03", label: "Human review", caption: "Legal expert revises" },
   { n: "04", label: "Trusted release", caption: "Settled" },
 ] as const;
 
@@ -220,9 +220,9 @@ function Sheet({ stage, reduced }: { stage: number; reduced: boolean }) {
               <Note key="note" reduced={reduced}>
                 <div className="border-l-2 border-accent pl-3">
                   <p className="text-label text-muted-fg">
-                    Advocate note
+                    Legal expert note
                     <span aria-hidden className="mx-1.5 text-muted-fg">·</span>
-                    {ADVOCATE?.name ?? "Advocate"}
+                    {ADVOCATE?.name ?? "Legal expert"}
                   </p>
                   <p className="mt-1 text-meta text-ink">{FINDING.remedySuggested}</p>
                 </div>
@@ -240,13 +240,13 @@ function Sheet({ stage, reduced }: { stage: number; reduced: boolean }) {
             <>
               Signed off by{" "}
               <span className="font-display text-meta text-ink">
-                {ADVOCATE?.name ?? "Advocate"}
+                {ADVOCATE?.name ?? "Legal expert"}
               </span>
             </>
           ) : stage === 2 ? (
-            "With the advocate"
+            "With the legal expert"
           ) : flagged ? (
-            "Awaiting an advocate"
+            "Awaiting a legal expert"
           ) : (
             "First pass running"
           )}
@@ -340,8 +340,8 @@ function Header() {
       <p className="max-w-xl text-lead text-muted-fg">
         Not a tile in a dashboard. Every concern the first pass raises
         stays attached to the words that caused it, carries the source it
-        rests on, and is settled by a named advocate before anything
-        reaches you.
+        rests on. On paid plans, your draft is vetted by a legal expert
+        before it is released to you.
       </p>
     </div>
   );

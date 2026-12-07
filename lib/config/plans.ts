@@ -43,7 +43,7 @@ export const PLANS: Plan[] = [
     per: "per month, 1 contract",
     summary: "One contract a month. You get the AI draft and every finding the screen raises, immediately.",
     warning:
-      "No advocate reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
+      "No legal expert reviews or signs off a Freemium draft. It is a starting point to negotiate from, not a document to sign.",
     includes: ["AI drafting", "Basic review"],
     advocateReview: false,
     agreements: ["NDA", "Letter of Intent", "Offer Letter", "Consultancy Agreement", "Basic Service Agreement"],
@@ -54,7 +54,7 @@ export const PLANS: Plan[] = [
     label: "Standard",
     amount: 2499,
     per: "per contract",
-    includes: ["AI drafting", "Indian-law checks", "Advocate review"],
+    includes: ["AI drafting", "Indian-law checks", "Legal expert review"],
     advocateReview: true,
     agreements: [
       "NDA",
@@ -72,7 +72,7 @@ export const PLANS: Plan[] = [
     label: "Business",
     amount: 4000,
     per: "per contract",
-    includes: ["Advanced customisation", "Indian-law checks", "Advocate review"],
+    includes: ["Advanced customisation", "Indian-law checks", "Legal expert review"],
     advocateReview: true,
     agreements: [
       "MSA",
@@ -90,7 +90,7 @@ export const PLANS: Plan[] = [
     label: "Premium",
     amount: 6000,
     per: "per contract",
-    includes: ["Complex drafting", "Detailed legal analysis", "Advocate review"],
+    includes: ["Complex drafting", "Detailed legal analysis", "Legal expert review"],
     advocateReview: true,
     agreements: [
       "Founders' Agreement",
