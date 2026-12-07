@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 const FAQS = [
   {
-    question: "Is this a marketplace that ranks advocates?",
+    question: "Is this a marketplace that ranks legal experts?",
     answer:
-      "No. Vidhataa is a technology provider to advocate-owned professional entities. We don't rank or market individual advocates.",
+      "No. Vidhataa is a technology provider to advocate-owned professional entities. We don't rank or market individual legal experts.",
   },
   {
     question: "What kinds of contracts does Vidhataa handle?",

@@ -22,10 +22,10 @@ const GROUPS = [
     ],
   },
   {
-    label: "Advocates",
+    label: "Legal experts",
     links: [
       { href: "/#advocates", label: "Empanelment" },
-      { href: "/advocate-login", label: "Advocate login" },
+      { href: "/advocate-login", label: "Legal expert login" },
     ],
   },
   {
@@ -55,12 +55,12 @@ export function SiteFooter() {
         <div className="grid gap-x-10 gap-y-14 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div className="sm:col-span-3 lg:col-span-1">
             <p className="max-w-xl font-display text-h1 text-paper">
-              No document reaches a client without an advocate&rsquo;s sign-off.
+              No document reaches a client without a legal expert&rsquo;s sign-off.
             </p>
             <p className="mt-5 max-w-sm text-meta text-paper/70">
               Contracts for Indian startups and MSMEs, drafted from a
               curated clause corpus, checked against Indian statute and
-              signed off by an empanelled advocate.
+              signed off by an empanelled legal expert.
             </p>
           </div>
 

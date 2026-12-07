@@ -84,7 +84,7 @@ export function Accountability() {
 
           <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line px-7 py-6">
             <div>
-              <p className="text-meta text-muted-fg">Advocate</p>
+              <p className="text-meta text-muted-fg">Legal expert</p>
               <p className="mt-1 font-display text-h3 text-ink">
                 {DOC.advocate.name}
               </p>

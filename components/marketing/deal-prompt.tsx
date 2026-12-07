@@ -38,7 +38,7 @@ export function DealPrompt({
   className,
   destination,
   placeholder = "Describe the deal: who it is with, what it covers, where it will be signed",
-  note = "An advocate signs off before anything reaches you",
+  note = "A legal expert signs off before anything reaches you",
   restore = false,
   autoFocus = false,
   compact = false,
