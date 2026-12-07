@@ -20,7 +20,7 @@ import type { ExecutionStep } from "@/lib/types";
 export const metadata: Metadata = pageMetadata({
   title: "Sample document",
   description:
-    "A settled Vidhataa document as a client receives it: the contract text, each finding with its source and the execution checklist.",
+    "A settled Vidhataa document as a client receives it: the contract text, the findings raised on it and the execution checklist.",
   path: "/sample",
 });
 
