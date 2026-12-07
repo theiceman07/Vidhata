@@ -7,33 +7,37 @@ import { Toaster } from "@/components/ui/sonner";
 import { ConsentBanner } from "@/components/shared/consent-banner";
 import { MATERIAL_SYMBOLS_HREF } from "@/components/shared/icon";
 import { hexOf } from "@/lib/palette";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 // QA 4.1: every route used to share one <title>/description with no
 // robots.txt or sitemap.xml. metadataBase + a title template let each
 // route (app/(public)/*) set its own unique metadata below; see
 // app/robots.ts and app/sitemap.ts for the crawler files.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vidhata-pi.vercel.app"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Vidhataa · AI drafts. Advocates decide.",
+    default: "Vidhataa · AI-drafted, advocate-verified contracts for India",
     template: "%s · Vidhataa",
   },
   description:
-    "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
+    "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
   openGraph: {
-    title: "Vidhataa · AI drafts. Advocates decide.",
+    title: "Vidhataa · AI-drafted, advocate-verified contracts for India",
     description:
-      "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
-    siteName: "Vidhataa",
+      "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    locale: "en_IN",
     type: "website",
   },
   // The card image itself comes from app/opengraph-image.tsx and
   // app/twitter-image.tsx.
   twitter: {
     card: "summary_large_image",
-    title: "Vidhataa · AI drafts. Advocates decide.",
+    title: "Vidhataa · AI-drafted, advocate-verified contracts for India",
     description:
-      "AI-drafted, advocate-settled contracts for Indian startups and MSMEs. Every finding carries its source and a named advocate signs off.",
+      "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
   },
 };
 

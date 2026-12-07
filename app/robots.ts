@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 // QA 4.1: /robots.txt used to 404. Portal routes carry client/advocate
 // data behind a (non-existent) auth layer — Disallow them regardless, so
@@ -11,13 +12,13 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/documents",
         "/new",
-        "/documents",
         "/queue",
         "/profile",
         "/review",
         "/dev",
       ],
     },
-    sitemap: "https://vidhata-pi.vercel.app/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }
