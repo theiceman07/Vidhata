@@ -1157,7 +1157,7 @@ function QueueRow({
         role="cell"
         className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:col-span-1"
       >
-        <StateLabel state={doc.status} />
+        <StateLabel state={doc.status} forAdvocate />
         {holder && (
           <span
             className={cn(

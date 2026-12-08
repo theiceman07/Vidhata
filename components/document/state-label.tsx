@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { DocumentStatus } from "@/lib/types";
 import type { FindingState } from "@/lib/findings";
 import { Icon, type IconName } from "@/components/shared/icon";
-import { DOCUMENT_TONE, FINDING_TONE, TONE, type Tone } from "@/lib/tone";
+import { ADVOCATE_DOCUMENT_TEXT, DOCUMENT_TONE, FINDING_TONE, TONE, type Tone } from "@/lib/tone";
 
 /**
  * A workflow state: a tinted chip, an icon and the words.
@@ -23,7 +23,8 @@ function read(state: LabelState) {
     : FINDING_TONE[state as FindingState];
 }
 
-export function stateText(state: LabelState): string {
+export function stateText(state: LabelState, forAdvocate = false): string {
+  if (forAdvocate && state in ADVOCATE_DOCUMENT_TEXT) return ADVOCATE_DOCUMENT_TEXT[state as DocumentStatus] as string;
   return read(state).text;
 }
 
@@ -59,9 +60,12 @@ export function Chip({
 export function StateLabel({
   state,
   variant = "tinted",
+  forAdvocate = false,
   className,
 }: {
   state: LabelState;
+  /** An advocate's own screens: a document in review reads "Advocate review", not the client's "Under review". */
+  forAdvocate?: boolean;
   /**
    * Solid is reserved for the one authoritative moment on a screen,
    * in practice sign-off. Everywhere else the tinted chip keeps colour quiet
@@ -70,10 +74,10 @@ export function StateLabel({
   variant?: "tinted" | "solid";
   className?: string;
 }) {
-  const { text, tone, icon } = read(state);
+  const { tone, icon } = read(state);
   return (
     <Chip tone={tone} icon={icon} variant={variant} className={className}>
-      {text}
+      {stateText(state, forAdvocate)}
     </Chip>
   );
 }

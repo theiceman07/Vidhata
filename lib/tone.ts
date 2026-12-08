@@ -110,6 +110,14 @@ export const DOCUMENT_TONE: Record<DocumentStatus, StateTone> = {
 };
 
 /**
+ * An advocate keeps their own word for a document in review. A client reads "Under review" (one state for the whole
+ * review); an advocate has to tell their own documents apart, so their screens say "Advocate review".
+ */
+export const ADVOCATE_DOCUMENT_TEXT: Partial<Record<DocumentStatus, string>> = {
+  under_review: "Advocate review",
+};
+
+/**
  * Finding states. A finding itself is vermilion (its rule, its mark); its
  * state says whose move it is: open is the advocate's, with the client is
  * the client's, settled is done.
