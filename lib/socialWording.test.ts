@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 // What social platforms and search engines keep a copy of says nothing about
 // vetting, advocates or legal experts until the claim is confirmed in writing.
 const read = (p: string) => readFileSync(p, "utf8");
-const CLAIM = /vetted|verified|legal expert|advocates? (decide|sign)|signed off|names (the|its) source|unverified/i;
+const CLAIM = /vetted|verified|legal expert|advocates? (decide|sign)|signed off|names (the|its) source|(with|and) its source|unverified/i;
 
 describe("copy that outside services keep", () => {
   it("keeps the vetting claim out of the social card and its alt text", () => {
