@@ -38,7 +38,7 @@ function day(iso: string | null): string | null {
   return iso ? format(new Date(iso), "d MMM yyyy") : null;
 }
 
-export function lifecycle(doc: LifecycleSource): Stage[] {
+export function lifecycle(doc: LifecycleSource, findingsKnown = true): Stage[] {
   const s = doc.status;
   const { done, total } = doc.checklist;
   const findings = doc.findingCount;
@@ -54,7 +54,9 @@ export function lifecycle(doc: LifecycleSource): Stage[] {
           ? "First pass running"
           : s === "awaiting_payment"
             ? "Screened · the fee is not yet paid"
-            : `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`,
+            : findingsKnown
+              ? `First pass · ${findings} ${findings === 1 ? "finding" : "findings"} raised`
+              : "First pass done",
   };
 
   const review: Stage = {
@@ -97,7 +99,7 @@ export function lifecycle(doc: LifecycleSource): Stage[] {
     label: "Executed",
     state: s === "executed" ? "done" : s === "settled" ? "current" : "ahead",
     detail:
-      s === "settled" || s === "executed"
+      (s === "settled" || s === "executed") && total > 0
         ? `${done} of ${total} steps complete`
         : null,
   };
@@ -123,7 +125,10 @@ export function stageCaption(doc: LifecycleSource): string {
     case "revision":
       return "Changes requested";
     case "settled":
-      return `Signed off · ${doc.checklist.done} of ${doc.checklist.total} steps done`;
+      // Where no steps are listed, say nothing of steps rather than "0 of 0".
+      return doc.checklist.total > 0
+        ? `Signed off · ${doc.checklist.done} of ${doc.checklist.total} steps done`
+        : "Signed off";
     case "executed":
       return "Executed";
   }
@@ -188,7 +193,7 @@ const SHORT_LABEL: Record<StageKey, string> = {
  * a date once it has happened, the person answerable while it is
  * happening, and what it waits on while it is still ahead.
  */
-function stageNote(doc: LifecycleSource, stage: Stage): string {
+export function stageNote(doc: LifecycleSource, stage: Stage): string {
   const short = (iso: string | null) => (iso ? format(new Date(iso), "d MMM") : "");
   const { done, total } = doc.checklist;
 
@@ -206,7 +211,7 @@ function stageNote(doc: LifecycleSource, stage: Stage): string {
       return stage.state === "done" ? short(doc.signOff?.at ?? null) : "After review";
     case "executed":
       if (stage.state === "done") return "Complete";
-      if (stage.state === "current") return `${done} of ${total} steps`;
+      if (stage.state === "current") return total > 0 ? `${done} of ${total} steps` : "No steps listed";
       return "After sign-off";
   }
 }
@@ -250,11 +255,14 @@ const FILL_HEIGHT: Record<Fill, string> = { none: "h-0", half: "h-1/2", full: "h
 export function LifecycleStepper({
   doc,
   className,
+  findingsKnown = true,
 }: {
   doc: LifecycleSource;
   className?: string;
+  /** False where the list carries no finding counts: the count is then not stated, not shown as 0. */
+  findingsKnown?: boolean;
 }) {
-  const stages = lifecycle(doc);
+  const stages = lifecycle(doc, findingsKnown);
   const { done, total } = doc.checklist;
   const left = total - done;
   const summary =
