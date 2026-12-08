@@ -28,7 +28,23 @@ describe("the backend's sign-off details", () => {
     expect(doc.advocate?.name).toBe("Assigned advocate");
   });
 
-  it("are refused when a part is blank", () => {
-    expect(() => toContractDocument({ ...ROW, signoff: { ...SIGNOFF, advocate_enrolment_number: " " } })).toThrow();
+  it("read as no sign-off when a part is blank, so the row still loads", () => {
+    const blank = { ...SIGNOFF, advocate_enrolment_number: " " };
+    expect(signOffRecord(toContractDocument({ ...ROW, signoff: blank }))).toBeNull();
+    expect(() => toContractDocument({ ...ROW, signoff: { ...SIGNOFF, advocate_name: "" } })).not.toThrow();
+  });
+
+  it("do not stop an unsettled row from loading when a part is blank", () => {
+    const doc = toContractDocument({
+      ...ROW, state: "pending_lawyer_review", signoff: { ...SIGNOFF, advocate_name: "  " },
+    });
+    expect(doc.status).toBe("under_review");
+    expect(doc.advocate?.name).toBe("Assigned advocate");
+    expect(doc.settledAt).toBeNull();
+  });
+
+  it("treat a missing key the same as null", () => {
+    const { signoff: _omit, ...withoutKey } = { ...ROW, signoff: SIGNOFF };
+    expect(signOffRecord(toContractDocument(withoutKey))).toBeNull();
   });
 });

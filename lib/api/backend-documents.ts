@@ -104,14 +104,17 @@ const plan = z.enum(["freemium", "standard", "business", "premium"]).nullish();
 const money = z.coerce.number().nullable();
 
 // Backend #28: who signed the document off, sent only with a real name and enrolment number. Null or
-// absent (a backend without it) leaves the advocate unnamed, and no sign-off is shown.
+// absent (a backend without it, or a reply that carries no such key) leaves the advocate unnamed, and no
+// sign-off is shown. A malformed one (a blank part) reads as none rather than failing the whole row, so one
+// bad row can never stop the documents list or the queue from loading.
 const signoff = z
   .object({
     advocate_name: z.string().trim().min(1),
     advocate_enrolment_number: z.string().trim().min(1),
     signed_off_at: z.string().min(1),
   })
-  .nullish();
+  .nullish()
+  .catch(null);
 
 export const documentRowSchema = z.object({
   id: z.string().uuid(),
