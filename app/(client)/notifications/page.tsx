@@ -38,7 +38,7 @@ const LABEL: Record<ClientNotification["kind"], string> = {
   awaiting_payment: "Action needed",
   advocate_asked: "Action needed",
   consultation_accepted: "Action needed",
-  with_advocate: "With advocate",
+  with_advocate: "Under review",
   settled: "Settled",
   consultation_declined: "Declined",
   consultation_answered: "Answered",

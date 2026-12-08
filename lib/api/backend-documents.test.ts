@@ -68,7 +68,8 @@ describe("toContractDocument", () => {
   });
 
   it("loads a client's row that leaves out assigned_lawyer_id, the same as one that sends null", () => {
-    const { assigned_lawyer_id: _omit, ...without } = row({ state: "pending_lawyer_review" });
+    const without: Record<string, unknown> = row({ state: "pending_lawyer_review" });
+    delete without.assigned_lawyer_id;
     const d = toContractDocument(without);
     expect(d.advocate).toBeNull();
     expect(d.status).toBe(toContractDocument(row({ state: "pending_lawyer_review" })).status);

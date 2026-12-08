@@ -65,8 +65,8 @@ function ofDocument(doc: NotifiableDocument): ClientNotification[] {
           kind: "with_advocate",
           at: doc.claimedAt ?? doc.paidAt ?? doc.createdAt,
           title: doc.title,
-          event: "With an advocate for review.",
-          text: `${doc.title} is with an advocate for review.`,
+          event: "Under review.",
+          text: `${doc.title} is under review.`,
         },
       ];
     case "revision":

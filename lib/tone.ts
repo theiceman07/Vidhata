@@ -103,7 +103,7 @@ export const DOCUMENT_TONE: Record<DocumentStatus, StateTone> = {
   // Freemium: the client's own, finished as far as it goes, with no advocate behind it.
   ai_draft: { text: "AI draft · no advocate", tone: "outline", icon: "description" },
   pending_review: { text: "Awaiting advocate", tone: "progress", icon: "schedule" },
-  under_review: { text: "Advocate review", tone: "progress", icon: "rate_review" },
+  under_review: { text: "Under review", tone: "progress", icon: "rate_review" },
   revision: { text: "Changes requested", tone: "move", icon: "reply" },
   settled: { text: "Settled", tone: "done", icon: "check_circle" },
   executed: { text: "Executed", tone: "outline", icon: "task_alt" },

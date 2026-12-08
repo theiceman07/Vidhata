@@ -70,17 +70,13 @@ export function lifecycle(doc: LifecycleSource, findingsKnown = true): Stage[] {
           : s === "settled" || s === "executed"
             ? "done"
             : "ahead",
-    // Who is the sign-off record's to say. Before it, an advocate has claimed
-    // the document, and that is all a client is told.
+    // Who is the sign-off record's to say. Before it, a client is told nothing of who
+    // holds the document, or whether anyone does.
     detail: doc.signOff
       ? [doc.signOff.advocate, day(doc.claimedAt)].filter(Boolean).join(" · ")
-      : doc.claimedAt
-        ? `An advocate claimed it · ${day(doc.claimedAt)}`
-        : s === "pending_review"
-          ? "In the advocate queue"
-          : s === "ai_draft"
-            ? "Not part of the Freemium plan"
-            : null,
+      : s === "ai_draft"
+        ? "Not part of the Freemium plan"
+        : null,
   };
 
   const signed: Stage = {
@@ -121,7 +117,7 @@ export function stageCaption(doc: LifecycleSource): string {
     case "pending_review":
       return "In the advocate queue";
     case "under_review":
-      return "With an advocate";
+      return "Under review";
     case "revision":
       return "Changes requested";
     case "settled":
@@ -205,7 +201,7 @@ export function stageNote(doc: LifecycleSource, stage: Stage): string {
     case "review":
       if (stage.state === "attention") return "Waiting on you";
       if (stage.state === "done") return doc.signOff?.advocate ?? "Complete";
-      if (stage.state === "current") return doc.claimedAt ? "With an advocate" : "In the queue";
+      if (stage.state === "current") return "Under review";
       return "After screening";
     case "signed":
       return stage.state === "done" ? short(doc.signOff?.at ?? null) : "After review";

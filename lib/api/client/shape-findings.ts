@@ -55,7 +55,10 @@ export const isSignedOff = (doc: Pick<ContractDocument, "status" | "advocate" | 
  */
 export function asClientReads(doc: ContractDocument): ContractDocument {
   const claimsSignOff = doc.status === "settled" || doc.status === "executed";
-  return claimsSignOff && !isSignedOff(doc) ? { ...doc, status: "under_review" } : doc;
+  if (claimsSignOff && !isSignedOff(doc)) return { ...doc, status: "under_review" };
+  // One state for the whole review: a client is not told whether an advocate has claimed the document.
+  // The backend no longer says (PR #35), and a document in the queue reads the same as one held.
+  return doc.status === "pending_review" ? { ...doc, status: "under_review" } : doc;
 }
 
 /** The finding as this client reads it, under the number the client was given. */
