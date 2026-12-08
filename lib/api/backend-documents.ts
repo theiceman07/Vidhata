@@ -111,7 +111,8 @@ export const documentRowSchema = z.object({
   state_of_execution: z.string().nullable(),
   transaction_value: money,
   plan,
-  assigned_lawyer_id: z.string().nullable(),
+  // Null or absent for a client: the backend does not tell a client which advocate holds a document.
+  assigned_lawyer_id: z.string().nullish(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -128,7 +129,7 @@ export const queueRowSchema = z.object({
 });
 export type QueueRow = z.infer<typeof queueRowSchema>;
 
-function statusOf(state: DocumentRow["state"], assigned: string | null): DocumentStatus {
+function statusOf(state: DocumentRow["state"], assigned: string | null | undefined): DocumentStatus {
   switch (state) {
     case "drafted": return "draft";
     case "under_ai_review": return "analysing";
