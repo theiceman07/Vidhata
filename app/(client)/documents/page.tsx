@@ -128,12 +128,12 @@ export default function DocumentsPage() {
     },
     {
       key: "advocate",
-      title: "With the advocate",
+      title: "Under review",
       tone: "progress",
       docs: byGroup("advocate"),
-      empty: "No document is with an advocate right now.",
+      empty: "No document is under review right now.",
       promise:
-        "After you submit a draft, it waits here while an advocate reviews it.",
+        "After you submit a draft, it waits here while it is under review.",
     },
     {
       key: "done",
