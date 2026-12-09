@@ -36,7 +36,7 @@ export function PaymentPanel({
   const inFlight = useRef(false);
 
   const plan = PLAN_BY_ID[doc.plan];
-  const typeLabel = CONTRACT_TYPES.find((t) => t.value === doc.type)?.label ?? doc.type;
+  const typeLabel = CONTRACT_TYPES.find((t) => t.value === doc.type)?.label ?? "Agreement";
 
   async function pay() {
     if (inFlight.current) return;

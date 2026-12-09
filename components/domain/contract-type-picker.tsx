@@ -26,8 +26,9 @@ export function ContractTypePicker({
   onChange,
   error,
 }: {
-  value: DraftType | undefined;
-  onChange: (type: DraftType) => void;
+  /** The backend code of the chosen type. */
+  value: string | undefined;
+  onChange: (type: DraftType | "other", code: string) => void;
   error?: string;
 }) {
   const [query, setQuery] = useState("");
@@ -102,7 +103,7 @@ export function ContractTypePicker({
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {entries.map((entry, index) => {
-                const selected = entry.available && entry.draftType === value;
+                const selected = entry.available && entry.code === value;
                 return (
                   <Fragment key={entry.id}>
                     {/* An odd number of available types leaves a gap, so the types still to
@@ -115,7 +116,7 @@ export function ContractTypePicker({
                     disabled={!entry.available}
                     aria-pressed={selected}
                     onClick={() => {
-                      if (entry.available) onChange(entry.draftType);
+                      if (entry.available) onChange(entry.draftType ?? "other", entry.code);
                     }}
                     className={cn(
                       "flex min-h-16 w-full items-center justify-between gap-3 rounded-control border px-5 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",

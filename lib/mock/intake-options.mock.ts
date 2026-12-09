@@ -48,8 +48,8 @@ interface ContractTypeBase {
  * document of that type keeps its name.
  */
 export type ContractTypeOption =
-  | (ContractTypeBase & { available: true; draftType: ModelledContractType; draftLabel: string })
-  | (ContractTypeBase & { available: false; draftType?: ModelledContractType; draftLabel?: string });
+  // A type the screens do not model has no draftType: it is created and read by its backend code.
+  | (ContractTypeBase & { available: boolean; draftType?: ModelledContractType; draftLabel?: string });
 
 /** The backend's 19 launch contracts (Tejaswi, 1 Dec 2026: the catalogue is the backend's list). */
 export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
@@ -86,7 +86,7 @@ export const LISTED_CATALOGUE = CONTRACT_CATALOGUE.filter((entry) => !entry.hidd
 
 /** The types a draft can start from: available ones only. Derived from the flag, so it stays the only switch. */
 export const DRAFTABLE_TYPES = CONTRACT_CATALOGUE.flatMap((entry) =>
-  entry.available ? [{ value: entry.draftType, label: entry.draftLabel }] : [],
+  entry.available && entry.draftType && entry.draftLabel ? [{ value: entry.draftType, label: entry.draftLabel }] : [],
 );
 
 /**

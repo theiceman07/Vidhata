@@ -53,7 +53,7 @@ export function buildDataExport(input: {
       return {
         id: doc.id,
         title: doc.title,
-        agreement: CONTRACT_TYPES.find((t) => t.value === doc.type)?.label ?? doc.type,
+        agreement: CONTRACT_TYPES.find((t) => t.value === doc.type)?.label ?? doc.title,
         counterparty: doc.deal.counterpartyName,
         status: doc.status,
         createdAt: doc.createdAt,

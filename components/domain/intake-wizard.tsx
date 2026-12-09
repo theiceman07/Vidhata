@@ -24,6 +24,7 @@ import { briefHints, saveDraftPrefill } from "@/lib/draftForm";
 import { BRIEF_KEY } from "@/components/marketing/deal-prompt";
 import { ContractTypePicker } from "@/components/domain/contract-type-picker";
 import { plansFor } from "@/lib/config/plans";
+import { BACKEND_CODE_BY_TYPE } from "@/lib/api/backend-documents";
 import { PlanPicker } from "@/components/domain/plan-picker";
 import { intakeSchema, type IntakeFormValues } from "@/lib/intakeSchema";
 import { INDIAN_STATES } from "@/lib/mock/intake-options.mock";
@@ -140,10 +141,10 @@ export function IntakeWizard() {
   // see it, and its price, on the plan step); a change of type clears a plan that no longer fits.
   useEffect(() => {
     if (!values.type) return;
-    const covering = plansFor(values.type);
+    const covering = plansFor(values.type, values.typeCode);
     if (values.plan && covering.some((p) => p.id === values.plan)) return;
     setValue("plan", (covering.length === 1 ? covering[0].id : undefined) as never);
-  }, [values.type, values.plan, setValue]);
+  }, [values.type, values.typeCode, values.plan, setValue]);
 
   async function goNext() {
     touched.current = true;
@@ -168,6 +169,7 @@ export function IntakeWizard() {
         const doc = await createClientDraft(MOCK_CLIENT_ORG.id, {
           title: data.title,
           type: data.type,
+          typeCode: data.typeCode,
           clientName: data.clientName,
           counterpartyName: data.counterpartyName,
           stateOfExecution: data.stateOfExecution,
@@ -295,9 +297,10 @@ export function IntakeWizard() {
         >
         {step === 0 && (
           <ContractTypePicker
-            value={values.type}
-            onChange={(type) => {
+            value={values.type && values.type !== "other" ? BACKEND_CODE_BY_TYPE[values.type] : values.typeCode}
+            onChange={(type, code) => {
               touched.current = true;
+              setValue("typeCode", code);
               setValue("type", type, { shouldValidate: true });
             }}
             error={errors.type?.message}
@@ -443,6 +446,7 @@ export function IntakeWizard() {
         {step === 4 && values.type && (
           <PlanPicker
             type={values.type}
+            code={values.typeCode}
             value={values.plan}
             onChange={(plan) => {
               touched.current = true;

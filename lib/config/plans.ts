@@ -118,21 +118,44 @@ export function planLabel(plan: PlanId | null | undefined): string {
  * own agreement lists (an NDA is in Freemium and Standard; a vendor agreement with an MSME in
  * Standard; an MSA and an employment agreement in Business), so the two cannot drift.
  */
-const PLAN_AGREEMENT: Record<ModelledContractType, string[]> = {
+const PLAN_AGREEMENT: Record<string, string[]> = {
   nda: ["NDA"],
-  vendor: ["Vendor Agreement (MSME)"],
+  vendor_supplier: ["Vendor Agreement (MSME)"],
   msa: ["MSA"],
-  employment: ["Employment Agreement"],
+  employment_contract: ["Employment Agreement"],
+  loi: ["Letter of Intent"],
+  offer_letter: ["Offer Letter"],
+  consultant_freelancer: ["Consultancy Agreement"],
+  service_agreement: ["Basic Service Agreement", "Service Agreement"],
+  sow: ["SOW"],
+  conf_ip_assignment: ["Confidentiality & IP Assignment"],
+  sla: ["SLA"],
+  sales_agreement: ["Sales Agreement"],
+  partnership_deed: ["Partnership Deed"],
+  dpa: ["Data Processing Agreement"],
+  esop: ["Employment Agreement with ESOP"],
+  founders_agreement: ["Founders' Agreement"],
+  sha: ["Shareholders' Agreement"],
+  term_sheet_investment: ["Term Sheet (Equity, CCPS, CCD)"],
+  pre_sha: ["Pre-Shareholder Agreement"],
 };
 
-export function plansFor(type: ModelledContractType | "other"): Plan[] {
-  if (type === "other") return [];
-  const names = PLAN_AGREEMENT[type];
+const CODE_BY_TYPE: Record<ModelledContractType, string> = {
+  nda: "nda",
+  vendor: "vendor_supplier",
+  msa: "msa",
+  employment: "employment_contract",
+};
+
+/** A modelled type is read by its own code; any other type needs its backend code. */
+export function plansFor(type: ModelledContractType | "other", code?: string): Plan[] {
+  const key = type === "other" ? code : CODE_BY_TYPE[type];
+  const names = (key && PLAN_AGREEMENT[key]) || [];
   return PLANS.filter((p) => p.agreements.some((a) => names.includes(a)));
 }
 
-export function planCovers(plan: PlanId, type: ModelledContractType | "other"): boolean {
-  return plansFor(type).some((p) => p.id === plan);
+export function planCovers(plan: PlanId, type: ModelledContractType | "other", code?: string): boolean {
+  return plansFor(type, code).some((p) => p.id === plan);
 }
 
 /** Freemium: one contract per organisation per calendar month. */
