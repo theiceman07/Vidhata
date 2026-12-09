@@ -77,7 +77,7 @@ function heroFor(doc: ClientDocument): Hero | null {
       };
     case "under_review":
       return {
-        headline: "With your advocate",
+        headline: "Under review",
         mover: "advocate",
         move: "Settling each finding",
         next: (

@@ -665,7 +665,7 @@ export function DocumentWorkspace({
                 dense
                 back={{ fallbackHref: back.href, label: back.label }}
                 title={doc.title}
-                status={<StateLabel state={doc.status} />}
+                status={<StateLabel state={doc.status} forAdvocate />}
                 meta={facts}
                 actions={
                   <>

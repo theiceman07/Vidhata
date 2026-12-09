@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mockDocuments } from "@/lib/mock/documents.mock";
 import type { ContractDocument, Finding } from "@/lib/types";
 import { leaked, markersFor } from "./markers";
-import { shapeClientFindings } from "./shape-findings";
+import { asClientReads, shapeClientFindings } from "./shape-findings";
 
 const doc = (id: string) => mockDocuments.find((d) => d.id === id)!;
 const vendor = doc("doc-vendor-revision");
@@ -155,5 +155,23 @@ describe("what a client is handed of a finding, over every fixture", () => {
         expect(leaked(shaped, markers.advocate), label).toEqual([]);
       }
     }
+  });
+});
+
+describe("the one review state a client reads", () => {
+  it("reads a document waiting in the queue the same as one an advocate holds", () => {
+    expect(asClientReads({ ...vendor, status: "pending_review" }).status).toBe("under_review");
+    expect(asClientReads({ ...vendor, status: "under_review" }).status).toBe("under_review");
+  });
+
+  it("leaves every other state as it is", () => {
+    for (const status of ["draft", "analysing", "awaiting_payment", "ai_draft", "revision"] as const) {
+      expect(asClientReads({ ...vendor, status }).status).toBe(status);
+    }
+  });
+
+  it("still reads a settled document with no sign-off record as under review, and a signed-off one as settled", () => {
+    expect(asClientReads({ ...nda, status: "settled", advocate: null }).status).toBe("under_review");
+    expect(asClientReads(nda).status).toBe(nda.status);
   });
 });

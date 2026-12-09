@@ -107,7 +107,7 @@ describe("the client's other writes", () => {
     const screened = await screenedDocument();
     const first = await settle(payClientFee(ORG, screened.id));
     const again = await settle(payClientFee(ORG, screened.id));
-    expect(first.status).toBe("pending_review");
+    expect(first.status).toBe("under_review"); // a client reads one review state, queued or held
     expect(first.paidAt).toEqual(expect.any(String));
     expect(again.paidAt).toBe(first.paidAt);
     expect(JSON.stringify(first)).not.toMatch(/amount|payment/i);

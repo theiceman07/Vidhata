@@ -67,6 +67,14 @@ describe("toContractDocument", () => {
     expect(d).toMatchObject({ stateOfExecution: "Not recorded", transactionValue: 0, plan: "standard" });
   });
 
+  it("loads a client's row that leaves out assigned_lawyer_id, the same as one that sends null", () => {
+    const without: Record<string, unknown> = row({ state: "pending_lawyer_review" });
+    delete without.assigned_lawyer_id;
+    const d = toContractDocument(without);
+    expect(d.advocate).toBeNull();
+    expect(d.status).toBe(toContractDocument(row({ state: "pending_lawyer_review" })).status);
+  });
+
   it("names the assigned advocate only as assigned, since the backend gives no name", () => {
     expect(toContractDocument(row({ state: "pending_lawyer_review", assigned_lawyer_id: LAWYER })).advocate)
       .toEqual({ id: LAWYER, name: "Assigned advocate", bar: "" });

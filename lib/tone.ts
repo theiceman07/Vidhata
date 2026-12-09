@@ -103,10 +103,18 @@ export const DOCUMENT_TONE: Record<DocumentStatus, StateTone> = {
   // Freemium: the client's own, finished as far as it goes, with no advocate behind it.
   ai_draft: { text: "AI draft · no advocate", tone: "outline", icon: "description" },
   pending_review: { text: "Awaiting advocate", tone: "progress", icon: "schedule" },
-  under_review: { text: "Advocate review", tone: "progress", icon: "rate_review" },
+  under_review: { text: "Under review", tone: "progress", icon: "rate_review" },
   revision: { text: "Changes requested", tone: "move", icon: "reply" },
   settled: { text: "Settled", tone: "done", icon: "check_circle" },
   executed: { text: "Executed", tone: "outline", icon: "task_alt" },
+};
+
+/**
+ * An advocate keeps their own word for a document in review. A client reads "Under review" (one state for the whole
+ * review); an advocate has to tell their own documents apart, so their screens say "Advocate review".
+ */
+export const ADVOCATE_DOCUMENT_TEXT: Partial<Record<DocumentStatus, string>> = {
+  under_review: "Advocate review",
 };
 
 /**

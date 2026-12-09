@@ -202,7 +202,7 @@ export default function SignOffPage() {
           back={{ fallbackHref: "/queue", label: "Queue" }}
           title={doc.title}
           meta={[doc.clientName, doc.counterpartyName]}
-          actions={<StateLabel state={doc.status} variant="solid" />}
+          actions={<StateLabel state={doc.status} variant="solid" forAdvocate />}
         />
 
         <section className="mt-8 grid items-start gap-6 rounded-card border border-line bg-paper p-5 sm:grid-cols-[minmax(0,1fr)_auto] md:p-6">
