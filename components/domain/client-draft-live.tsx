@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { DraftingOutput } from "@/components/domain/drafting-output";
-import { DocumentTitle } from "@/components/shared/document-title";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { requestDraft } from "@/lib/api/drafting";
+import { HELD_DRAFT_TEXT, requestDraft } from "@/lib/api/drafting";
 import {
   partyRolesFor,
   asksMutual,
@@ -21,7 +21,10 @@ import {
 } from "@/lib/draftForm";
 import type { DraftOutcome, DraftQuestion } from "@/lib/drafting";
 import type { ModelledContractType } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
+// The wizard's own panel (components/domain/intake-wizard.tsx), so this page reads as the same family.
+const PANEL = "rounded-card border border-line bg-parchment p-5 sm:p-7 lg:p-8";
 const FIELD = "h-11 w-full rounded-control border border-line bg-surface px-3 text-body text-ink";
 
 /**
@@ -40,7 +43,8 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
   const [error, setError] = useState<string | null>(null);
 
   const ready = draftFormReady(form);
-  const questions = outcome?.ok ? questionsToAsk(outcome.result.questions) : [];
+  const open = outcome?.ok ? outcome.result.questions : outcome?.refusal.kind === "held" ? outcome.refusal.questions : null;
+  const questions = open ? questionsToAsk(open) : [];
 
   async function preview(e: React.FormEvent) {
     e.preventDefault();
@@ -63,46 +67,50 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <section aria-label="Draft" data-draft-state="live" className="w-full space-y-6">
-      <DocumentTitle title="Draft" />
-      <div role="heading" aria-level={1} className="sr-only">
-        Draft
-      </div>
+    <section aria-label="Draft" data-draft-state="live" className="flex w-full flex-col">
+      <PageHeader
+        back={{ fallbackHref: "/documents", label: "Documents" }}
+        title="Draft"
+        description="Tell us who the parties are and the deal facts. We prepare a preview of the draft and list what is still open. Nothing is saved, and an advocate settles the final text."
+      />
 
-
-      <form onSubmit={preview} className="max-w-prose space-y-6 rounded-card bg-parchment p-6">
-        <p className="text-body text-ink">
-          Tell us who the parties are and the deal facts. We prepare a preview of the draft and list what is still open.
-          Nothing is saved, and an advocate settles the final text.
-        </p>
-
-        <PartyFieldset id="first" legend={roles.first} party={form.first} onChange={(p) => setParty("first", p)} />
-        <PartyFieldset id="second" legend={roles.second} party={form.second} onChange={(p) => setParty("second", p)} />
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1">
-            <Label htmlFor="effective_date">Effective date</Label>
-            <Input id="effective_date" type="date" value={form.effective_date} onChange={setField("effective_date")} required />
+      <form onSubmit={preview} className="w-full space-y-6 pb-8">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className={PANEL}>
+            <PartyFieldset id="first" legend={roles.first} party={form.first} onChange={(p) => setParty("first", p)} />
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="term_months">Term (months)</Label>
-            <Input id="term_months" type="number" min={1} max={120} value={form.term_months} onChange={setField("term_months")} required />
+          <div className={PANEL}>
+            <PartyFieldset id="second" legend={roles.second} party={form.second} onChange={(p) => setParty("second", p)} />
           </div>
         </div>
-        <div className="space-y-1">
-          <Label htmlFor="seat">City where it will be signed</Label>
-          <Input id="seat" value={form.seat} onChange={setField("seat")} placeholder="For example, Mumbai" required />
-          <p className="text-meta text-muted-fg">This sets the courts, the arbitration seat and the State for stamp duty.</p>
+
+        <div className={cn(PANEL, "space-y-5")}>
+          <p className="font-display text-h4 text-ink">The deal</p>
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="space-y-1">
+              <Label htmlFor="effective_date">Effective date</Label>
+              <Input id="effective_date" className="h-12" type="date" value={form.effective_date} onChange={setField("effective_date")} required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="term_months">Term (months)</Label>
+              <Input id="term_months" className="h-12" type="number" min={1} max={120} value={form.term_months} onChange={setField("term_months")} required />
+            </div>
+            <div className="space-y-1 md:col-span-2 xl:col-span-1">
+              <Label htmlFor="seat">City where it will be signed</Label>
+              <Input id="seat" className="h-12" value={form.seat} onChange={setField("seat")} placeholder="For example, Mumbai" required />
+              <p className="text-meta text-muted-fg">This sets the courts, the arbitration seat and the State for stamp duty.</p>
+            </div>
+          </div>
+          {asksMutual(type) && (
+            <label className="flex items-center gap-2 text-body text-ink">
+              <input type="checkbox" checked={form.mutual} onChange={(e) => setForm((f) => ({ ...f, mutual: e.target.checked }))} />
+              Both parties share confidential information (mutual)
+            </label>
+          )}
         </div>
-        {asksMutual(type) && (
-          <label className="flex items-center gap-2 text-body text-ink">
-            <input type="checkbox" checked={form.mutual} onChange={(e) => setForm((f) => ({ ...f, mutual: e.target.checked }))} />
-            Both parties share confidential information (mutual)
-          </label>
-        )}
 
         {questions.length > 0 && (
-          <div className="space-y-5 border-t border-line pt-5" data-testid="draft-questions-form">
+          <div className={cn(PANEL, "space-y-5")} data-testid="draft-questions-form">
             <div>
               <p className="font-display text-h4 text-ink">Questions for this contract</p>
               <p className="mt-1 text-meta text-muted-fg">
@@ -110,19 +118,21 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
                 advocate to fill in.
               </p>
             </div>
-            {questions.map((g) => (
-              <fieldset key={g.topic} className="space-y-3 rounded-control bg-surface p-4">
-                <legend className="px-1 text-meta font-medium text-ink">{g.topic}</legend>
-                {g.questions.map((q) => (
-                  <QuestionField
-                    key={q.slot}
-                    q={q}
-                    value={answers[q.slot] ?? ""}
-                    onChange={(v) => setAnswers((a) => ({ ...a, [q.slot]: v }))}
-                  />
-                ))}
-              </fieldset>
-            ))}
+            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              {questions.map((g) => (
+                <fieldset key={g.topic} className="space-y-3 rounded-control bg-surface p-4">
+                  <legend className="px-1 text-meta font-medium text-ink">{g.topic}</legend>
+                  {g.questions.map((q) => (
+                    <QuestionField
+                      key={q.slot}
+                      q={q}
+                      value={answers[q.slot] ?? ""}
+                      onChange={(v) => setAnswers((a) => ({ ...a, [q.slot]: v }))}
+                    />
+                  ))}
+                </fieldset>
+              ))}
+            </div>
           </div>
         )}
 
@@ -135,7 +145,16 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
           {error}
         </p>
       )}
-      {outcome && <DraftingOutput outcome={outcome} />}
+      {outcome && (outcome.ok ? <DraftHeld /> : <DraftingOutput outcome={outcome} />)}
+    </section>
+  );
+}
+
+/** A client reads no draft text, clause, note or report before an advocate signs off. */
+export function DraftHeld() {
+  return (
+    <section role="status" data-testid="draft-held" className="w-full rounded-card bg-surface p-6">
+      <h2 className="font-display text-h3 text-ink">{HELD_DRAFT_TEXT}</h2>
     </section>
   );
 }
@@ -165,11 +184,11 @@ function PartyFieldset({
       </div>
       <div className="space-y-1">
         <Label htmlFor={`${id}_name`}>{party.type === "company" ? "Full legal name of the company" : "Full name"}</Label>
-        <Input id={`${id}_name`} value={party.name} onChange={(e) => onChange({ name: e.target.value })} required />
+        <Input id={`${id}_name`} className="h-12" value={party.name} onChange={(e) => onChange({ name: e.target.value })} required />
       </div>
       <div className="space-y-1">
         <Label htmlFor={`${id}_address`}>{addressLabel}</Label>
-        <Input id={`${id}_address`} value={party.address} onChange={(e) => onChange({ address: e.target.value })} />
+        <Input id={`${id}_address`} className="h-12" value={party.address} onChange={(e) => onChange({ address: e.target.value })} />
       </div>
     </fieldset>
   );

@@ -29,6 +29,13 @@ export function DraftingOutput({ outcome, action }: { outcome: DraftOutcome; act
 // ---------------------------------------------------------------------------- refusal
 
 export function DraftRefused({ refusal }: { refusal: DraftRefusal }) {
+  if (refusal.kind === "held") {
+    return (
+      <section role="status" data-testid="draft-held" className="w-full rounded-card bg-surface p-6">
+        <h2 className="font-display text-h3 text-ink">{refusal.text}</h2>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="draft-refused" className="w-full">
       <div role="alert" className="border-l-4 border-blocked bg-blocked-tint p-6">
@@ -36,9 +43,10 @@ export function DraftRefused({ refusal }: { refusal: DraftRefusal }) {
           <Icon name="block" size={18} />
           No draft was produced
         </p>
-        {refusal.kind === "text" ? (
-          // `{ detail: "text" }`: contract type not available (422) or the state conflict (409), in its own words.
-          <h2 id="draft-refused" data-refusal="text" className="mt-2 font-display text-h3 text-ink">
+        {refusal.kind === "text" || refusal.kind === "test_mode" ? (
+          // `{ detail: "text" }`: contract type not available (422) or the state conflict (409), in its own
+          // words. Or "test_mode": the backend is still the stub, and only that fact is said.
+          <h2 id="draft-refused" data-refusal={refusal.kind}className="mt-2 font-display text-h3 text-ink">
             {refusal.text}
           </h2>
         ) : refusal.kind === "refused" ? (
@@ -229,8 +237,14 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
   const totalMarkers = result.markers.to_be_confirmed + result.markers.default + result.markers.advocate;
   return (
     <div className="w-full space-y-4">
-      {/* The banner is the response's own words, and the first thing on the page: kept short and quiet. */}
+      {/* The banner is the response's own words, and the first thing on the page: kept short and quiet.
+          A label that does not say the draft is for settlement gets that line above it. */}
       <div role="note" aria-label="Draft status" className="rounded-control bg-ink px-4 py-2 text-paper">
+        {!/draft for advocate settlement/i.test(result.draft_label) && (
+          <p data-testid="draft-settlement-line" className="text-label font-medium leading-snug">
+            Draft for Advocate Settlement
+          </p>
+        )}
         <p className="flex items-center gap-2.5 text-label font-medium leading-snug">
           <Icon name="flag" size={18} className="shrink-0" />
           <span data-testid="draft-banner" className="[text-wrap:balance]">{result.draft_label}</span>
