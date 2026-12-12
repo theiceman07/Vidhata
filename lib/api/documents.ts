@@ -343,6 +343,8 @@ export async function getDocumentVersions(
 export interface IntakeInput {
   title: string;
   type: ContractDocument["type"];
+  /** The backend contract code, for a type the screens do not model. */
+  typeCode?: string;
   clientName: string;
   counterpartyName: string;
   stateOfExecution: string;
@@ -468,7 +470,7 @@ export async function createDraftDocument(
 ): Promise<ContractDocument> {
   refuseInBackendMode();
   await randomDelay();
-  if (!planCovers(input.plan, input.type)) {
+  if (!planCovers(input.plan, input.type, input.typeCode)) {
     throw new MockApiError("That plan doesn't cover this agreement type. Choose another plan.");
   }
   if (input.plan === "freemium" && freemiumUsedThisMonth(orgId) >= FREEMIUM_MONTHLY_LIMIT) {
@@ -486,6 +488,7 @@ export async function createDraftDocument(
     id,
     title: input.title,
     type: input.type,
+    typeCode: input.typeCode,
     status: "draft",
     plan: input.plan,
     // The organisation is the caller's, never read from the "your company

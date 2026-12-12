@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { planCovers } from "@/lib/config/plans";
+import { CONTRACT_CATALOGUE } from "@/lib/mock/intake-options.mock";
 
 /**
  * The rules a new draft must meet. The intake form holds them on the screen and the
@@ -8,9 +9,11 @@ import { planCovers } from "@/lib/config/plans";
  */
 export const intakeSchema = z.object({
   title: z.string().min(3, "Give this deal a short name."),
-  type: z.enum(["nda", "vendor", "msa", "employment"], {
+  type: z.enum(["nda", "vendor", "msa", "employment", "other"], {
     required_error: "Choose a contract type.",
   }),
+  // The backend contract code; needed only for a type the screens do not model ("other").
+  typeCode: z.string().optional(),
   clientName: z.string().min(2, "Enter your company name."),
   counterpartyName: z.string().min(2, "Enter the counterparty's name."),
   counterpartyIsMsme: z.boolean(),
@@ -23,8 +26,13 @@ export const intakeSchema = z.object({
     required_error: "Choose a plan.",
   }),
 })
+  // A type the screens do not model is drafted only once its catalogue entry is marked available.
+  .refine((v) => v.type !== "other" || CONTRACT_CATALOGUE.some((e) => !e.draftType && e.available && e.code === v.typeCode), {
+    path: ["type"],
+    message: "Choose a contract type.",
+  })
   // The plan has to cover the agreement: an MSA is not in Standard, and so on (lib/config/plans.ts).
-  .refine((v) => planCovers(v.plan, v.type), {
+  .refine((v) => planCovers(v.plan, v.type, v.typeCode), {
     path: ["plan"],
     message: "That plan doesn't cover this agreement type. Choose another plan.",
   });

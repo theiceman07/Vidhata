@@ -142,9 +142,9 @@ function statusOf(state: DocumentRow["state"], assigned: string | null | undefin
   }
 }
 
-function planOf(stated: PlanId | null | undefined, type: ContractDocument["type"]): PlanId {
+function planOf(stated: PlanId | null | undefined, type: ContractDocument["type"], code: string): PlanId {
   if (stated) return stated;
-  return plansFor(type).find((p) => p.advocateReview)?.id ?? "standard";
+  return plansFor(type, code).find((p) => p.advocateReview)?.id ?? "standard";
 }
 
 function base(code: string): Omit<ContractDocument, "id" | "orgId" | "status" | "plan" | "clientName" | "stateOfExecution" | "transactionValue" | "createdAt" | "advocate" | "settledAt" | "claimedAt"> {
@@ -170,7 +170,7 @@ export function toContractDocument(raw: unknown): ContractDocument {
   const status = statusOf(r.state, r.assigned_lawyer_id);
   return {
     ...base(r.doc_type),
-    id: r.id, orgId: r.org_id, status, plan: planOf(r.plan, typeAndTitle(r.doc_type).type),
+    id: r.id, orgId: r.org_id, status, plan: planOf(r.plan, typeAndTitle(r.doc_type).type, r.doc_type),
     clientName: NOT_RECORDED, stateOfExecution: r.state_of_execution ?? NOT_RECORDED,
     transactionValue: r.transaction_value ?? 0, createdAt: r.created_at,
     advocate: r.assigned_lawyer_id ? { id: r.assigned_lawyer_id, name: "Assigned advocate", bar: "" } : null,
@@ -181,7 +181,7 @@ export function toContractDocument(raw: unknown): ContractDocument {
 export function queueRowToContractDocument(r: QueueRow): ContractDocument {
   return {
     ...base(r.doc_type),
-    id: r.id, orgId: r.org_id, status: "pending_review", plan: planOf(r.plan, typeAndTitle(r.doc_type).type),
+    id: r.id, orgId: r.org_id, status: "pending_review", plan: planOf(r.plan, typeAndTitle(r.doc_type).type, r.doc_type),
     // An unclaimed document is shown by type, plan and state only: no execution state and no value.
     clientName: r.org_name ?? NOT_RECORDED, stateOfExecution: NOT_RECORDED,
     transactionValue: 0, createdAt: r.queued_at, advocate: null, claimedAt: null, settledAt: null,

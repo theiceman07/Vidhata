@@ -17,16 +17,18 @@ import { cn } from "@/lib/utils";
  */
 export function PlanPicker({
   type,
+  code,
   value,
   onChange,
   error,
 }: {
-  type: ModelledContractType;
+  type: ModelledContractType | "other";
+  code?: string;
   value: PlanId | undefined;
   onChange: (plan: PlanId) => void;
   error?: string;
 }) {
-  const plans = plansFor(type);
+  const plans = plansFor(type, code);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
 
   useEffect(() => {

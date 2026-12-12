@@ -60,7 +60,9 @@ export async function createClientDraft(orgId: string, input: IntakeInput): Prom
   if (!parsed.success) throw new MockApiError(parsed.error.issues[0]?.message ?? "Check the details of this deal.");
   if (backendDataEnabled()) {
     // The backend holds the type, the state and the value; the rest of the form is not stored yet.
-    const created = await createBackendDocument(BACKEND_CODE_BY_TYPE[parsed.data.type], undefined, {
+    const created = await createBackendDocument(
+      // The schema has already required an available code for a type the screens do not model.
+      parsed.data.type === "other" ? parsed.data.typeCode! : BACKEND_CODE_BY_TYPE[parsed.data.type], undefined, {
       stateOfExecution: parsed.data.stateOfExecution,
       transactionValue: parsed.data.transactionValue,
       plan: parsed.data.plan,
