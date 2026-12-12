@@ -34,4 +34,17 @@ describe("the 19 types by backend code", () => {
     expect(intakeSchema.safeParse({ ...input, plan: "premium" }).success).toBe(false);
     expect(intakeSchema.safeParse({ ...input, typeCode: undefined }).success).toBe(false);
   });
+
+  it("refuses the four modelled types too until they are available", () => {
+    for (const [type, code, plan] of [["msa", "msa", "business"], ["employment", "employment_contract", "business"]] as const) {
+      const entry = CONTRACT_CATALOGUE.find((e) => e.code === code)!;
+      const input = { ...deal, type, plan };
+      expect(entry.available, code).toBe(false);
+      expect(intakeSchema.safeParse(input).success, code).toBe(false);
+      entry.available = true;
+      try { expect(intakeSchema.safeParse(input).success, code).toBe(true); } finally { entry.available = false; }
+    }
+    expect(intakeSchema.safeParse({ ...deal, type: "nda", plan: "standard" }).success).toBe(true);
+    expect(intakeSchema.safeParse({ ...deal, type: "vendor", plan: "standard" }).success).toBe(true);
+  });
 });

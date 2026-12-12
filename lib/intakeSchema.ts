@@ -26,8 +26,9 @@ export const intakeSchema = z.object({
     required_error: "Choose a plan.",
   }),
 })
-  // A type the screens do not model is drafted only once its catalogue entry is marked available.
-  .refine((v) => v.type !== "other" || CONTRACT_CATALOGUE.some((e) => !e.draftType && e.available && e.code === v.typeCode), {
+  // Any type is drafted only once its catalogue entry is marked available: the four the screens
+  // model (found by draftType) and the rest (found by backend code).
+  .refine((v) => CONTRACT_CATALOGUE.some((e) => e.available && (v.type === "other" ? !e.draftType && e.code === v.typeCode : e.draftType === v.type)), {
     path: ["type"],
     message: "Choose a contract type.",
   })
