@@ -154,3 +154,28 @@ describe("brief and State prefill (Poornaa, 1 Dec)", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("SOW supplier category and the partnership note (Tejaswi's go, 13 Dec)", () => {
+  it("asks the supplier category for a SOW only", async () => {
+    const { asksSupplierCategory, SUPPLIER_CATEGORIES } = await import("@/lib/draftForm");
+    expect(asksSupplierCategory("sow")).toBe(true);
+    for (const code of ["msa", "sla", "dpa", "vendor_supplier", "partnership_deed", undefined]) {
+      expect(asksSupplierCategory(code as string | undefined), String(code)).toBe(false);
+    }
+    expect([...SUPPLIER_CATEGORIES]).toEqual(["micro", "small", "medium", "not_msme"]);
+  });
+
+  it("sends the supplier category the client picked, and leaves it out when blank", () => {
+    const f = filled();
+    expect(buildDraftRequest(f, "other", { supplier_category: "micro" }).terms?.supplier_category).toBe("micro");
+    expect(buildDraftRequest(f, "other", { supplier_category: "" }).terms ?? {}).not.toHaveProperty("supplier_category");
+  });
+
+  it("says two partners only for the partnership deed and nothing for any other contract", async () => {
+    const { partiesNote } = await import("@/lib/draftForm");
+    expect(partiesNote("partnership_deed")).toMatch(/two partners only/i);
+    for (const code of ["sow", "dpa", "founders_agreement", "sha", undefined]) {
+      expect(partiesNote(code as string | undefined), String(code)).toBeNull();
+    }
+  });
+});

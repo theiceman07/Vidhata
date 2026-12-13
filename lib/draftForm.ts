@@ -58,6 +58,19 @@ export function asksMutual(type: ModelledContractType | "other"): boolean {
   return type === "nda";
 }
 
+/** SOW only. The server does not ask this for a Statement of Work, but one clause depends on it. */
+export const SUPPLIER_CATEGORIES = ["micro", "small", "medium", "not_msme"] as const;
+export function asksSupplierCategory(code?: string): boolean {
+  return code === "sow";
+}
+
+/** A note above the parties for a contract whose version can name only so many. The partnership deed names two. */
+export function partiesNote(code?: string): string | null {
+  return code === "partnership_deed"
+    ? "Two partners only. This version of the partnership deed names exactly two partners. A deed with more partners is not available yet."
+    : null;
+}
+
 export interface PartyFields {
   name: string;
   type: PartyType;

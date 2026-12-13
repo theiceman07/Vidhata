@@ -10,6 +10,9 @@ import { HELD_DRAFT_TEXT, requestDraft } from "@/lib/api/drafting";
 import {
   partyRolesFor,
   asksMutual,
+  asksSupplierCategory,
+  partiesNote,
+  SUPPLIER_CATEGORIES,
   buildDraftRequest,
   draftFormReady,
   answerLabel,
@@ -75,6 +78,11 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
       />
 
       <form onSubmit={preview} className="w-full space-y-6 pb-8">
+        {partiesNote(code) && (
+          <p className="rounded-control border border-line bg-surface p-3 text-body text-ink" data-testid="parties-note">
+            {partiesNote(code)}
+          </p>
+        )}
         <div className="grid gap-6 lg:grid-cols-2">
           <div className={PANEL}>
             <PartyFieldset id="first" legend={roles.first} party={form.first} onChange={(p) => setParty("first", p)} />
@@ -101,6 +109,27 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
               <p className="text-meta text-muted-fg">This sets the courts, the arbitration seat and the State for stamp duty.</p>
             </div>
           </div>
+          {asksSupplierCategory(code) && (
+            <div className="space-y-1 md:max-w-md">
+              <Label htmlFor="supplier_category">Is the supplier a micro, small or medium enterprise?</Label>
+              <select
+                id="supplier_category"
+                className={FIELD}
+                value={answers.supplier_category ?? ""}
+                onChange={(e) => setAnswers((a) => ({ ...a, supplier_category: e.target.value }))}
+              >
+                <option value="">Not answered yet</option>
+                {SUPPLIER_CATEGORIES.map((o) => (
+                  <option key={o} value={o}>
+                    {answerLabel(o)}
+                  </option>
+                ))}
+              </select>
+              <p className="text-label text-muted-fg">
+                If you leave this blank, one clause that depends on it is left out of the draft and listed as skipped.
+              </p>
+            </div>
+          )}
           {asksMutual(type) && (
             <label className="flex items-center gap-2 text-body text-ink">
               <input type="checkbox" checked={form.mutual} onChange={(e) => setForm((f) => ({ ...f, mutual: e.target.checked }))} />
