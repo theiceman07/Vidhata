@@ -27,8 +27,8 @@ describe("the contract catalogue", () => {
     for (const g of CONTRACT_GROUPS) expect(CONTRACT_CATALOGUE.some((e) => e.group === g.id)).toBe(true);
   });
 
-  it("marks Available only the contracts whose preview has passed: NDA and vendor", () => {
-    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["nda", "vendor"]);
+  it("marks Available only the contracts whose preview has passed", () => {
+    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["data-processing", "loi", "nda", "sla", "vendor"]);
     expect(DRAFTABLE_TYPES.map((t) => t.value).sort()).toEqual(["nda", "vendor"]);
   });
 

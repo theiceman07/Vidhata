@@ -19,15 +19,17 @@ describe("the 19 types by backend code", () => {
     for (const p of PLANS) expect(covered(p.id), p.id).toBe(p.id === "standard" ? 7 : p.agreements.length);
   });
 
-  it("opens nothing new: only NDA and vendor are available", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["nda", "vendor_supplier"]);
+  it("opens exactly the types opened so far", () => {
+    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["dpa", "loi", "nda", "sla", "vendor_supplier"]);
   });
 
   const sow = CONTRACT_CATALOGUE.find((e) => e.code === "sow")!;
-  afterEach(() => { sow.available = false; });
+  const sowAtStart = sow.available;
+  afterEach(() => { sow.available = sowAtStart; });
 
   it("refuses an unmodelled type until it is available, then accepts it with its plan", () => {
     const input = { ...deal, type: "other", typeCode: "sow", plan: "standard" };
+    sow.available = false;   // a closed type is refused whatever else is open
     expect(intakeSchema.safeParse(input).success).toBe(false);
     sow.available = true;
     expect(intakeSchema.safeParse(input).success).toBe(true);

@@ -17,9 +17,9 @@ const read = (...parts: string[]) => readFileSync(path.join(root, ...parts), "ut
 describe("the contract types a client is shown", () => {
   const listed = (id: string) => LISTED_CATALOGUE.find((e) => e.id === id);
 
-  it("supports NDA and vendor only", () => {
+  it("supports exactly the types opened so far", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["nda", "vendor"]);
+    expect([...supported].sort()).toEqual(["data-processing", "loi", "nda", "sla", "vendor"]);
   });
 
   it("lists the Founders' Agreement and the SHA as coming soon", () => {

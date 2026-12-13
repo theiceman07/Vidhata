@@ -57,15 +57,15 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   { id: "vendor", label: "Vendor and Supplier Agreement", group: "commercial", code: "vendor_supplier", available: true, draftType: "vendor", draftLabel: "Vendor agreement" },
   { id: "msa", label: "Master Services Agreement", group: "commercial", code: "msa", available: false, draftType: "msa", draftLabel: "Master Services Agreement" },
   { id: "sow", label: "Statement of Work", group: "commercial", code: "sow", available: false },
-  { id: "sla", label: "Service Level Agreement", group: "commercial", code: "sla", available: false },
+  { id: "sla", label: "Service Level Agreement", group: "commercial", code: "sla", available: true },
   { id: "service-agreement", label: "Service Agreement", group: "commercial", code: "service_agreement", available: false },
   { id: "sales-agreement", label: "Sales Agreement", group: "commercial", code: "sales_agreement", available: false },
-  { id: "loi", label: "Letter of Intent", group: "commercial", code: "loi", available: false },
+  { id: "loi", label: "Letter of Intent", group: "commercial", code: "loi", available: true },
 
   // Corporate and confidentiality
   { id: "nda", label: "Non-Disclosure Agreement", group: "corporate", code: "nda", available: true, draftType: "nda", draftLabel: "NDA" },
   { id: "confidentiality-ip", label: "Confidentiality and IP Assignment Agreement", group: "corporate", code: "conf_ip_assignment", available: false },
-  { id: "data-processing", label: "Data Processing Agreement", group: "corporate", code: "dpa", available: false },
+  { id: "data-processing", label: "Data Processing Agreement", group: "corporate", code: "dpa", available: true },
   { id: "partnership", label: "Partnership Deed", group: "corporate", code: "partnership_deed", available: false },
 
   // HR and employment
