@@ -20,7 +20,7 @@ describe("the 19 types by backend code", () => {
   });
 
   it("opens exactly the types opened so far", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["dpa", "loi", "nda", "sla", "vendor_supplier"]);
+    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["conf_ip_assignment", "dpa", "employment_contract", "loi", "nda", "offer_letter", "sla", "sow", "vendor_supplier"]);
   });
 
   const sow = CONTRACT_CATALOGUE.find((e) => e.code === "sow")!;
@@ -38,7 +38,7 @@ describe("the 19 types by backend code", () => {
   });
 
   it("refuses the four modelled types too until they are available", () => {
-    for (const [type, code, plan] of [["msa", "msa", "business"], ["employment", "employment_contract", "business"]] as const) {
+    for (const [type, code, plan] of [["msa", "msa", "business"]] as const) {
       const entry = CONTRACT_CATALOGUE.find((e) => e.code === code)!;
       const input = { ...deal, type, plan };
       expect(entry.available, code).toBe(false);

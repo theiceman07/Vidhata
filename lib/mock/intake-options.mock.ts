@@ -56,7 +56,7 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   // Commercial and sales
   { id: "vendor", label: "Vendor and Supplier Agreement", group: "commercial", code: "vendor_supplier", available: true, draftType: "vendor", draftLabel: "Vendor agreement" },
   { id: "msa", label: "Master Services Agreement", group: "commercial", code: "msa", available: false, draftType: "msa", draftLabel: "Master Services Agreement" },
-  { id: "sow", label: "Statement of Work", group: "commercial", code: "sow", available: false },
+  { id: "sow", label: "Statement of Work", group: "commercial", code: "sow", available: true },
   { id: "sla", label: "Service Level Agreement", group: "commercial", code: "sla", available: true },
   { id: "service-agreement", label: "Service Agreement", group: "commercial", code: "service_agreement", available: false },
   { id: "sales-agreement", label: "Sales Agreement", group: "commercial", code: "sales_agreement", available: false },
@@ -64,13 +64,13 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
 
   // Corporate and confidentiality
   { id: "nda", label: "Non-Disclosure Agreement", group: "corporate", code: "nda", available: true, draftType: "nda", draftLabel: "NDA" },
-  { id: "confidentiality-ip", label: "Confidentiality and IP Assignment Agreement", group: "corporate", code: "conf_ip_assignment", available: false },
+  { id: "confidentiality-ip", label: "Confidentiality and IP Assignment Agreement", group: "corporate", code: "conf_ip_assignment", available: true },
   { id: "data-processing", label: "Data Processing Agreement", group: "corporate", code: "dpa", available: true },
   { id: "partnership", label: "Partnership Deed", group: "corporate", code: "partnership_deed", available: false },
 
   // HR and employment
-  { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: false },
-  { id: "employment", label: "Employment Agreement", group: "hr", code: "employment_contract", available: false, draftType: "employment", draftLabel: "Employment agreement" },
+  { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: true },
+  { id: "employment", label: "Employment Agreement", group: "hr", code: "employment_contract", available: true, draftType: "employment", draftLabel: "Employment agreement" },
   { id: "consultant", label: "Consultancy Agreement", group: "hr", code: "consultant_freelancer", available: false },
   { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: false },
 

@@ -28,8 +28,8 @@ describe("the contract catalogue", () => {
   });
 
   it("marks Available only the contracts whose preview has passed", () => {
-    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["data-processing", "loi", "nda", "sla", "vendor"]);
-    expect(DRAFTABLE_TYPES.map((t) => t.value).sort()).toEqual(["nda", "vendor"]);
+    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "loi", "nda", "offer-letter", "sla", "sow", "vendor"]);
+    expect(DRAFTABLE_TYPES.map((t) => t.value).sort()).toEqual(["employment", "nda", "vendor"]);
   });
 
   it("keeps the label of every modelled type, so an existing document keeps its name", () => {
