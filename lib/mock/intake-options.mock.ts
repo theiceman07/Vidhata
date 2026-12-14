@@ -71,7 +71,7 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   // HR and employment
   { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: true },
   { id: "employment", label: "Employment Agreement", group: "hr", code: "employment_contract", available: true, draftType: "employment", draftLabel: "Employment agreement" },
-  { id: "consultant", label: "Consultancy Agreement", group: "hr", code: "consultant_freelancer", available: false },
+  { id: "consultant", label: "Consultancy Agreement", group: "hr", code: "consultant_freelancer", available: true },
   { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: true },
 
   // Founders and investment

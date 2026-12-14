@@ -20,7 +20,7 @@ describe("the 19 types by backend code", () => {
   });
 
   it("opens exactly the types opened so far", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["conf_ip_assignment", "dpa", "employment_contract", "esop", "loi", "msa", "nda", "offer_letter", "partnership_deed", "sales_agreement", "service_agreement", "sla", "sow", "term_sheet_investment", "vendor_supplier"]);
+    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["conf_ip_assignment", "consultant_freelancer", "dpa", "employment_contract", "esop", "loi", "msa", "nda", "offer_letter", "partnership_deed", "sales_agreement", "service_agreement", "sla", "sow", "term_sheet_investment", "vendor_supplier"]);
   });
 
   const sow = CONTRACT_CATALOGUE.find((e) => e.code === "sow")!;
