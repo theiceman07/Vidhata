@@ -27,13 +27,13 @@ const STEPS = [
   },
   {
     n: "3",
-    title: "An advocate decides",
-    body: "An empanelled advocate takes on the document, settles each finding and signs off under their Bar enrolment. Nothing reaches you before that sign-off.",
+    title: "Legal vetting (not live yet)",
+    body: "Vetting by a legal expert is planned as the step after drafting. Today every document is marked: Draft, yet to be vetted by a legal expert.",
   },
   {
     n: "4",
     title: "You execute it",
-    body: "The settled document arrives with an execution checklist: stamp duty and registration, each confirmed by your advocate, and whether it can be signed electronically.",
+    body: "The document arrives with an execution checklist: stamp duty and registration, to be confirmed with a legal expert, and whether it can be signed electronically.",
   },
 ];
 
@@ -52,7 +52,7 @@ export function HowItWorks() {
           <h2 className="font-display text-display">How it works</h2>
           <p className="max-w-xl text-lead text-muted-fg">
             Four steps from a description of the deal to a document you can
-            sign, with a named advocate accountable in the middle.
+            sign. Vetting by a legal expert is not live yet.
           </p>
         </div>
 

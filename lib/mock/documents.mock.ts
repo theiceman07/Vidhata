@@ -67,7 +67,7 @@ const settledNda: ContractDocument = {
       clauseReference: "Clause 4.1",
       clauseText:
         "This Agreement commences on the date of last signature and continues for twenty four (24) months, unless terminated earlier by either party on thirty (30) days written notice.",
-      description: "The term in this clause does not match the 24 months on the deal file.",
+      description: "The first draft gave the term as thirty six months, which did not match the 24 months on the deal file.",
       ruleApplied: "TERM-VS-DEAL-ON-FILE-V1",
       remedySuggested: "State the term the deal file gives: 24 months.",
       citation: NO_STATUTORY_SOURCE,

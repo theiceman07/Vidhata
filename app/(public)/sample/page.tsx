@@ -108,7 +108,7 @@ export default function SamplePage() {
         <PageOpening
           label="Sample document"
           title={doc.title}
-          lead="This is a settled document as a client receives it. The parties and the advocate are fictional, and nothing on this page can be changed."
+          lead="This is a sample of what a vetted document will look like. The parties and the advocate are fictional, no real legal expert has vetted anything here, and nothing on this page can be changed."
         >
           <dl className="grid gap-x-8 gap-y-6 rounded-card border border-line bg-paper p-8 text-body sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -227,14 +227,13 @@ export default function SamplePage() {
         </section>
 
         <section className="site-wrap py-24 md:py-32">
-          <SectionHead title="The sign-off">
-            Nothing reaches a client without a recorded advocate sign-off. The record is kept with
-            the document.
+          <SectionHead title="The sign-off (sample)">
+            Sample only. Every real draft is marked &quot;Draft, yet to be vetted by a legal expert&quot; until it is vetted. This record belongs to a fictional document and is kept with it.
           </SectionHead>
           {doc.advocate && doc.settledAt && (
             <dl className="mt-16 grid gap-6 rounded-card bg-parchment p-8 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <dt className="text-meta font-medium text-muted-fg">Signed off by</dt>
+                <dt className="text-meta font-medium text-muted-fg">Sample sign-off by</dt>
                 <dd className="mt-1 font-display text-h2 text-ink">{doc.advocate.name}, advocate</dd>
               </div>
               <div>

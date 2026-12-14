@@ -39,7 +39,7 @@ const STRUCTURED_DATA = {
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/apple-icon.png`,
       description:
-        "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and a named advocate signs off on every finding before you sign.",
+        "Vidhataa drafts contracts for Indian startups and MSMEs, screens them against Indian statute, and marks every draft: Draft, yet to be vetted by a legal expert.",
       areaServed: "IN",
     },
   ],
@@ -85,11 +85,10 @@ export default function LandingPage() {
         <section className="site-wrap">
           <div className="flex flex-col items-center py-28 text-center md:py-36">
             <h2 className="max-w-3xl font-display text-display text-ink">
-              Put your next contract in front of an advocate.
+              Draft your next contract.
             </h2>
             <p className="mt-6 max-w-xl text-lead text-ink/70">
-              Describe the deal. Vidhataa drafts and screens it. An advocate
-              settles the findings and signs off.
+              Describe the deal. Vidhataa drafts and screens it. Draft, yet to be vetted by a legal expert.
             </p>
             <PublicEntry className="mt-12" />
           </div>

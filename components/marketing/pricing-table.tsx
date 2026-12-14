@@ -2,7 +2,7 @@ import Link from "next/link";
 import { supportEmail } from "@/lib/config/contact";
 import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
-import { PLANS } from "@/lib/config/plans";
+import { PLANS, PLAN_AGREEMENT } from "@/lib/config/plans";
 import { LISTED_CATALOGUE } from "@/lib/mock/intake-options.mock";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,10 @@ import { cn } from "@/lib/utils";
  */
 export function PricingTable() {
   const available = LISTED_CATALOGUE.filter((t) => t.available).length;
+  // Agreement names whose type can be drafted today. A name outside this set is marked "Coming soon".
+  const openNames = new Set(
+    LISTED_CATALOGUE.filter((t) => t.available).flatMap((t) => PLAN_AGREEMENT[t.code ?? ""] ?? []),
+  );
 
   return (
     <div>
@@ -54,7 +58,10 @@ export function PricingTable() {
               <p className="text-meta text-muted-fg">Agreements</p>
               <ul className="mt-2 space-y-1 text-body text-ink">
                 {plan.agreements.map((a) => (
-                  <li key={a}>{a}</li>
+                  <li key={a}>
+                    {a}
+                    {!openNames.has(a) && <span className="text-muted-fg"> · Coming soon</span>}
+                  </li>
                 ))}
               </ul>
             </div>

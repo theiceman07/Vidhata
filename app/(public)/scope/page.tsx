@@ -51,7 +51,7 @@ export default function ScopePage() {
               <div>
                 <p className="text-meta font-medium text-muted-fg">The sign-off</p>
                 <p className="mt-1 font-display text-h3 text-ink">
-                  Your advocate&apos;s sign-off is the legal act.
+                  Vetting by a legal expert is not live yet. Every draft is marked &quot;Draft, yet to be vetted by a legal expert&quot;.
                 </p>
               </div>
             </div>

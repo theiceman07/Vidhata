@@ -25,9 +25,8 @@ export default function PrivacyPage() {
           Privacy Policy, including data retention, advocate empanelment
           disclosures and how findings are stored, will be published here
           before general availability, reviewed by qualified counsel. Note
-          also: Vidhataa&apos;s chat agent explains the settled document; it
-          does not give legal advice. Your advocate&apos;s sign-off is the
-          legal act.
+          also: Vidhataa&apos;s chat agent does not give legal advice, and a
+          draft is marked &quot;Draft, yet to be vetted by a legal expert&quot;.
         </p>
       </div>
     </main>
