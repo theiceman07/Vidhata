@@ -72,13 +72,13 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: true },
   { id: "employment", label: "Employment Agreement", group: "hr", code: "employment_contract", available: true, draftType: "employment", draftLabel: "Employment agreement" },
   { id: "consultant", label: "Consultancy Agreement", group: "hr", code: "consultant_freelancer", available: false },
-  { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: false },
+  { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: true },
 
   // Founders and investment
   { id: "cofounder", label: "Founders' Agreement", group: "financial", code: "founders_agreement", available: false },
   { id: "shareholders", label: "Shareholders' Agreement", group: "financial", code: "sha", available: false },
   { id: "pre-sha", label: "Pre-Shareholders' Agreement", group: "financial", code: "pre_sha", available: false },
-  { id: "term-sheet", label: "Term Sheet", group: "financial", code: "term_sheet_investment", available: false },
+  { id: "term-sheet", label: "Term Sheet", group: "financial", code: "term_sheet_investment", available: true },
 ];
 
 /** What a client is shown: the catalogue without any type held back. */
