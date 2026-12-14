@@ -19,11 +19,11 @@ describe("the contract types a client is shown", () => {
 
   it("supports exactly the types opened so far", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "msa", "nda", "offer-letter", "partnership", "sales-agreement", "service-agreement", "sla", "sow", "term-sheet", "vendor"]);
+    expect([...supported].sort()).toEqual(["cofounder", "confidentiality-ip", "data-processing", "employment", "esop", "loi", "msa", "nda", "offer-letter", "partnership", "pre-sha", "sales-agreement", "service-agreement", "sla", "sow", "term-sheet", "vendor"]);
   });
 
-  it("lists the Founders' Agreement and the SHA as coming soon", () => {
-    expect(listed("cofounder")?.available).toBe(false);
+  it("lists the Founders' Agreement and the Pre-SHA as available, and the SHA as coming soon until the parties list", () => {
+    for (const id of ["cofounder", "pre-sha"]) expect(listed(id)?.available, id).toBe(true);
     expect(listed("shareholders")?.available).toBe(false);
   });
 
