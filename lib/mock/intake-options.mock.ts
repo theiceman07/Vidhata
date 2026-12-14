@@ -55,11 +55,11 @@ export type ContractTypeOption =
 export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   // Commercial and sales
   { id: "vendor", label: "Vendor and Supplier Agreement", group: "commercial", code: "vendor_supplier", available: true, draftType: "vendor", draftLabel: "Vendor agreement" },
-  { id: "msa", label: "Master Services Agreement", group: "commercial", code: "msa", available: false, draftType: "msa", draftLabel: "Master Services Agreement" },
+  { id: "msa", label: "Master Services Agreement", group: "commercial", code: "msa", available: true, draftType: "msa", draftLabel: "Master Services Agreement" },
   { id: "sow", label: "Statement of Work", group: "commercial", code: "sow", available: true },
   { id: "sla", label: "Service Level Agreement", group: "commercial", code: "sla", available: true },
-  { id: "service-agreement", label: "Service Agreement", group: "commercial", code: "service_agreement", available: false },
-  { id: "sales-agreement", label: "Sales Agreement", group: "commercial", code: "sales_agreement", available: false },
+  { id: "service-agreement", label: "Service Agreement", group: "commercial", code: "service_agreement", available: true },
+  { id: "sales-agreement", label: "Sales Agreement", group: "commercial", code: "sales_agreement", available: true },
   { id: "loi", label: "Letter of Intent", group: "commercial", code: "loi", available: true },
 
   // Corporate and confidentiality

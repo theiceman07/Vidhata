@@ -20,7 +20,7 @@ describe("the 19 types by backend code", () => {
   });
 
   it("opens exactly the types opened so far", () => {
-    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["conf_ip_assignment", "dpa", "employment_contract", "esop", "loi", "nda", "offer_letter", "partnership_deed", "sla", "sow", "term_sheet_investment", "vendor_supplier"]);
+    expect(CONTRACT_CATALOGUE.filter((e) => e.available).map((e) => e.code).sort()).toEqual(["conf_ip_assignment", "dpa", "employment_contract", "esop", "loi", "msa", "nda", "offer_letter", "partnership_deed", "sales_agreement", "service_agreement", "sla", "sow", "term_sheet_investment", "vendor_supplier"]);
   });
 
   const sow = CONTRACT_CATALOGUE.find((e) => e.code === "sow")!;
@@ -37,14 +37,17 @@ describe("the 19 types by backend code", () => {
     expect(intakeSchema.safeParse({ ...input, typeCode: undefined }).success).toBe(false);
   });
 
-  it("refuses the four modelled types too until they are available", () => {
+  it("refuses the modelled types too until they are available", () => {
     for (const [type, code, plan] of [["msa", "msa", "business"]] as const) {
       const entry = CONTRACT_CATALOGUE.find((e) => e.code === code)!;
       const input = { ...deal, type, plan };
-      expect(entry.available, code).toBe(false);
-      expect(intakeSchema.safeParse(input).success, code).toBe(false);
-      entry.available = true;
-      try { expect(intakeSchema.safeParse(input).success, code).toBe(true); } finally { entry.available = false; }
+      const atStart = entry.available;
+      try {
+        entry.available = false;   // a closed type is refused whatever else is open
+        expect(intakeSchema.safeParse(input).success, code).toBe(false);
+        entry.available = true;
+        expect(intakeSchema.safeParse(input).success, code).toBe(true);
+      } finally { entry.available = atStart; }
     }
     expect(intakeSchema.safeParse({ ...deal, type: "nda", plan: "standard" }).success).toBe(true);
     expect(intakeSchema.safeParse({ ...deal, type: "vendor", plan: "standard" }).success).toBe(true);
