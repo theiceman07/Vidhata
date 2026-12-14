@@ -28,7 +28,7 @@ describe("the contract catalogue", () => {
   });
 
   it("marks Available only the contracts whose preview has passed", () => {
-    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "nda", "offer-letter", "sla", "sow", "term-sheet", "vendor"]);
+    expect(LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id).sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "nda", "offer-letter", "partnership", "sla", "sow", "term-sheet", "vendor"]);
     expect(DRAFTABLE_TYPES.map((t) => t.value).sort()).toEqual(["employment", "nda", "vendor"]);
   });
 

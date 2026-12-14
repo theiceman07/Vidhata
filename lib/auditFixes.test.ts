@@ -19,7 +19,7 @@ describe("the contract types a client is shown", () => {
 
   it("supports exactly the types opened so far", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "nda", "offer-letter", "sla", "sow", "term-sheet", "vendor"]);
+    expect([...supported].sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "nda", "offer-letter", "partnership", "sla", "sow", "term-sheet", "vendor"]);
   });
 
   it("lists the Founders' Agreement and the SHA as coming soon", () => {

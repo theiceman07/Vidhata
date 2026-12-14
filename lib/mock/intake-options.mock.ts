@@ -66,7 +66,7 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   { id: "nda", label: "Non-Disclosure Agreement", group: "corporate", code: "nda", available: true, draftType: "nda", draftLabel: "NDA" },
   { id: "confidentiality-ip", label: "Confidentiality and IP Assignment Agreement", group: "corporate", code: "conf_ip_assignment", available: true },
   { id: "data-processing", label: "Data Processing Agreement", group: "corporate", code: "dpa", available: true },
-  { id: "partnership", label: "Partnership Deed", group: "corporate", code: "partnership_deed", available: false },
+  { id: "partnership", label: "Partnership Deed", group: "corporate", code: "partnership_deed", available: true },
 
   // HR and employment
   { id: "offer-letter", label: "Offer Letter", group: "hr", code: "offer_letter", available: true },
