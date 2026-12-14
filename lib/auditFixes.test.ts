@@ -19,12 +19,11 @@ describe("the contract types a client is shown", () => {
 
   it("supports exactly the types opened so far", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["cofounder", "confidentiality-ip", "data-processing", "employment", "esop", "loi", "msa", "nda", "offer-letter", "partnership", "pre-sha", "sales-agreement", "service-agreement", "sla", "sow", "term-sheet", "vendor"]);
+    expect([...supported].sort()).toEqual(["cofounder", "confidentiality-ip", "data-processing", "employment", "esop", "loi", "msa", "nda", "offer-letter", "partnership", "pre-sha", "sales-agreement", "service-agreement", "shareholders", "sla", "sow", "term-sheet", "vendor"]);
   });
 
-  it("lists the Founders' Agreement and the Pre-SHA as available, and the SHA as coming soon until the parties list", () => {
-    for (const id of ["cofounder", "pre-sha"]) expect(listed(id)?.available, id).toBe(true);
-    expect(listed("shareholders")?.available).toBe(false);
+  it("lists the Founders' Agreement, the Pre-SHA and the SHA as available", () => {
+    for (const id of ["cofounder", "pre-sha", "shareholders"]) expect(listed(id)?.available, id).toBe(true);
   });
 
   // Tejaswi, 1 Dec 2026: listed as the backend's 19; Available only after a passed preview.
