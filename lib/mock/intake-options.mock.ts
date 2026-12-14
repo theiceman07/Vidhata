@@ -75,9 +75,9 @@ export const CONTRACT_CATALOGUE: ContractTypeOption[] = [
   { id: "esop", label: "Employment Agreement with ESOP", group: "hr", code: "esop", available: true },
 
   // Founders and investment
-  { id: "cofounder", label: "Founders' Agreement", group: "financial", code: "founders_agreement", available: false },
-  { id: "shareholders", label: "Shareholders' Agreement", group: "financial", code: "sha", available: false },
-  { id: "pre-sha", label: "Pre-Shareholders' Agreement", group: "financial", code: "pre_sha", available: false },
+  { id: "cofounder", label: "Founders' Agreement", group: "financial", code: "founders_agreement", available: true },
+  { id: "shareholders", label: "Shareholders' Agreement", group: "financial", code: "sha", available: true },
+  { id: "pre-sha", label: "Pre-Shareholders' Agreement", group: "financial", code: "pre_sha", available: true },
   { id: "term-sheet", label: "Term Sheet", group: "financial", code: "term_sheet_investment", available: true },
 ];
 
