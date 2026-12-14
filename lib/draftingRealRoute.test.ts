@@ -126,16 +126,23 @@ describe("a backend in stub mode", () => {
   });
 });
 
-describe("the settlement line", () => {
-  const LINE = 'data-testid="draft-settlement-line"';
+describe("the draft label", () => {
+  const BANNER = 'data-testid="draft-banner"';
+  const count = (html: string, needle: string) => html.split(needle).length - 1;
 
-  it("sits above a label that does not say it", async () => {
-    const html = render(await draftOf(ROWS[0], "Draft from the verified clause library"));
-    expect(html).toContain(LINE);
-    expect(html.indexOf("Draft for Advocate Settlement")).toBeLessThan(html.indexOf("Draft from the verified clause library"));
+  it.each([
+    "Draft for Advocate Settlement: provisional library clauses",
+    "Draft, yet to be vetted by a legal expert",
+    "Some other label",
+  ])("prints the server's label once and adds no other line: %s", async (label) => {
+    const html = render(await draftOf(ROWS[0], label));
+    expect(count(html, BANNER)).toBe(1);
+    expect(html).toContain(label);
+    expect(html).not.toContain('data-testid="draft-settlement-line"');
   });
 
-  it("is not repeated when the label already says it", async () => {
-    expect(render(await draftOf(ROWS[0]))).not.toContain(LINE);
+  it("adds no settlement line of its own above the new label", async () => {
+    const html = render(await draftOf(ROWS[0], "Draft, yet to be vetted by a legal expert"));
+    expect(html).not.toContain("Draft for Advocate Settlement");
   });
 });
