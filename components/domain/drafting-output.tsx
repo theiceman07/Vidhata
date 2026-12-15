@@ -11,7 +11,7 @@ import {
   stampDutyView,
   type DraftOutcome,
   type DraftRefusal,
-  type DraftResult,
+  type ClientDraftResult,
   type MarkerKind,
   type StampStatus,
 } from "@/lib/drafting";
@@ -234,7 +234,7 @@ function FullText({ text }: { text: string }) {
  * (`action`, e.g. "Send for review"). Clauses left out, notes and the full text sit under the clauses.
  * One column below lg, the rail after the clauses.
  */
-function DraftSuccess({ result, action }: { result: DraftResult; action?: React.ReactNode }) {
+function DraftSuccess({ result, action }: { result: ClientDraftResult; action?: React.ReactNode }) {
   const totalMarkers = result.markers.to_be_confirmed + result.markers.default + result.markers.advocate;
   return (
     <div className="w-full space-y-4">
@@ -279,6 +279,7 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
             </RawCopy>
           </section>
 
+          {result.skipped && (
           <section aria-labelledby="draft-skipped">
             <h2 id="draft-skipped" className="font-display text-h3 text-ink">
               Clauses left out
@@ -297,15 +298,16 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
               </ul>
             )}
           </section>
+          )}
 
-          {(result.notes.length > 0 || result.report) && (
+          {((result.notes?.length ?? 0) > 0 || result.report) && (
             <section aria-labelledby="draft-notes">
               <h2 id="draft-notes" className="font-display text-h3 text-ink">
                 Notes
               </h2>
-              {result.notes.length > 0 && (
+              {(result.notes?.length ?? 0) > 0 && (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-meta text-ink">
-                  {result.notes.map((n, i) => (
+                  {(result.notes ?? []).map((n, i) => (
                     <li key={i}>{plainNote(n)}</li>
                   ))}
                 </ul>
@@ -404,8 +406,9 @@ const STAMP_TITLE: Record<StampStatus, string> = {
   no_map: "No entry",
 };
 
-function StampDutyPanel({ result }: { result: DraftResult }) {
+function StampDutyPanel({ result }: { result: ClientDraftResult }) {
   const sd = result.stamp_duty;
+  if (!sd) return null;
   const view = stampDutyView(sd);
   return (
     <section aria-labelledby="draft-stamp" data-stamp-status={sd.status}>

@@ -116,6 +116,13 @@ export interface DraftResult {
 }
 
 /**
+ * What the screens can be given. The backend's client reply carries none of stamp_duty, skipped, notes or
+ * report, so a screen hides that part when it is missing. The mock always sends all four.
+ */
+export type ClientDraftResult = Omit<DraftResult, "stamp_duty" | "skipped" | "notes" | "report"> &
+  Partial<Pick<DraftResult, "stamp_duty" | "skipped" | "notes" | "report">>;
+
+/**
  * Every error body from /draft is wrapped in `detail`. Three shapes, for 422 and 409:
  *  - "validation": FastAPI's own, for a missing or out-of-range field: `{ detail: [{ loc, msg }] }`.
  *  - "refused": ours, `{ detail: { message, issues } }`, for details that are valid but wrong ("Please correct
@@ -144,7 +151,7 @@ export type DraftRefusal =
 export type DraftErrorStatus = 422 | 409;
 
 export type DraftOutcome =
-  | { ok: true; result: DraftResult }
+  | { ok: true; result: ClientDraftResult }
   /** `status` is 200 only for "test_mode" and "held". */
   | { ok: false; status: DraftErrorStatus | 200; refusal: DraftRefusal };
 

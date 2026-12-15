@@ -39,7 +39,7 @@ const call = (status: number, body: unknown) => requestDraftLive("d", REQ, async
 async function draftOf(stamp: unknown, label?: string): Promise<DraftResult> {
   const out = await call(200, reply(stamp, label));
   if (!out.ok) throw new Error("expected a draft");
-  return out.result;
+  return out.result as DraftResult;
 }
 
 const render = (result: DraftResult) => renderToStaticMarkup(createElement(DraftingOutput, { outcome: { ok: true, result } }));

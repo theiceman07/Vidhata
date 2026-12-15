@@ -32,7 +32,7 @@ const caseOf = (id: string) => DRAFT_CASES.find((c) => c.id === id)!.request;
 const success = (id: string): DraftResult => {
   const o = mockDraft(caseOf(id));
   if (!o.ok) throw new Error(`${id} was refused`);
-  return o.result;
+  return o.result as DraftResult;
 };
 const html = (o: DraftOutcome) => renderToStaticMarkup(createElement(DraftingOutput, { outcome: o }));
 
@@ -505,7 +505,7 @@ describe("the State and status of the stamp duty belong to the backend, not the 
     const withTerm = mockDraft({ ...caseOf("preview-check"), terms: { stamp_state: "Maharashtra" } });
     if (!plain.ok || !withTerm.ok) throw new Error("refused");
     expect(withTerm.result.stamp_duty).toEqual(plain.result.stamp_duty);
-    expect(withTerm.result.stamp_duty.state).toBe("Karnataka");
+    expect(withTerm.result.stamp_duty?.state).toBe("Karnataka");
     const noSeatState = mockDraft({ ...caseOf("preview-check"), seat: "Pune", terms: { stamp_state: "Maharashtra" } });
     if (!noSeatState.ok) throw new Error("refused");
     expect(noSeatState.result.stamp_duty).toMatchObject({ state: null, status: "no_state" });
