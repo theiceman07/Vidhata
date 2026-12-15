@@ -130,7 +130,7 @@ const settledNda: ContractDocument = {
       // no fixture rules it out: the advocate confirms, and here it is confirmed.
       headline: "Registration: to be checked with a legal expert",
       detail: "A legal expert should confirm whether registration applies.",
-      reason: "Whether registration applies is confirmed by your advocate.",
+      reason: "Whether registration applies is to be confirmed by a legal expert.",
       instructions: [
         "A legal expert should confirm whether registration applies.",
         "If it does, complete it as your advocate directs and attach the receipt here.",

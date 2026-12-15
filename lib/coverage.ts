@@ -24,7 +24,7 @@ export const COVERAGE = {
     "MSMED payment terms",
   ],
   /** Not a check. The pipeline has no stamp-duty table or registration rule. */
-  statutoryNote: "Stamp duty and registration are confirmed by your advocate.",
+  statutoryNote: "Stamp duty and registration are to be confirmed by a legal expert.",
   /** Checks that read one clause against another, at Layers 3 and 4. */
   crossClause: [
     "Uncapped indemnity against the liability cap",

@@ -116,7 +116,7 @@ export type NewFinding = Omit<Finding, "number" | "clientNumber">;
 export interface ExecutionStep {
   kind: "stamping" | "registration" | "esignature";
   applicable: boolean;
-  headline: string; // "Stamp duty: confirmed by your advocate"; a figure only on a fixture
+  headline: string; // "Stamp duty: to be confirmed by a legal expert"; a figure only on a fixture
   detail: string;
   reason: string; // why it does or does not apply
   instructions: string[];
@@ -876,7 +876,7 @@ export const PIPELINE_LAYERS: Record<
   2: {
     name: "Statutory compliance",
     description:
-      "Checks the draft against Indian Contract Act s.27 and s.74 and MSMED payment terms. Stamp duty and registration are confirmed by your advocate.",
+      "Checks the draft against Indian Contract Act s.27 and s.74 and MSMED payment terms. Stamp duty and registration are to be confirmed by a legal expert.",
   },
   3: {
     name: "Cross-clause consistency",

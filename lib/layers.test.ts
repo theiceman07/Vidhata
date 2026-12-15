@@ -26,7 +26,7 @@ describe("the pipeline layers", () => {
     // The pipeline has no stamp-duty table or registration rule. Layer 2 says
     // so: both are confirmed by the advocate, never checked.
     const text = PIPELINE_LAYERS[2].description;
-    expect(text).toContain("Stamp duty and registration are confirmed by your advocate");
+    expect(text).toContain("Stamp duty and registration are to be confirmed by a legal expert");
     expect(text.replace("Stamp duty and registration", "")).not.toMatch(/stamp|registration/i);
   });
 
