@@ -171,8 +171,7 @@ function TrainingPanel({
   return (
     <Panel id="training-title" title="Training use">
       <p className="text-body text-ink">
-        Vidhataa does not use your documents to train models unless you opt in.
-        It is off by default, and you can turn it off again at any time.
+        During the pilot, no document is sent to an AI provider.
       </p>
 
       <label
