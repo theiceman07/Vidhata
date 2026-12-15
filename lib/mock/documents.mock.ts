@@ -111,7 +111,7 @@ const settledNda: ContractDocument = {
       reason: "Sample entry. It shows how a vetted document will look; no advocate has vetted this sample.",
       instructions: [
         "Purchase Rs 100 e-stamp paper via SHCIL or an authorised vendor.",
-        "Print the settled document on the stamp paper.",
+        "Print the final document on the stamp paper.",
         "Have both signatories sign on the last page.",
       ],
       complete: true,
@@ -133,8 +133,8 @@ const settledNda: ContractDocument = {
       reason: "Whether registration applies is to be confirmed by a legal expert.",
       instructions: [
         "A legal expert should confirm whether registration applies.",
-        "If it does, complete it as your advocate directs and attach the receipt here.",
-        "Mark this step complete when your advocate has confirmed it and, if it applies, it is done.",
+        "If it does, complete it as a legal expert directs and attach the receipt here.",
+        "Mark this step complete when a legal expert has confirmed it and, if it applies, it is done.",
       ],
       complete: true,
       completedAt: "2026-08-07T06:40:00.000Z",

@@ -207,7 +207,9 @@ export default function SamplePage() {
                       <p className="mt-4 text-meta text-muted-fg">
                         {finding.disposition === "confirmed"
                           ? "Sample entry"
-                          : dispositionText(finding.disposition)}
+                          : finding.disposition === "overridden"
+                            ? "Overridden in this sample"
+                            : dispositionText(finding.disposition)}
                         {clause && (
                           <>
                             {" · "}

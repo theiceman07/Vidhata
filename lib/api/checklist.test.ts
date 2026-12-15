@@ -49,12 +49,12 @@ describe("a generated execution checklist", () => {
     const [stamping, registration] = await generatedChecklist("msa", "Maharashtra", 4_200_000);
     expect(stamping.applicable).toBe(true);
     expect(stamping.detail).toBe(
-      "Stamp duty depends on the state of execution and the instrument. Your advocate confirms the amount before you sign.",
+      "Stamp duty depends on the state of execution and the instrument. A legal expert should confirm the amount before you sign.",
     );
     // "Not required" is a legal conclusion with no audited rule behind it, so a
     // generated checklist keeps the step open for the advocate to confirm.
     expect(registration.applicable).toBe(true);
-    expect(registration.detail).toBe("Your advocate confirms whether registration applies.");
+    expect(registration.detail).toBe("A legal expert should confirm whether registration applies.");
   });
 
   it("cites no section of any Act", async () => {
