@@ -5,6 +5,7 @@ import {
   MARKER_LABEL,
   fieldOfLoc,
   plainNote,
+  clauseTier,
   plainReport,
   segmentDraft,
   stampDutyView,
@@ -264,7 +265,9 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
                 <li key={c.clause_no} className="rounded-card bg-surface p-5 lg:p-8">
                   <p className="flex flex-wrap items-baseline gap-x-3 text-meta text-muted-fg">
                     <span className="font-mono tabular-nums">Clause {c.clause_no}</span>
-                    <span className="rounded-full border border-line px-2 py-0.5 text-label">{c.source_tier}</span>
+                    {clauseTier(c, result) && (
+                      <span className="rounded-full border border-line px-2 py-0.5 text-label">{clauseTier(c, result)}</span>
+                    )}
                   </p>
                   <h3 className="mt-1 font-display text-h4 text-ink">{c.heading}</h3>
                   <p className="mt-2 whitespace-pre-line font-clause text-body leading-relaxed text-ink">

@@ -79,7 +79,8 @@ const DraftResultSchema = z
   .object({
     text: z.string(),
     draft_label: z.string(),
-    clauses: z.array(z.object({ clause_no: z.string(), heading: z.string(), text: z.string(), source_tier: z.string() }).passthrough()),
+    source_tier: z.string().optional(),
+    clauses: z.array(z.object({ clause_no: z.string(), heading: z.string(), text: z.string(), source_tier: z.string().optional() }).passthrough()),
     questions: z.array(z.object({ topic: z.string(), questions: z.array(z.object({ slot: z.string(), prompt: z.string() }).passthrough()) }).passthrough()),
     stamp_duty: z
       .object({

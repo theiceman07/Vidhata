@@ -43,7 +43,8 @@ export interface DraftClause {
   clause_no: string;
   heading: string;
   text: string;
-  source_tier: string;
+  /** The server's client reply may leave this off a clause; then the draft's own tier is used, or nothing. */
+  source_tier?: string;
 }
 
 export interface DraftQuestion {
@@ -96,6 +97,8 @@ export interface DraftResult {
   text: string;
   /** The banner: "Draft for Advocate Settlement ...". */
   draft_label: string;
+  /** One tier for the whole draft, as the server sends it once. */
+  source_tier?: string;
   clauses: DraftClause[];
   /** Open blanks, grouped by topic. */
   questions: DraftQuestionGroup[];
@@ -286,4 +289,16 @@ export function plainReport(report: string): string {
   r = r.replace(/\(?\b[A-Z]{2,8}-\d+[A-Za-z]?\b\)?\s*:?\s*/g, "");
   r = r.replace(/\s+([,.;])/g, "$1").replace(/([,;])\1+/g, "$1").replace(/[ \t]{2,}/g, " ");
   return r.trim();
+}
+
+/**
+ * The tier to print on a clause: the clause's own, else the draft's, else nothing.
+ * Any value that says "verified" is never printed: no clause is shown as verified.
+ */
+export function clauseTier(clause: DraftClause, draft: Pick<DraftResult, "source_tier">): string | null {
+  const raw = clause.source_tier ?? draft.source_tier;
+  if (typeof raw !== "string") return null;
+  const t = raw.trim();
+  if (!t || /\bverified\b/i.test(t)) return null;
+  return t;
 }
