@@ -22,8 +22,8 @@ const all = SOURCES.flatMap((d) => files(path.join(root, d))).map((f) => ({ f, t
 
 describe("label wording the frontend can produce", () => {
   it("never says a draft is vetted by a legal expert", () => {
-    // "yet to be vetted by a legal expert" is the pilot label and is allowed; the vetted label is not.
-    const hits = all.filter(({ text }) => /(?<!yet to be )\bvetted by a legal expert/i.test(text)).map(({ f }) => path.relative(root, f));
+    // "yet to be vetted" (the pilot label) and "not yet vetted" (a plain statement) are allowed; the vetted label is not.
+    const hits = all.filter(({ text }) => /(?<!yet to be |not yet )\bvetted by a legal expert/i.test(text)).map(({ f }) => path.relative(root, f));
     expect(hits).toEqual([]);
   });
 

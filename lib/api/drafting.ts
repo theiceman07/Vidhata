@@ -149,6 +149,12 @@ export async function requestDraftLive(
           detail: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
         });
       }
+      // The server says whether this client may read the draft. Anything but a true boolean, a
+      // missing field included, is a held draft: the server's own `withheld` sentence, no clauses.
+      if (!isObj(body) || body.client_may_read_draft !== true) {
+        const withheld = isObj(body) && typeof body.withheld === "string" && body.withheld.trim() ? body.withheld : HELD_DRAFT_TEXT;
+        return { ok: false, status: 200, refusal: { kind: "held", text: withheld, questions: parsed.data.questions } as DraftRefusal };
+      }
       return { ok: true, result: parsed.data as unknown as DraftResult };
     },
     async (res) => {

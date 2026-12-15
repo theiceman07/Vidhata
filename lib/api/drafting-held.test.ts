@@ -37,3 +37,31 @@ describe("the client's draft reply before sign-off", () => {
     await expect(call({ ...HELD, clauses: [{ text: "x" }] })).rejects.toBeInstanceOf(ApiError);
   });
 });
+
+describe("client_may_read_draft (labelled release)", () => {
+  const readable = {
+    text: "Draft", draft_label: "Draft, yet to be vetted by a legal expert", clauses: [], questions: [],
+    stamp_duty: { state: null, status: "no_state", article: null, duty: null, source: null, message: null },
+    markers: { to_be_confirmed: 0, defaults: 0, advocate_notes: 0 }, complete: true, skipped: [], notes: [],
+    report: null, version_no: null, saved: false,
+  };
+  const call = async (body: unknown) => {
+    const { requestDraftLive } = await import("@/lib/api/drafting");
+    return requestDraftLive("d1", { preview: true } as never, (async () => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } })) as never);
+  };
+
+  it("false: shows the server's withheld sentence and no draft", async () => {
+    const out = await call({ ...readable, client_may_read_draft: false, withheld: "The server's own sentence." });
+    expect(out).toMatchObject({ ok: false, refusal: { kind: "held", text: "The server's own sentence." } });
+  });
+
+  it("missing: treated as held", async () => {
+    const out = await call(readable);
+    expect(out).toMatchObject({ ok: false, refusal: { kind: "held" } });
+  });
+
+  it("true: the draft is returned", async () => {
+    const out = await call({ ...readable, client_may_read_draft: true });
+    expect(out).toMatchObject({ ok: true });
+  });
+});

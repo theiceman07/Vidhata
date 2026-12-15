@@ -9,6 +9,7 @@ import { requestDraftLive } from "@/lib/api/drafting";
 // One required answer is missing and one falls to its default.
 const PREVIEW = {
  "draft_label": "Draft for Advocate Settlement: provisional library clauses, to be settled by the advocate",
+ "client_may_read_draft": true,
  "source_tier": "provisional",
  "complete": false,
  "questions": [
@@ -44,6 +45,7 @@ const PREVIEW = {
 };
 const SAVED = {
  "draft_label": "Draft for Advocate Settlement: provisional library clauses, to be settled by the advocate",
+ "client_may_read_draft": true,
  "source_tier": "provisional",
  "complete": false,
  "questions": [

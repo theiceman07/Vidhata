@@ -27,7 +27,7 @@ const ROWS = [
 const REQ = { disclosing_party: "A Pvt Ltd", receiving_party: "B Pvt Ltd", effective_date: "2026-12-10", term_months: 12, seat: "Mumbai", preview: true };
 
 const reply = (stamp_duty: unknown, draft_label = "Draft for Advocate Settlement: provisional library clauses") => ({
-  text: "Draft", draft_label, clauses: [], questions: [], stamp_duty,
+  text: "Draft", draft_label, client_may_read_draft: true, clauses: [], questions: [], stamp_duty,
   markers: { to_be_confirmed: 0, defaults: 0, advocate_notes: 0 }, complete: true, skipped: [], notes: [],
   report: "r", version_no: null, saved: false,
 });
