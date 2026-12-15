@@ -238,13 +238,13 @@ function Sheet({ stage, reduced }: { stage: number; reduced: boolean }) {
         <p className="text-label text-muted-fg">
           {settled ? (
             <>
-              Signed off by{" "}
+              Sample sign-off by{" "}
               <span className="font-display text-meta text-ink">
                 {ADVOCATE?.name ?? "Advocate"}
               </span>
             </>
           ) : stage === 2 ? (
-            "With the advocate"
+            "Sample: with the advocate"
           ) : flagged ? (
             "Awaiting an advocate"
           ) : (

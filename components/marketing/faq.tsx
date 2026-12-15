@@ -25,12 +25,12 @@ const FAQS = [
   {
     question: "Is a Freemium draft safe to sign?",
     answer:
-      "No, and we would rather say so. Freemium gives you the draft and the findings so you can see what the screen catches and negotiate from something real. An advocate has not read it. Every paid plan includes an advocate settling each finding and signing off under their Bar enrolment. That sign-off is the legal act, and Freemium does not have it.",
+      "No, and we would rather say so. Freemium gives you the draft and the findings so you can see what the screen catches and negotiate from something real. No legal expert has read it, and in this pilot no draft has been vetted yet. Every draft is marked: Draft, yet to be vetted by a legal expert.",
   },
   {
     question: "Which plan do I need?",
     answer:
-      "The one that lists your agreement. Each plan covers a set of agreement types at one fixed price per contract, so you know the price before you start. Freemium includes AI drafting and a basic review with no advocate; every other plan includes an advocate's review.",
+      "The one that lists your agreement. Each plan covers a set of agreement types at one fixed price per contract, so you know the price before you start. Freemium includes AI drafting and a basic review with no advocate. Vetting by a legal expert is not live yet, and every draft is marked: Draft, yet to be vetted by a legal expert.",
   },
 ];
 

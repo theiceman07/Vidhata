@@ -118,7 +118,7 @@ export function planLabel(plan: PlanId | null | undefined): string {
  * own agreement lists (an NDA is in Freemium and Standard; a vendor agreement with an MSME in
  * Standard; an MSA and an employment agreement in Business), so the two cannot drift.
  */
-const PLAN_AGREEMENT: Record<string, string[]> = {
+export const PLAN_AGREEMENT: Record<string, string[]> = {
   nda: ["NDA"],
   vendor_supplier: ["Vendor Agreement (MSME)"],
   msa: ["MSA"],

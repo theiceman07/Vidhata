@@ -63,14 +63,14 @@ const CHECKS: Check[] = [
     notation: "Stamp",
     title: "Stamp duty",
     description:
-      "Stamp duty depends on the state of execution and the instrument. Your advocate confirms the amount before you sign.",
-    fragment: "Stamp duty: confirmed by your advocate",
+      "Stamp duty depends on the state of execution and the instrument. Confirm the amount with a legal expert before you sign.",
+    fragment: "Stamp duty: to confirm with a legal expert",
   },
   {
     notation: "Reg. Act",
     title: "Registration",
-    description: "Your advocate confirms whether registration applies.",
-    fragment: "Registration: confirmed by your advocate",
+    description: "Confirm with a legal expert whether registration applies.",
+    fragment: "Registration: to confirm with a legal expert",
   },
 ];
 
@@ -86,9 +86,9 @@ export function IndiaChecks() {
         <div className="grid gap-x-5 gap-y-6 lg:grid-cols-2 lg:items-end lg:[align-items:last_baseline]">
           <h2 className="font-display text-display text-ink">Built for Indian contracts</h2>
           <p className="max-w-xl text-lead text-muted-fg">
-            Four checks a generic drafting tool has no way to run, each against
-            the statute it names. Stamp duty and registration are confirmed by
-            your advocate.
+            Six checks a generic drafting tool has no way to run, each against
+            the statute it names. Stamp duty and registration are to be
+            confirmed with a legal expert.
           </p>
         </div>
 
