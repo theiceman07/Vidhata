@@ -17,12 +17,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
 import {
   getPrivacy,
   requestDataExport,
   requestDeletion,
-  setTrainingOptIn,
   withdrawDeletion,
 } from "@/lib/api/privacy";
 import {
@@ -102,7 +100,7 @@ export function PrivacySettings() {
       </p>
 
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
-        <TrainingPanel privacy={privacy} onChange={setPrivacy} />
+        <TrainingPanel />
         <ExportPanel />
         <div className="min-w-0 lg:col-span-2">
           <DeletionPanel privacy={privacy} onChange={setPrivacy} />
@@ -140,87 +138,11 @@ function Panel({
   );
 }
 
-function TrainingPanel({
-  privacy,
-  onChange,
-}: {
-  privacy: PrivacyState;
-  onChange: (next: PrivacyState) => void;
-}) {
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
-  const inFlight = useRef(false);
-
-  async function toggle(granted: boolean) {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setSaving(true);
-    setFailed(null);
-    try {
-      onChange(await setTrainingOptIn(MOCK_CLIENT_ORG.id, granted));
-    } catch (err) {
-      setFailed(
-        err instanceof Error ? err.message : "Could not save your choice.",
-      );
-    } finally {
-      setSaving(false);
-      inFlight.current = false;
-    }
-  }
-
+function TrainingPanel() {
   return (
     <Panel id="training-title" title="Training use">
       <p className="text-body text-ink">
         During the pilot, no document is sent to an AI provider.
-      </p>
-
-      <label
-        htmlFor="training-opt-in"
-        className="mt-4 flex cursor-pointer items-center gap-3 text-body text-ink"
-      >
-        <Switch
-          id="training-opt-in"
-          checked={privacy.trainingOptIn}
-          disabled={saving}
-          onCheckedChange={toggle}
-          className="data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=unchecked]:border-muted-fg/60 data-[state=unchecked]:bg-surface"
-        />
-        <span>
-          {privacy.trainingOptIn ? "On: you have opted in" : "Off"}
-          {privacy.consentLog.length > 0 && (
-            <span className="text-meta text-muted-fg">
-              {" "}
-              · changed{" "}
-              {stamp(privacy.consentLog[privacy.consentLog.length - 1].at)}
-            </span>
-          )}
-        </span>
-      </label>
-
-      {failed && (
-        <p role="alert" className="mt-3 text-meta text-ink">
-          {failed}
-        </p>
-      )}
-
-      <h3 className="mt-4 text-meta font-medium text-ink">Consent log</h3>
-      {privacy.consentLog.length === 0 ? (
-        <p className="mt-2 text-meta text-muted-fg">
-          No changes yet. Training use has never been on.
-        </p>
-      ) : (
-        <ol className="mt-2 space-y-1.5">
-          {[...privacy.consentLog].reverse().map((entry) => (
-            <li key={entry.at} className="text-meta text-ink">
-              {entry.granted ? "Turned on" : "Turned off"}
-              <span className="text-muted-fg"> · {stamp(entry.at)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className="mt-3 text-meta text-muted-fg">
-        This log is kept even if you ask for deletion, so a change you made can
-        be shown to have happened.
       </p>
     </Panel>
   );
