@@ -107,8 +107,8 @@ const settledNda: ContractDocument = {
       headline: "Stamp duty: Rs 100 (Delhi)",
       // A sample entry: the figure stands for one an advocate confirmed on
       // this sample document. A generated checklist never states one.
-      detail: "Sample entry, as confirmed by the advocate who settled this sample document.",
-      reason: "Sample entry, as confirmed by the advocate who settled this sample document.",
+      detail: "Sample entry. It shows how a vetted document will look; no advocate has vetted this sample.",
+      reason: "Sample entry. It shows how a vetted document will look; no advocate has vetted this sample.",
       instructions: [
         "Purchase Rs 100 e-stamp paper via SHCIL or an authorised vendor.",
         "Print the settled document on the stamp paper.",
@@ -128,11 +128,11 @@ const settledNda: ContractDocument = {
       // The wording a generated checklist has (lib/api/documents.ts). Whether
       // registration applies is a legal call with no audited rule behind it, so
       // no fixture rules it out: the advocate confirms, and here it is confirmed.
-      headline: "Registration: confirmed by your advocate",
-      detail: "Your advocate confirms whether registration applies.",
+      headline: "Registration: to be checked with a legal expert",
+      detail: "A legal expert should confirm whether registration applies.",
       reason: "Whether registration applies is confirmed by your advocate.",
       instructions: [
-        "Your advocate confirms whether registration applies.",
+        "A legal expert should confirm whether registration applies.",
         "If it does, complete it as your advocate directs and attach the receipt here.",
         "Mark this step complete when your advocate has confirmed it and, if it applies, it is done.",
       ],

@@ -205,7 +205,9 @@ export default function SamplePage() {
                         <CitationBlock citation={finding.citation} />
                       </div>
                       <p className="mt-4 text-meta text-muted-fg">
-                        {dispositionText(finding.disposition)}
+                        {finding.disposition === "confirmed"
+                          ? "Sample entry"
+                          : dispositionText(finding.disposition)}
                         {clause && (
                           <>
                             {" · "}
@@ -269,9 +271,9 @@ export default function SamplePage() {
         <section className="tile-grain w-full bg-parchment">
           <div className="site-wrap py-24 md:py-32">
             <SectionHead title="The execution checklist">
-              What remains before a settled document takes effect. The entries below are a sample:
-              on a real document the checklist states no stamp-duty figure, and your advocate
-              confirms the amount for the state you sign in.
+              What remains before a finished document takes effect. The entries below are a sample:
+              on a real document the checklist states no stamp-duty figure, and a legal expert
+              should confirm the amount for the state you sign in.
             </SectionHead>
             <ol className="mt-16 grid gap-5 md:grid-cols-3">
               {steps.map((step, i) => (
