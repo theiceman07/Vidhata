@@ -24,8 +24,8 @@ const COMMITMENTS = [
     body: "Client documents are encrypted.",
   },
   {
-    title: "No training without opt-in",
-    body: "Your documents are not used to train models unless you opt in. The opt-in is off by default and can be withdrawn. This is how Vidhataa handles consent under the Digital Personal Data Protection Act, 2023.",
+    title: "How your documents are handled",
+    body: "During the pilot, no document is sent to an AI provider. Our Drafting Agent fills clause templates with your answers. If we switch on AI review, we will update our Privacy Policy and tell you first.",
   },
   {
     title: "Audit trail",

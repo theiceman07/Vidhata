@@ -22,7 +22,7 @@ export default function NotFound() {
           <Link href="/">Back to home</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/sample">See a settled document</Link>
+          <Link href="/sample">See a sample document</Link>
         </Button>
       </div>
       <p className="mt-8 text-body text-muted-fg">
