@@ -66,12 +66,12 @@ function buildExecutionSteps(doc: ContractDocument): ExecutionStep[] {
     {
       kind: "stamping",
       applicable: true,
-      headline: "Stamp duty: confirmed by your advocate",
+      headline: "Stamp duty: to be confirmed by a legal expert",
       detail:
-        "Stamp duty depends on the state of execution and the instrument. Your advocate confirms the amount before you sign.",
+        "Stamp duty depends on the state of execution and the instrument. A legal expert should confirm the amount before you sign.",
       reason: `Stamp duty depends on the state of execution (${doc.stateOfExecution}) and the instrument.`,
       instructions: [
-        "Your advocate confirms the amount before you sign.",
+        "A legal expert should confirm the amount before you sign.",
         "Pay it as your advocate confirms, and attach the certificate here as proof.",
         "Have both signatories sign the settled document.",
       ],
@@ -83,11 +83,11 @@ function buildExecutionSteps(doc: ContractDocument): ExecutionStep[] {
     {
       kind: "registration",
       applicable: true,
-      headline: "Registration: confirmed by your advocate",
-      detail: "Your advocate confirms whether registration applies.",
-      reason: "Whether registration applies is confirmed by your advocate.",
+      headline: "Registration: to be confirmed by a legal expert",
+      detail: "A legal expert should confirm whether registration applies.",
+      reason: "Whether registration applies is to be confirmed by a legal expert.",
       instructions: [
-        "Your advocate confirms whether registration applies.",
+        "A legal expert should confirm whether registration applies.",
         "If it does, complete it as your advocate directs and attach the receipt here.",
         "Mark this step complete when your advocate has confirmed it and, if it applies, it is done.",
       ],
