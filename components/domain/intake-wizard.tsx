@@ -23,7 +23,7 @@ import { DRAFT_NEEDS, readBrief } from "@/lib/api/brief";
 import { briefHints, saveDraftPrefill } from "@/lib/draftForm";
 import { BRIEF_KEY } from "@/components/marketing/deal-prompt";
 import { ContractTypePicker } from "@/components/domain/contract-type-picker";
-import { plansFor } from "@/lib/config/plans";
+import { defaultPlanFor, plansFor } from "@/lib/config/plans";
 import { BACKEND_CODE_BY_TYPE } from "@/lib/api/backend-documents";
 import { PlanPicker } from "@/components/domain/plan-picker";
 import { intakeSchema, type IntakeFormValues } from "@/lib/intakeSchema";
@@ -137,13 +137,14 @@ export function IntakeWizard() {
 
   const values = watch();
 
-  // The plan has to cover the type. A type with one plan has it chosen for the client (they still
-  // see it, and its price, on the plan step); a change of type clears a plan that no longer fits.
+  // The plan has to cover the type. A type with one plan has it chosen for the client, and a Service
+  // Agreement defaults to Standard (defaultPlanFor); they still see it, and its price, on the plan
+  // step. A change of type clears a plan that no longer fits.
   useEffect(() => {
     if (!values.type) return;
     const covering = plansFor(values.type, values.typeCode);
     if (values.plan && covering.some((p) => p.id === values.plan)) return;
-    setValue("plan", (covering.length === 1 ? covering[0].id : undefined) as never);
+    setValue("plan", defaultPlanFor(values.type, values.typeCode) as never);
   }, [values.type, values.typeCode, values.plan, setValue]);
 
   async function goNext() {

@@ -154,6 +154,20 @@ export function plansFor(type: ModelledContractType | "other", code?: string): P
   return PLANS.filter((p) => p.agreements.some((a) => names.includes(a)));
 }
 
+/**
+ * The plan chosen for the client when they have not chosen one, so the invite-only launch never
+ * stops a client on a plan question. A type with one plan has it. A Service Agreement is covered by
+ * Freemium (the basic one) and Standard; it defaults to Standard, the plan with an advocate's
+ * review, which is what the portal settles. Any other type with several plans has no default: the
+ * client chooses, as before.
+ */
+export function defaultPlanFor(type: ModelledContractType | "other", code?: string): PlanId | undefined {
+  const covering = plansFor(type, code);
+  if (covering.length === 1) return covering[0].id;
+  if (type === "other" && code === "service_agreement" && covering.some((p) => p.id === "standard")) return "standard";
+  return undefined;
+}
+
 export function planCovers(plan: PlanId, type: ModelledContractType | "other", code?: string): boolean {
   return plansFor(type, code).some((p) => p.id === plan);
 }
