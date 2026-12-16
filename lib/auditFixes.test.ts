@@ -19,7 +19,7 @@ describe("the contract types a client is shown", () => {
 
   it("supports exactly the types opened so far", () => {
     const supported = LISTED_CATALOGUE.filter((e) => e.available).map((e) => e.id);
-    expect([...supported].sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "nda", "offer-letter", "partnership", "sla", "sow", "term-sheet", "vendor"]);
+    expect([...supported].sort()).toEqual(["confidentiality-ip", "data-processing", "employment", "esop", "loi", "msa", "nda", "offer-letter", "partnership", "sales-agreement", "service-agreement", "sla", "sow", "term-sheet", "vendor"]);
   });
 
   it("lists the Founders' Agreement and the SHA as coming soon", () => {
@@ -28,8 +28,8 @@ describe("the contract types a client is shown", () => {
   });
 
   // Tejaswi, 1 Dec 2026: listed as the backend's 19; Available only after a passed preview.
-  it("lists MSA as coming soon until its preview passes", () => {
-    expect(listed("msa")?.available).toBe(false);
+  it("lists MSA, Service Agreement and Sales Agreement as available", () => {
+    for (const id of ["msa", "service-agreement", "sales-agreement"]) expect(listed(id)?.available, id).toBe(true);
   });
 
   it("still knows MSA and employment, so a document that has one keeps its label", () => {
