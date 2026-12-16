@@ -5,6 +5,7 @@ import { vi } from "vitest";
 // The shape the live server returned on 1 Dec (field names only; values are made up).
 const serverReply = () => ({
   draft_label: "Draft for Advocate Settlement: provisional library clauses",
+  client_may_read_draft: true,
   source_tier: "provisional",
   clauses: [{ clause_no: "1", heading: "Parties", text: "Between A and B.", citation: "x", source_tier: "provisional" }],
   version_no: null,

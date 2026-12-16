@@ -5,12 +5,13 @@ import {
   MARKER_LABEL,
   fieldOfLoc,
   plainNote,
+  clauseTier,
   plainReport,
   segmentDraft,
   stampDutyView,
   type DraftOutcome,
   type DraftRefusal,
-  type DraftResult,
+  type ClientDraftResult,
   type MarkerKind,
   type StampStatus,
 } from "@/lib/drafting";
@@ -233,18 +234,13 @@ function FullText({ text }: { text: string }) {
  * (`action`, e.g. "Send for review"). Clauses left out, notes and the full text sit under the clauses.
  * One column below lg, the rail after the clauses.
  */
-function DraftSuccess({ result, action }: { result: DraftResult; action?: React.ReactNode }) {
+function DraftSuccess({ result, action }: { result: ClientDraftResult; action?: React.ReactNode }) {
   const totalMarkers = result.markers.to_be_confirmed + result.markers.default + result.markers.advocate;
   return (
     <div className="w-full space-y-4">
-      {/* The banner is the response's own words, and the first thing on the page: kept short and quiet.
-          A label that does not say the draft is for settlement gets that line above it. */}
+      {/* The banner is the server's own label field, printed once, whatever its text. Nothing is
+          added or rewritten here, so the screen, the file and the tests carry the backend's one text. */}
       <div role="note" aria-label="Draft status" className="rounded-control bg-ink px-4 py-2 text-paper">
-        {!/draft for advocate settlement/i.test(result.draft_label) && (
-          <p data-testid="draft-settlement-line" className="text-label font-medium leading-snug">
-            Draft for Advocate Settlement
-          </p>
-        )}
         <p className="flex items-center gap-2.5 text-label font-medium leading-snug">
           <Icon name="flag" size={18} className="shrink-0" />
           <span data-testid="draft-banner" className="[text-wrap:balance]">{result.draft_label}</span>
@@ -269,7 +265,9 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
                 <li key={c.clause_no} className="rounded-card bg-surface p-5 lg:p-8">
                   <p className="flex flex-wrap items-baseline gap-x-3 text-meta text-muted-fg">
                     <span className="font-mono tabular-nums">Clause {c.clause_no}</span>
-                    <span className="rounded-full border border-line px-2 py-0.5 text-label">{c.source_tier}</span>
+                    {clauseTier(c, result) && (
+                      <span className="rounded-full border border-line px-2 py-0.5 text-label">{clauseTier(c, result)}</span>
+                    )}
                   </p>
                   <h3 className="mt-1 font-display text-h4 text-ink">{c.heading}</h3>
                   <p className="mt-2 whitespace-pre-line font-clause text-body leading-relaxed text-ink">
@@ -281,6 +279,7 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
             </RawCopy>
           </section>
 
+          {result.skipped && (
           <section aria-labelledby="draft-skipped">
             <h2 id="draft-skipped" className="font-display text-h3 text-ink">
               Clauses left out
@@ -299,15 +298,16 @@ function DraftSuccess({ result, action }: { result: DraftResult; action?: React.
               </ul>
             )}
           </section>
+          )}
 
-          {(result.notes.length > 0 || result.report) && (
+          {((result.notes?.length ?? 0) > 0 || result.report) && (
             <section aria-labelledby="draft-notes">
               <h2 id="draft-notes" className="font-display text-h3 text-ink">
                 Notes
               </h2>
-              {result.notes.length > 0 && (
+              {(result.notes?.length ?? 0) > 0 && (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-meta text-ink">
-                  {result.notes.map((n, i) => (
+                  {(result.notes ?? []).map((n, i) => (
                     <li key={i}>{plainNote(n)}</li>
                   ))}
                 </ul>
@@ -406,8 +406,9 @@ const STAMP_TITLE: Record<StampStatus, string> = {
   no_map: "No entry",
 };
 
-function StampDutyPanel({ result }: { result: DraftResult }) {
+function StampDutyPanel({ result }: { result: ClientDraftResult }) {
   const sd = result.stamp_duty;
+  if (!sd) return null;
   const view = stampDutyView(sd);
   return (
     <section aria-labelledby="draft-stamp" data-stamp-status={sd.status}>

@@ -10,7 +10,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const REQ = { disclosing_party: "A Pvt Ltd", receiving_party: "B Pvt Ltd", effective_date: "2026-12-01", term_months: 12, seat: "Mumbai", preview: true };
 const OK = {
-  text: "Draft", draft_label: "Draft for Advocate Settlement", clauses: [], questions: [],
+  text: "Draft", draft_label: "Draft for Advocate Settlement", client_may_read_draft: true, clauses: [], questions: [],
   stamp_duty: { state: "Maharashtra", status: "check", article: "5(h)(B)", duty: "Rs 500", source: null, message: null },
   markers: { to_be_confirmed: 1, default: 2, advocate: 3 }, complete: false, skipped: [], notes: [],
   report: null, version_no: null, saved: false,

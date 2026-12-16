@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isStubReply, MESSAGE_TEST_MODE, readRefusal, type DraftOutcome, type DraftRefusal, type DraftRequest, type DraftResult } from "@/lib/drafting";
+import { isStubReply, MESSAGE_TEST_MODE, readRefusal, type DraftOutcome, type DraftRefusal, type DraftRequest, type ClientDraftResult } from "@/lib/drafting";
 import { mockDraft } from "@/lib/mock/drafting.mock";
 import { readDetail } from "@/lib/net/failure";
 import { accessToken, apiBase, ApiError, API_TIMEOUT_MS, bounded, codeOfStatus, type Fetcher } from "./backend";
@@ -79,8 +79,10 @@ const DraftResultSchema = z
   .object({
     text: z.string(),
     draft_label: z.string(),
-    clauses: z.array(z.object({ clause_no: z.string(), heading: z.string(), text: z.string(), source_tier: z.string() }).passthrough()),
+    source_tier: z.string().optional(),
+    clauses: z.array(z.object({ clause_no: z.string(), heading: z.string(), text: z.string(), source_tier: z.string().optional() }).passthrough()),
     questions: z.array(z.object({ topic: z.string(), questions: z.array(z.object({ slot: z.string(), prompt: z.string() }).passthrough()) }).passthrough()),
+    // The client's reply from the backend sends none of stamp_duty, skipped, notes or report.
     stamp_duty: z
       .object({
         state: z.string().nullable(),
@@ -91,12 +93,13 @@ const DraftResultSchema = z
         source: z.string().nullable().default(null),
         message: z.string().nullable(),
       })
-      .passthrough(),
+      .passthrough()
+      .optional(),
     markers: z.object({ to_be_confirmed: z.number(), default: z.number(), advocate: z.number() }).passthrough(),
     complete: z.boolean(),
-    skipped: z.array(z.object({ card_id: z.string(), reason: z.string() }).passthrough()),
-    notes: z.array(z.string()),
-    report: z.string().nullable(),
+    skipped: z.array(z.object({ card_id: z.string(), reason: z.string() }).passthrough()).optional(),
+    notes: z.array(z.string()).optional(),
+    report: z.string().nullable().optional(),
     version_no: z.number().nullable(),
     saved: z.boolean(),
   })
@@ -149,7 +152,13 @@ export async function requestDraftLive(
           detail: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
         });
       }
-      return { ok: true, result: parsed.data as unknown as DraftResult };
+      // The server says whether this client may read the draft. Anything but a true boolean, a
+      // missing field included, is a held draft: the server's own `withheld` sentence, no clauses.
+      if (!isObj(body) || body.client_may_read_draft !== true) {
+        const withheld = isObj(body) && typeof body.withheld === "string" && body.withheld.trim() ? body.withheld : HELD_DRAFT_TEXT;
+        return { ok: false, status: 200, refusal: { kind: "held", text: withheld, questions: parsed.data.questions } as DraftRefusal };
+      }
+      return { ok: true, result: parsed.data as unknown as ClientDraftResult };
     },
     async (res) => {
       if (res.status === 422 || res.status === 409) {

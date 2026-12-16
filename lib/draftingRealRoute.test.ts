@@ -27,7 +27,7 @@ const ROWS = [
 const REQ = { disclosing_party: "A Pvt Ltd", receiving_party: "B Pvt Ltd", effective_date: "2026-12-10", term_months: 12, seat: "Mumbai", preview: true };
 
 const reply = (stamp_duty: unknown, draft_label = "Draft for Advocate Settlement: provisional library clauses") => ({
-  text: "Draft", draft_label, clauses: [], questions: [], stamp_duty,
+  text: "Draft", draft_label, client_may_read_draft: true, clauses: [], questions: [], stamp_duty,
   markers: { to_be_confirmed: 0, defaults: 0, advocate_notes: 0 }, complete: true, skipped: [], notes: [],
   report: "r", version_no: null, saved: false,
 });
@@ -39,7 +39,7 @@ const call = (status: number, body: unknown) => requestDraftLive("d", REQ, async
 async function draftOf(stamp: unknown, label?: string): Promise<DraftResult> {
   const out = await call(200, reply(stamp, label));
   if (!out.ok) throw new Error("expected a draft");
-  return out.result;
+  return out.result as DraftResult;
 }
 
 const render = (result: DraftResult) => renderToStaticMarkup(createElement(DraftingOutput, { outcome: { ok: true, result } }));
@@ -126,16 +126,23 @@ describe("a backend in stub mode", () => {
   });
 });
 
-describe("the settlement line", () => {
-  const LINE = 'data-testid="draft-settlement-line"';
+describe("the draft label", () => {
+  const BANNER = 'data-testid="draft-banner"';
+  const count = (html: string, needle: string) => html.split(needle).length - 1;
 
-  it("sits above a label that does not say it", async () => {
-    const html = render(await draftOf(ROWS[0], "Draft from the verified clause library"));
-    expect(html).toContain(LINE);
-    expect(html.indexOf("Draft for Advocate Settlement")).toBeLessThan(html.indexOf("Draft from the verified clause library"));
+  it.each([
+    "Draft for Advocate Settlement: provisional library clauses",
+    "Draft, yet to be vetted by a legal expert",
+    "Some other label",
+  ])("prints the server's label once and adds no other line: %s", async (label) => {
+    const html = render(await draftOf(ROWS[0], label));
+    expect(count(html, BANNER)).toBe(1);
+    expect(html).toContain(label);
+    expect(html).not.toContain('data-testid="draft-settlement-line"');
   });
 
-  it("is not repeated when the label already says it", async () => {
-    expect(render(await draftOf(ROWS[0]))).not.toContain(LINE);
+  it("adds no settlement line of its own above the new label", async () => {
+    const html = render(await draftOf(ROWS[0], "Draft, yet to be vetted by a legal expert"));
+    expect(html).not.toContain("Draft for Advocate Settlement");
   });
 });
