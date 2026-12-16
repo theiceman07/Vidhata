@@ -12,6 +12,7 @@ import {
   asksMutual,
   asksSupplierCategory,
   partiesNote,
+  timeOfEssenceHelp,
   SUPPLIER_CATEGORIES,
   buildDraftRequest,
   draftFormReady,
@@ -129,6 +130,11 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
                 If you leave this blank, one clause that depends on it is left out of the draft and listed as skipped.
               </p>
             </div>
+          )}
+          {timeOfEssenceHelp(code) && (
+            <p className="rounded-control border border-line bg-surface p-3 text-meta text-ink" data-testid="time-of-essence-help">
+              {timeOfEssenceHelp(code)}
+            </p>
           )}
           {asksMutual(type) && (
             <label className="flex items-center gap-2 text-body text-ink">

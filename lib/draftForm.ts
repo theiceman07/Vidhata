@@ -64,6 +64,17 @@ export function asksSupplierCategory(code?: string): boolean {
   return code === "sow";
 }
 
+/**
+ * Help text on the forms where late delivery or late work matters (Tejaswi, 16 Dec 2026). Word for
+ * word as she wrote it: the wording is the advocate's, so it is not reworded here.
+ */
+export const TIME_OF_ESSENCE_HELP =
+  "If work or goods arrive late and you still wish to proceed, accept them in writing and state at that moment that you reserve your right to claim compensation for the delay. If you do not give notice at acceptance, you lose your right to claim for that delay. Reserving your rights preserves your compensation claim, but it does not preserve a right to reject those goods or avoid the contract for that late delivery. If you want to reject or terminate instead, do not accept \u2014 and for goods, reject promptly before a reasonable time passes.";
+export const TIME_OF_ESSENCE_CODES: readonly string[] = ["sow", "service_agreement", "vendor_supplier", "sla", "sales_agreement", "msa"];
+export function timeOfEssenceHelp(code?: string): string | null {
+  return code && TIME_OF_ESSENCE_CODES.includes(code) ? TIME_OF_ESSENCE_HELP : null;
+}
+
 /** A note above the parties for a contract whose version can name only so many. The partnership deed names two. */
 export function partiesNote(code?: string): string | null {
   return code === "partnership_deed"

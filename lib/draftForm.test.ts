@@ -179,3 +179,18 @@ describe("SOW supplier category and the partnership note (Tejaswi's go, 13 Dec)"
     }
   });
 });
+
+describe("the late delivery help text", () => {
+  it("is shown on SOW, Service, Vendor, SLA, Sales and MSA, word for word, and nowhere else", async () => {
+    const { timeOfEssenceHelp, TIME_OF_ESSENCE_HELP } = await import("@/lib/draftForm");
+    expect(TIME_OF_ESSENCE_HELP).toBe(
+      "If work or goods arrive late and you still wish to proceed, accept them in writing and state at that moment that you reserve your right to claim compensation for the delay. If you do not give notice at acceptance, you lose your right to claim for that delay. Reserving your rights preserves your compensation claim, but it does not preserve a right to reject those goods or avoid the contract for that late delivery. If you want to reject or terminate instead, do not accept — and for goods, reject promptly before a reasonable time passes.",
+    );
+    for (const code of ["sow", "service_agreement", "vendor_supplier", "sla", "sales_agreement", "msa"]) {
+      expect(timeOfEssenceHelp(code), code).toBe(TIME_OF_ESSENCE_HELP);
+    }
+    for (const code of [undefined, "nda", "consultant_freelancer", "dpa", "sha", "employment_contract"]) {
+      expect(timeOfEssenceHelp(code as string | undefined), String(code)).toBeNull();
+    }
+  });
+});
