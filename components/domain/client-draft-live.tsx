@@ -11,6 +11,8 @@ import {
   partyRolesFor,
   asksMutual,
   asksSupplierCategory,
+  asksMobilisationDate,
+  asksPaymentTimeOfEssence,
   partiesNote,
   timeOfEssenceHelp,
   SUPPLIER_CATEGORIES,
@@ -46,9 +48,9 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
   const [outcome, setOutcome] = useState<DraftOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const ready = draftFormReady(form);
+  const ready = draftFormReady(form, code, answers);
   const open = outcome?.ok ? outcome.result.questions : outcome?.refusal.kind === "held" ? outcome.refusal.questions : null;
-  const questions = open ? questionsToAsk(open) : [];
+  const questions = open ? questionsToAsk(open, code) : [];
 
   async function preview(e: React.FormEvent) {
     e.preventDefault();
@@ -56,7 +58,7 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
     setBusy(true);
     setError(null);
     try {
-      setOutcome(await requestDraft(docId, buildDraftRequest(form, type, answers)));
+      setOutcome(await requestDraft(docId, buildDraftRequest(form, type, answers, code)));
     } catch (err) {
       setOutcome(null);
       setError(err instanceof Error ? err.message : "We couldn't prepare the draft. Try again.");
@@ -135,6 +137,43 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
             <p className="rounded-control border border-line bg-surface p-3 text-meta text-ink" data-testid="time-of-essence-help">
               {timeOfEssenceHelp(code)}
             </p>
+          )}
+          {asksMobilisationDate(code) && (
+            <div className="space-y-1 md:max-w-xs">
+              <Label htmlFor="mobilisation_date">Mobilisation date</Label>
+              <Input
+                id="mobilisation_date"
+                className="h-12"
+                type="date"
+                value={answers.mobilisation_date ?? ""}
+                onChange={(e) => setAnswers((a) => ({ ...a, mobilisation_date: e.target.value }))}
+                required
+              />
+              <p className="text-label text-muted-fg">The date the supplier starts. If it is left blank, the draft is missing that date.</p>
+            </div>
+          )}
+          {asksPaymentTimeOfEssence(code) && (
+            <div className="space-y-1" data-testid="payment-time-of-essence">
+              <p className="text-body text-ink" id="payment_toe_label">Is time of the essence for payment?</p>
+              <div className="flex gap-4 text-body text-ink" role="radiogroup" aria-labelledby="payment_toe_label">
+                {[
+                  ["true", "Yes"],
+                  ["false", "No"],
+                ].map(([v, label]) => (
+                  <label key={v} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="payment_time_of_essence"
+                      value={v}
+                      checked={(answers.payment_time_of_essence ?? "false") === v}
+                      onChange={() => setAnswers((a) => ({ ...a, payment_time_of_essence: v }))}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              <p className="text-label text-muted-fg">Left alone, the answer is No.</p>
+            </div>
           )}
           {asksMutual(type) && (
             <label className="flex items-center gap-2 text-body text-ink">
