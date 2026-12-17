@@ -11,6 +11,9 @@ import {
   partyRolesFor,
   asksMutual,
   asksSupplierCategory,
+  asksNotice,
+  isValidEmail,
+  NOTICE_HELP,
   partiesNote,
   SUPPLIER_CATEGORIES,
   buildDraftRequest,
@@ -45,7 +48,7 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
   const [outcome, setOutcome] = useState<DraftOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const ready = draftFormReady(form);
+  const ready = draftFormReady(form, code);
   const open = outcome?.ok ? outcome.result.questions : outcome?.refusal.kind === "held" ? outcome.refusal.questions : null;
   const questions = open ? questionsToAsk(open) : [];
 
@@ -55,7 +58,7 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
     setBusy(true);
     setError(null);
     try {
-      setOutcome(await requestDraft(docId, buildDraftRequest(form, type, answers)));
+      setOutcome(await requestDraft(docId, buildDraftRequest(form, type, answers, code)));
     } catch (err) {
       setOutcome(null);
       setError(err instanceof Error ? err.message : "We couldn't prepare the draft. Try again.");
@@ -85,10 +88,10 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
         )}
         <div className="grid gap-6 lg:grid-cols-2">
           <div className={PANEL}>
-            <PartyFieldset id="first" legend={roles.first} party={form.first} onChange={(p) => setParty("first", p)} />
+            <PartyFieldset id="first" legend={roles.first} notice={asksNotice(code)} party={form.first} onChange={(p) => setParty("first", p)} />
           </div>
           <div className={PANEL}>
-            <PartyFieldset id="second" legend={roles.second} party={form.second} onChange={(p) => setParty("second", p)} />
+            <PartyFieldset id="second" legend={roles.second} notice={asksNotice(code)} party={form.second} onChange={(p) => setParty("second", p)} />
           </div>
         </div>
 
@@ -192,11 +195,13 @@ function PartyFieldset({
   id,
   legend,
   party,
+  notice,
   onChange,
 }: {
   id: string;
   legend: string;
   party: PartyFields;
+  notice: boolean;
   onChange: (patch: Partial<PartyFields>) => void;
 }) {
   const addressLabel = party.type === "company" ? "Registered office address" : "Residential address";
@@ -219,6 +224,34 @@ function PartyFieldset({
         <Label htmlFor={`${id}_address`}>{addressLabel}</Label>
         <Input id={`${id}_address`} className="h-12" value={party.address} onChange={(e) => onChange({ address: e.target.value })} />
       </div>
+      {notice && (
+        <div className="space-y-3 border-t border-line pt-3" data-testid={`${id}-notice`}>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}_notice_address`}>Address for notices</Label>
+            <Input id={`${id}_notice_address`} className="h-12" value={party.noticeAddress} onChange={(e) => onChange({ noticeAddress: e.target.value })} required />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}_notice_email`}>Email for notices</Label>
+            <Input
+              id={`${id}_notice_email`}
+              className="h-12"
+              type="email"
+              value={party.noticeEmail}
+              onChange={(e) => onChange({ noticeEmail: e.target.value })}
+              aria-invalid={party.noticeEmail.trim() !== "" && !isValidEmail(party.noticeEmail)}
+              required
+            />
+            {party.noticeEmail.trim() !== "" && !isValidEmail(party.noticeEmail) && (
+              <p role="alert" className="text-label text-ink">Enter a valid email address.</p>
+            )}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}_notice_contact`}>Contact person for notices (optional)</Label>
+            <Input id={`${id}_notice_contact`} className="h-12" value={party.noticeContact} onChange={(e) => onChange({ noticeContact: e.target.value })} />
+          </div>
+          <p className="text-meta text-muted-fg" data-testid={`${id}-notice-help`}>{NOTICE_HELP}</p>
+        </div>
+      )}
     </fieldset>
   );
 }
