@@ -107,7 +107,7 @@ export function partiesLimits(code?: string): PartiesLimits | null {
   if (code === "sha" || code === "pre_sha") {
     return { company: "required", founders: { min: 1, max: 4 }, investors: { min: 1, max: 3 } };
   }
-  if (code === "founders_agreement") return { company: "optional", founders: { min: 1, max: 4 }, investors: null };
+  if (code === "founders_agreement") return { company: "optional", founders: { min: 2, max: 4 }, investors: null };
   return null;
 }
 

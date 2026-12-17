@@ -250,7 +250,7 @@ describe("parties list: Founders', SHA and Pre-SHA (Tejaswi, 17 Dec 2026; backen
     expect(usesPartiesList("nda")).toBe(false);
     expect(partiesLimits("sha")).toEqual({ company: "required", founders: { min: 1, max: 4 }, investors: { min: 1, max: 3 } });
     expect(partiesLimits("pre_sha")?.investors).toEqual({ min: 1, max: 3 });
-    expect(partiesLimits("founders_agreement")).toEqual({ company: "optional", founders: { min: 1, max: 4 }, investors: null });
+    expect(partiesLimits("founders_agreement")).toEqual({ company: "optional", founders: { min: 2, max: 4 }, investors: null });
   });
 
   it("sends `parties` with a notice on each, and leaves out disclosing_party and receiving_party", () => {
@@ -268,6 +268,9 @@ describe("parties list: Founders', SHA and Pre-SHA (Tejaswi, 17 Dec 2026; backen
     const f = shaForm();
     f.list.company = emptyListParty();
     f.list.investors = [];
+    f.list.founders = [person("Asha Rao")];
+    expect(draftFormReady(f, "founders_agreement")).toBe(false);
+    f.list.founders = [person("Asha Rao"), person("Dev Menon")];
     expect(draftFormReady(f, "founders_agreement")).toBe(true);
     const req = buildDraftRequest(f, "other", {}, "founders_agreement");
     expect(req.parties).not.toHaveProperty("company");
@@ -299,5 +302,7 @@ describe("parties list: Founders', SHA and Pre-SHA (Tejaswi, 17 Dec 2026; backen
   it("starts with the minimum rows for each contract", () => {
     expect(emptyPartiesForm("sha")).toMatchObject({ founders: [expect.anything()], investors: [expect.anything()] });
     expect(emptyPartiesForm("founders_agreement").investors).toHaveLength(0);
+    expect(emptyPartiesForm("founders_agreement").founders).toHaveLength(2);
+    expect(emptyPartiesForm("sha").founders).toHaveLength(1);
   });
 });
