@@ -154,7 +154,7 @@ export function ClientDraftLive({ docId, type = "other", code }: { docId: string
           )}
           {asksPaymentTimeOfEssence(code) && (
             <div className="space-y-1" data-testid="payment-time-of-essence">
-              <p className="text-body text-ink" id="payment_toe_label">Is time of the essence for payment?</p>
+              <p className="text-body text-ink" id="payment_toe_label">Should payment dates also be of the essence?</p>
               <div className="flex gap-4 text-body text-ink" role="radiogroup" aria-labelledby="payment_toe_label">
                 {[
                   ["true", "Yes"],

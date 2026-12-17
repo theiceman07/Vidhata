@@ -216,6 +216,13 @@ describe("016 slots: mobilisation date and Vendor payment time of the essence (P
     expect(buildDraftRequest(f, "other", {}, "sales_agreement").terms).not.toHaveProperty("payment_time_of_essence");
   });
 
+  it("words the Vendor question as agreed, Yes/No, default No", () => {
+    const src = read("components/domain/client-draft-live.tsx");
+    expect(src).toContain("Should payment dates also be of the essence?");
+    expect(src).not.toContain("Is time of the essence for payment?");
+    expect(src).toContain('(answers.payment_time_of_essence ?? "false") === v');
+  });
+
   it("hides the server's question only where the form asks it itself (Sales keeps its own)", () => {
     const group = (slot: string) => [{ topic: "t", questions: [{ slot, prompt: "p", kind: "yes_no", status: "open" }] }] as never;
     expect(questionsToAsk(group("payment_time_of_essence"), "vendor_supplier")).toHaveLength(0);
