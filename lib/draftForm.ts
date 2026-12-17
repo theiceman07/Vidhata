@@ -1,4 +1,4 @@
-import type { DraftQuestionGroup, DraftRequest, PartyNotice } from "@/lib/drafting";
+import type { DraftQuestionGroup, DraftRequest, ListedParty, PartyNotice } from "@/lib/drafting";
 import type { ModelledContractType } from "@/lib/types";
 
 export type PartyType = "company" | "individual";
@@ -87,6 +87,91 @@ export function asksNotice(code?: string): boolean {
   return !!code && code in PARTY_ROLES_BY_CODE && code !== "offer_letter";
 }
 
+// ------------------------------------------------------------------ parties list (backend #74)
+
+/** Founders', SHA and Pre-SHA name their parties as a list: a company, founders and investors. */
+export const PARTIES_LIST_CODES = ["founders_agreement", "sha", "pre_sha"] as const;
+export function usesPartiesList(code?: string): boolean {
+  return !!code && (PARTIES_LIST_CODES as readonly string[]).includes(code);
+}
+
+export interface PartiesLimits {
+  /** "required": the company must be named. "optional": it may be left out. */
+  company: "required" | "optional";
+  founders: { min: number; max: number };
+  /** null: this contract has no investors. */
+  investors: { min: number; max: number } | null;
+}
+
+export function partiesLimits(code?: string): PartiesLimits | null {
+  if (code === "sha" || code === "pre_sha") {
+    return { company: "required", founders: { min: 1, max: 4 }, investors: { min: 1, max: 3 } };
+  }
+  if (code === "founders_agreement") return { company: "optional", founders: { min: 1, max: 4 }, investors: null };
+  return null;
+}
+
+/** One listed party on the form. The three notice fields are the same as on a two-party contract. */
+export interface ListParty {
+  name: string;
+  description: string;
+  noticeAddress: string;
+  noticeEmail: string;
+  noticeContact: string;
+}
+
+export interface PartiesForm {
+  company: ListParty;
+  founders: ListParty[];
+  investors: ListParty[];
+}
+
+export const emptyListParty = (): ListParty => ({ name: "", description: "", noticeAddress: "", noticeEmail: "", noticeContact: "" });
+
+export function emptyPartiesForm(code?: string): PartiesForm {
+  const lim = partiesLimits(code);
+  const rows = (n: number) => Array.from({ length: n }, emptyListParty);
+  return { company: emptyListParty(), founders: rows(lim?.founders.min ?? 1), investors: rows(lim?.investors?.min ?? 0) };
+}
+
+/** A name the server accepts: at most 200 characters, no [ ] { } and no line break. */
+export function isValidPartyName(v: string): boolean {
+  const n = v.trim();
+  return n !== "" && n.length <= 200 && !/[\[\]{}\r\n]/.test(n);
+}
+
+const listNoticeReady = (p: ListParty) => p.noticeAddress.trim() !== "" && isValidEmail(p.noticeEmail);
+const listPartyReady = (p: ListParty) => isValidPartyName(p.name) && listNoticeReady(p);
+const listPartyBlank = (p: ListParty) =>
+  [p.name, p.description, p.noticeAddress, p.noticeEmail, p.noticeContact].every((x) => x.trim() === "");
+
+/** True when the list meets the counts for this contract and every listed party is complete. */
+export function partiesListReady(list: PartiesForm, code?: string): boolean {
+  const lim = partiesLimits(code);
+  if (!lim) return false;
+  const companyReady = lim.company === "required" ? listPartyReady(list.company) : listPartyBlank(list.company) || listPartyReady(list.company);
+  if (!companyReady) return false;
+  const inRange = (n: number, r: { min: number; max: number }) => n >= r.min && n <= r.max;
+  if (!inRange(list.founders.length, lim.founders) || !list.founders.every(listPartyReady)) return false;
+  if (lim.investors && (!inRange(list.investors.length, lim.investors) || !list.investors.every(listPartyReady))) return false;
+  return true;
+}
+
+function listedOf(p: ListParty, withDescription: boolean): ListedParty {
+  const out: ListedParty = { name: p.name.trim(), notice: noticeOf({ noticeAddress: p.noticeAddress, noticeEmail: p.noticeEmail, noticeContact: p.noticeContact } as PartyFields) };
+  if (withDescription && p.description.trim()) out.description = p.description.trim();
+  return out;
+}
+
+/** The `parties` block: company (when named), founders, and investors where the contract has them. */
+export function buildParties(list: PartiesForm, code?: string): NonNullable<DraftRequest["parties"]> {
+  const lim = partiesLimits(code);
+  const parties: NonNullable<DraftRequest["parties"]> = { founders: list.founders.map((p) => listedOf(p, false)) };
+  if (list.company.name.trim()) parties.company = listedOf(list.company, true);
+  if (lim?.investors) parties.investors = list.investors.map((p) => listedOf(p, true));
+  return parties;
+}
+
 export const NOTICE_HELP = "Notices under this agreement will be sent to this address and email.";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -112,20 +197,23 @@ export interface DraftForm {
   term_months: string;
   seat: string;
   mutual: boolean;
+  /** Founders', SHA and Pre-SHA only: the parties list. */
+  list: PartiesForm;
 }
 
 export function emptyDraftForm(): DraftForm {
   const party = (): PartyFields => ({ name: "", type: "company", address: "", noticeAddress: "", noticeEmail: "", noticeContact: "" });
-  return { first: party(), second: party(), effective_date: "", term_months: "12", seat: "", mutual: true };
+  return { first: party(), second: party(), effective_date: "", term_months: "12", seat: "", mutual: true, list: emptyPartiesForm() };
 }
 
 /** True when the five required deal facts are there and in range. Addresses are optional. */
 export function draftFormReady(f: DraftForm, code?: string): boolean {
   const term = Number(f.term_months);
-  if (asksNotice(code) && !(noticeReady(f.first) && noticeReady(f.second))) return false;
+  const listed = usesPartiesList(code);
+  if (listed && !partiesListReady(f.list, code)) return false;
+  if (!listed && asksNotice(code) && !(noticeReady(f.first) && noticeReady(f.second))) return false;
   return (
-    f.first.name.trim() !== "" &&
-    f.second.name.trim() !== "" &&
+    (listed || (f.first.name.trim() !== "" && f.second.name.trim() !== "")) &&
     /^\d{4}-\d{2}-\d{2}$/.test(f.effective_date) &&
     Number.isInteger(term) &&
     term >= 1 &&
@@ -152,13 +240,15 @@ export function buildDraftRequest(
   for (const [slot, value] of Object.entries(answers)) {
     if (!FORM_SLOTS.has(slot) && value.trim() !== "") terms[slot] = value.trim();
   }
-  terms.party_a_type = f.first.type;
-  terms.party_b_type = f.second.type;
-  if (f.first.address.trim()) terms.party_a_address = f.first.address.trim();
-  if (f.second.address.trim()) terms.party_b_address = f.second.address.trim();
+  if (!usesPartiesList(code)) {
+    terms.party_a_type = f.first.type;
+    terms.party_b_type = f.second.type;
+    if (f.first.address.trim()) terms.party_a_address = f.first.address.trim();
+    if (f.second.address.trim()) terms.party_b_address = f.second.address.trim();
+  }
+  const listed = usesPartiesList(code);
   const request: DraftRequest = {
-    disclosing_party: f.first.name.trim(),
-    receiving_party: f.second.name.trim(),
+    ...(listed ? { parties: buildParties(f.list, code) } : { disclosing_party: f.first.name.trim(), receiving_party: f.second.name.trim() }),
     effective_date: f.effective_date,
     term_months: Number(f.term_months),
     seat: f.seat.trim(),
@@ -166,7 +256,7 @@ export function buildDraftRequest(
     preview: true,
   };
   if (asksMutual(type)) request.mutual = f.mutual;
-  if (asksNotice(code)) {
+  if (asksNotice(code) && !usesPartiesList(code)) {
     request.disclosing_party_notice = noticeOf(f.first);
     request.receiving_party_notice = noticeOf(f.second);
   }

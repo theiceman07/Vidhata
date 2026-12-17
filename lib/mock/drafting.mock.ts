@@ -116,7 +116,8 @@ export function validationErrors(request: DraftRequest): ValidationDetail[] {
 /** Details that are valid in form but wrong: our `{ detail: { message, issues } }`. */
 export function dealDetailIssues(request: DraftRequest): string[] {
   const issues: string[] = [];
-  if (request.disclosing_party.trim().toLowerCase() === request.receiving_party.trim().toLowerCase()) {
+  const a = (request.disclosing_party ?? "").trim().toLowerCase();
+  if (a !== "" && a === (request.receiving_party ?? "").trim().toLowerCase()) {
     issues.push("The disclosing party and the receiving party are the same.");
   }
   if (request.effective_date < MOCK_TODAY) issues.push("The effective date is in the past.");
@@ -167,7 +168,7 @@ export function mockDraft(request: DraftRequest): DraftOutcome {
   const clauses: DraftClause[] = [
     {
       clause_no: "1", heading: "Parties", source_tier: "provisional",
-      text: `This ${kind} Non-Disclosure Agreement is made on ${request.effective_date} between ${request.disclosing_party.trim()} (the Disclosing Party) and ${request.receiving_party.trim()} (the Receiving Party).`,
+      text: `This ${kind} Non-Disclosure Agreement is made on ${request.effective_date} between ${(request.disclosing_party ?? "").trim()} (the Disclosing Party) and ${(request.receiving_party ?? "").trim()} (the Receiving Party).`,
     },
     {
       clause_no: "2", heading: "Purpose", source_tier: "provisional",

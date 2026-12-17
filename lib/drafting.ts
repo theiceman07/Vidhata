@@ -16,9 +16,25 @@ export interface PartyNotice {
   contact_person?: string;
 }
 
+/** One listed party in `parties` (backend #74): the company, a founder or an investor. */
+export interface ListedParty {
+  name: string;
+  /** Company and investors only; left out when empty. */
+  description?: string;
+  notice: PartyNotice;
+}
+
+export interface PartiesRequest {
+  company?: ListedParty;
+  founders?: ListedParty[];
+  investors?: ListedParty[];
+}
+
 export interface DraftRequest {
-  disclosing_party: string;
-  receiving_party: string;
+  /** Two-party contracts only. Founders', SHA and Pre-SHA send `parties` and leave both out. */
+  disclosing_party?: string;
+  receiving_party?: string;
+  parties?: PartiesRequest;
   /** Notice details per party. Sent for every contract except the Offer Letter. */
   disclosing_party_notice?: PartyNotice;
   receiving_party_notice?: PartyNotice;
