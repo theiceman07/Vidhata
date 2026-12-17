@@ -79,7 +79,8 @@ export function IntakeWizard() {
       clientName: "",
       counterpartyName: "",
       counterpartyIsMsme: false,
-      transactionValue: 0,
+      // Blank: a client who does not state a value sends none (a typed 0 is a real zero).
+      transactionValue: undefined,
       durationMonths: 12,
       stateOfExecution: "",
       // The one default: Vidhataa settles Indian contracts, so unless a brief
@@ -369,6 +370,7 @@ export function IntakeWizard() {
                 className="h-12"
                 id="transactionValue"
                 type="number"
+                placeholder="Optional"
                 {...register("transactionValue")}
               />
               {errors.transactionValue && (

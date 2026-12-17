@@ -17,7 +17,11 @@ export const intakeSchema = z.object({
   clientName: z.string().min(2, "Enter your company name."),
   counterpartyName: z.string().min(2, "Enter the counterparty's name."),
   counterpartyIsMsme: z.boolean(),
-  transactionValue: z.coerce.number().min(0, "Transaction value cannot be negative."),
+  // Left blank, nothing is sent and nothing is stored. A typed 0 is a real zero (Tejaswi, 17 Dec 2026).
+  transactionValue: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined || (typeof v === "number" && Number.isNaN(v)) ? undefined : v),
+    z.coerce.number().min(0, "Transaction value cannot be negative.").optional(),
+  ),
   durationMonths: z.coerce.number().min(1, "Enter the contract duration."),
   stateOfExecution: z.string().min(1, "Choose the state of execution."),
   governingLaw: z.string().min(2, "Enter the governing law."),
