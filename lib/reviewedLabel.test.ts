@@ -15,9 +15,9 @@ const at = "2026-12-04T10:00:00Z";
 const html = (status: Parameters<typeof signOffRecord>[0]["status"], who: typeof advocate | null = advocate, when: string | null = at) =>
   renderToStaticMarkup(createElement(ReviewedByAdvocate, { signOff: signOffRecord({ status, advocate: who, settledAt: when }) }));
 
-describe("the Reviewed by advocate label", () => {
+describe("the Vetted by a legal expert label", () => {
   it("shows once sign-off is on record", () => {
-    for (const s of ["settled", "executed"] as const) expect(html(s)).toContain("Reviewed by advocate");
+    for (const s of ["settled", "executed"] as const) expect(html(s)).toContain("Vetted by a legal expert");
   });
   it("is absent before sign-off, including on an AI draft", () => {
     for (const s of ["draft", "analysing", "pending_review", "under_review", "revision", "ai_draft"] as const) expect(html(s)).toBe("");

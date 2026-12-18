@@ -246,7 +246,7 @@ export function AdvocatePanel({
     : "mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-meta";
 
   return (
-    <ContextPanel title="Your advocate" className={className}>
+    <ContextPanel title="Legal expert" className={className}>
       {signOff ? (
         <>
           <div className="flex items-center gap-3.5">
@@ -268,7 +268,7 @@ export function AdvocatePanel({
       ) : doc.claimedAt ? (
         <>
           <p className={body}>
-            An empanelled advocate has claimed this document and holds it alone until sign-off.
+            A legal expert has claimed this document and holds it alone until sign-off.
           </p>
           <dl className={rows}>
             <dt className={calm ? "text-calm-secondary" : "text-muted-fg"}>Claimed</dt>
@@ -298,7 +298,7 @@ function stationsFor(doc: ClientDocument): Station[] {
   };
   const signOff: Station = {
     title: "Sign-off",
-    body: "The advocate records the sign-off. Only then do you read the settled document, and its agent can explain any clause.",
+    body: "A legal expert records the sign-off. Only then do you read the settled document, and its agent can explain any clause.",
     current: false,
   };
 
@@ -307,11 +307,11 @@ function stationsFor(doc: ClientDocument): Station[] {
     return [
       {
         title: "You answer",
-        body: `${n} ${n === 1 ? "request" : "requests"} from your advocate. Your answers go back together.`,
+        body: `${n} ${n === 1 ? "request" : "requests"} from a legal expert. Your answers go back together.`,
         current: true,
       },
       {
-        title: "Your advocate settles each finding",
+        title: "A legal expert settles each finding",
         body: `Your answer is weighed against the finding it concerns, and the document becomes Draft ${doc.version + 1}.`,
         current: false,
       },
@@ -340,13 +340,13 @@ function stationsFor(doc: ClientDocument): Station[] {
   if (doc.status === "pending_review") {
     return [
       {
-        title: "An advocate claims it",
-        body: "It is in the queue. The advocate who claims it holds it alone until sign-off.",
+        title: "A legal expert takes it up",
+        body: "It is in the queue. The legal expert who takes it up holds it alone until sign-off.",
         current: true,
       },
       {
         title: "Review of each finding",
-        body: "Every finding from the first pass is settled by the advocate, with its source.",
+        body: "Every finding from the first pass is settled by the legal expert, with its source.",
         current: false,
       },
       signOff,
@@ -356,7 +356,7 @@ function stationsFor(doc: ClientDocument): Station[] {
 
   return [
     {
-      title: "An advocate reviews the findings",
+      title: "A legal expert reviews the findings",
       body: "Each finding from the first pass is settled with its source. If an answer is needed from you, it appears on your documents.",
       current: true,
     },
@@ -567,7 +567,7 @@ export function OnYourDesk({ currentId, className }: { currentId: string; classN
         <p className="text-meta text-muted-fg">
           Nothing else is waiting on you.
           {withAdvocate > 0 &&
-            ` ${withAdvocate} ${withAdvocate === 1 ? "document is" : "documents are"} with an advocate.`}
+            ` ${withAdvocate} ${withAdvocate === 1 ? "document is" : "documents are"} with a legal expert.`}
         </p>
       ) : (
         <ul className="space-y-2">
