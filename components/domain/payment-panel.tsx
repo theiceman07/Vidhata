@@ -63,7 +63,7 @@ export function PaymentPanel({
       <div className="min-w-0">
         <p className="text-label font-medium text-muted-fg">Screened</p>
         <h2 id="pay-title" className="mt-1 font-display text-h2 text-ink">
-          Pay the fee for your plan
+          Your plan
         </h2>
         <p className="mt-3 max-w-measure text-body text-ink">
           You chose the {plan.label} plan for this document. This is a preview: no payment is taken.
