@@ -53,14 +53,14 @@ function heroFor(doc: ClientDocument): Hero | null {
         next:
           doc.plan === "freemium"
             ? "When screening ends the AI draft and its findings are yours to read. Freemium has no advocate review."
-            : "When screening ends you pay the fee, then it joins the advocate queue.",
+            : "When screening ends, the next step is your plan. No payment is taken.",
       };
     case "awaiting_payment":
       return {
-        headline: "Screened, waiting for your payment",
+        headline: "Screened, your plan is next",
         mover: "you",
-        move: "Pay the fee",
-        next: "Once it is paid, it joins the advocate queue.",
+        move: "Continue with your plan",
+        next: "No payment is taken.",
       };
     case "pending_review":
       return {
