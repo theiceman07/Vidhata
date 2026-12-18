@@ -443,7 +443,7 @@ export default function ReviewPage() {
     ? "Unclaimed"
     : mine
       ? "Claimed by you"
-      : `Held by ${doc.advocate?.name}`;
+      : "Held by another advocate";
 
   return (
     <>
@@ -472,7 +472,7 @@ export default function ReviewPage() {
           settled && doc.settledAt ? (
             <span className="inline-flex items-center gap-1 text-label text-ink">
               <Tick state="done" size="sm" />
-              Signed off by {doc.advocate?.name}
+              {mine ? "Signed off by you" : "Signed off by an advocate"}
             </span>
           ) : undefined
         }

@@ -146,7 +146,7 @@ export function signOffBlockers(
   if (doc.advocate.id !== advocateId) {
     // Claims are exclusive, so there is nothing this advocate can do to
     // clear it; the blocker says whose document it is.
-    return [{ findingId: null, label: `Held by ${doc.advocate.name}` }];
+    return [{ findingId: null, label: "Held by another advocate" }];
   }
 
   const numbers = findingNumbers(doc);

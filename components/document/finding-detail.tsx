@@ -193,7 +193,7 @@ export function FindingDetail({
                 <p className="mt-1 text-meta text-muted-fg">
                   {role === "client"
                     ? "Your advocate asked for your answer"
-                    : `${request.requestedBy}, advocate`}{" "}
+                    : "Advocate"}{" "}
                   · {format(new Date(request.requestedAt), "d MMM yyyy")}
                 </p>
               </div>

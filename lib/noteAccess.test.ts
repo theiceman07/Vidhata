@@ -24,7 +24,7 @@ describe("who may write working notes on a document", () => {
   });
 
   it("is not another advocate, and the reason names who holds it", () => {
-    const reason = "Held by Farhan Sheikh";
+    const reason = "Held by another advocate";
     expect(canWriteNotes({ status: "revision", advocate: theirs }, me)).toEqual({
       add: refused(reason),
       change: refused(reason),
@@ -52,7 +52,7 @@ describe("who may write working notes on a document", () => {
   });
 
   it("is nobody else after sign-off, and the reason is the holder's, not the sign-off", () => {
-    const reason = "Held by Farhan Sheikh";
+    const reason = "Held by another advocate";
     expect(canWriteNotes({ status: "settled", advocate: theirs }, me)).toEqual({
       add: refused(reason),
       change: refused(reason),
