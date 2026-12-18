@@ -99,7 +99,7 @@ export default function ConsultationPage() {
         current.some((c) => c.id === made.id) ? current : [made, ...current],
       );
       setQuestion("");
-      toast.success(`Request made to ${made.advocateName}`);
+      toast.success("Request made to a legal expert");
     } catch (err) {
       setFailed(
         err instanceof Error ? err.message : "Could not send your request.",
@@ -156,7 +156,7 @@ export default function ConsultationPage() {
     );
   }
 
-  const advocate = advocateLabel(signOff.advocate);
+  const advocate = advocateLabel();
 
   return (
     <div className="w-full">
@@ -181,8 +181,7 @@ export default function ConsultationPage() {
               Ask {advocate}
             </h2>
             <p className="mt-1 text-meta text-muted-fg">
-              Settled this document · Bar enrolment{" "}
-              <span className="font-mono">{signOff.enrolment}</span>
+              Settled this document
             </p>
             <form
               onSubmit={send}
@@ -444,7 +443,7 @@ function RequestItem({
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-fg">
         <span>
           <span className="text-body font-medium text-ink">
-            {r.advocateName}
+            A legal expert
           </span>
           {" · "}
           {format(new Date(r.requestedAt), "d MMM yyyy")}
@@ -495,7 +494,7 @@ function RequestItem({
           <p className="mt-2 font-display text-h2 text-ink">{rupees(r.fee)}</p>
           <p className="text-meta text-muted-fg">{PRICE_BASIS}</p>
           <p className="mt-3 text-meta text-ink">
-            {r.advocateName} accepted. Nothing is charged until you pay. This is
+            A legal expert accepted. Nothing is charged until you pay. This is
             separate from the document fee.
           </p>
           <p className="mt-1 text-meta text-muted-fg">
@@ -524,14 +523,14 @@ function RequestItem({
 
       {r.status === "accepted" && paid && (
         <p className="mt-2 text-meta text-muted-fg">
-          Paid. {r.advocateName} will answer here.
+          Paid. A legal expert will answer here.
         </p>
       )}
 
       {r.status === "answered" && r.answer && (
         <div className="mt-4 border-l-2 border-line pl-4">
           <p className="text-label font-medium text-muted-fg">
-            Answer from {r.advocateName}
+            Answer from a legal expert
           </p>
           <p className="mt-1.5 max-w-measure whitespace-pre-line text-meta text-ink">
             {r.answer}

@@ -223,22 +223,12 @@ export function DealOnFile({
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 /**
  * Who is answerable for this document.
  *
- * Named only by the sign-off record. Before it, a client is told that an
- * advocate holds the document and since when, and that the name and enrolment
- * number come with the sign-off: who holds a document is not for a client to
- * know before an advocate has put their name to it.
+ * Never named. Before a sign-off, a client is told that an
+ * advocate holds the document and since when. After it, a client is told "a
+ * legal expert" and the sign-off date. The advocate is never named on any output.
  */
 export function AdvocatePanel({
   doc,
@@ -260,17 +250,8 @@ export function AdvocatePanel({
       {signOff ? (
         <>
           <div className="flex items-center gap-3.5">
-            <span
-              aria-hidden
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface font-display text-body text-ink"
-            >
-              {initials(signOff.advocate)}
-            </span>
             <div className="min-w-0">
-              <p className="truncate text-body font-medium text-ink">{signOff.advocate}</p>
-              <p className="text-meta text-muted-fg">
-                Empanelled advocate · <span className="font-mono">{signOff.enrolment}</span>
-              </p>
+              <p className="truncate text-body font-medium text-ink">A legal expert</p>
             </div>
           </div>
           <dl className={rows}>
@@ -293,14 +274,10 @@ export function AdvocatePanel({
             <dt className={calm ? "text-calm-secondary" : "text-muted-fg"}>Claimed</dt>
             <dd className={calm ? "text-calm-ink" : "text-ink"}>{format(new Date(doc.claimedAt), "d MMM yyyy")}</dd>
           </dl>
-          <p className={cn("mt-3", note)}>
-            Their name and enrolment number are recorded with the sign-off.
-          </p>
         </>
       ) : (
         <p className={note}>
-          No advocate sign-off is recorded for this document. The advocate is named with their
-          enrolment number once a sign-off is recorded.
+          No sign-off is recorded for this document.
         </p>
       )}
     </ContextPanel>

@@ -73,7 +73,7 @@ export function DocumentAgent({
   const chat = useDocumentChat({ documentId: doc.id, transport });
   const messages = chat.messages;
   // Named by the sign-off record, which this agent only ever has: it explains a settled document.
-  const advocate = doc.signOff?.advocate ?? "your advocate";
+  const advocate = "a legal expert";
 
   // The summary is a reading of the settled text, held to its clauses, and what the agent
   // answers an overview question from. Without it the agent still quotes the clauses.
@@ -195,8 +195,8 @@ export function DocumentAgent({
                   <p className="mt-1 text-body text-ink">
                     That asks what you should do, not what the document says.{" "}
                     {CONSULTATIONS_ENABLED
-                      ? `${advocate} settled this document and can advise you.`
-                      : `${advocate} settled this document. Questions about your own situation are for an advocate.`}
+                      ? `A legal expert settled this document and can advise you.`
+                      : `A legal expert settled this document. Questions about your own situation are for an advocate.`}
                   </p>
                   {CONSULTATIONS_ENABLED && (<>
                   <Link

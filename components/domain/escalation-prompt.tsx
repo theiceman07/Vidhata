@@ -23,13 +23,13 @@ export function EscalationPrompt({ advocateName, href }: EscalationPromptProps) 
         </p>
         {!CONSULTATIONS_ENABLED ? (
           <p className="mt-3 text-body text-ink">
-            {advocateName} settled this document. Questions about your own situation are for an advocate.
+            A legal expert settled this document. Questions about your own situation are for an advocate.
           </p>
         ) : (
         <>
         {/* The button's label is long and its base style does not wrap: on a phone it must wrap inside the card, and be tall enough to tap. */}
         <Button asChild size="sm" className="mt-3 h-auto min-h-11 w-full whitespace-normal py-2 text-center sm:w-auto">
-          <Link href={href}>Request a consultation with {advocateName}</Link>
+          <Link href={href}>Request a consultation with a legal expert</Link>
         </Button>
         <p className="mt-2 text-meta text-muted-fg">
           {CONSULTATION.label} · {CONSULTATION.price} {PRICE_BASIS}

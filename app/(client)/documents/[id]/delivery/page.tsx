@@ -117,7 +117,7 @@ export default function DeliveryPage() {
           {
             href: `${base}/consultation`,
             label: "Consultation",
-            note: `Ask ${advocateLabel(delivery.signOff.advocate)}, who settled it.`,
+            note: `Ask ${advocateLabel()}, who settled it.`,
           },
         ]
       : []),
@@ -142,14 +142,10 @@ export default function DeliveryPage() {
       >
         <h2 id="signoff-title" className="flex items-center gap-2 font-display text-h3 text-ink">
           <Tick state="done" size="lg" />
-          Signed off by {delivery.signOff.advocate}
+          Signed off by a legal expert
         </h2>
         <ReviewedByAdvocate signOff={delivery.signOff} />
         <dl className="contents">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-label text-muted-fg">Bar enrolment</dt>
-            <dd className="font-mono text-meta text-ink">{delivery.signOff.enrolment}</dd>
-          </div>
           <div className="flex flex-col gap-0.5">
             <dt className="text-label text-muted-fg">Date</dt>
             <dd className="text-meta text-ink">{format(new Date(delivery.signOff.at), "d MMMM yyyy")}</dd>
@@ -207,7 +203,7 @@ export default function DeliveryPage() {
                 {delivery.settlementNotes.map((n) => (
                   <li key={n.id}>
                     <SettlementNoteView
-                      label={`Your advocate's note · ${delivery.signOff.advocate}`}
+                      label="A legal expert's note"
                       clauseNumber={n.clauseNumber}
                       text={n.text}
                       releasedAt={n.releasedAt}
