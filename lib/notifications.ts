@@ -41,8 +41,8 @@ function ofDocument(doc: NotifiableDocument): ClientNotification[] {
           kind: "awaiting_payment",
           at: doc.createdAt,
           title: doc.title,
-          event: "Screened. Pay the fee to send it to an advocate.",
-          text: `${doc.title} is screened. Pay the fee to send it to an advocate.`,
+          event: "Screened. The fee step is next. Preview: no payment is taken.",
+          text: `${doc.title} is screened. The fee step is next. Preview: no payment is taken.`,
         },
       ];
     case "pending_review":

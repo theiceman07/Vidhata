@@ -190,7 +190,7 @@ describe("what each state says", () => {
     expect(buildClientNotifications([notifiableDocument(doc)], [])).toMatchObject([
       {
         kind: "awaiting_payment",
-        text: `${doc.title} is screened. Pay the fee to send it to an advocate.`,
+        text: `${doc.title} is screened. The fee step is next. Preview: no payment is taken.`,
         href: `/documents/${doc.id}`,
       },
     ]);

@@ -94,7 +94,7 @@ export function yourMove(doc: MoveSource): Move | null {
   }
   if (doc.status === "awaiting_payment") {
     return {
-      note: "Screened. Pay the fee to send it to an advocate.",
+      note: "Screened. The fee step is next. Preview: no payment is taken.",
       action: "Pay",
       href: `/documents/${doc.id}`,
     };

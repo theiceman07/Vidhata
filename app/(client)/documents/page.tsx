@@ -162,7 +162,7 @@ export default function DocumentsPage() {
           destination="draft"
           restore
           placeholder="Describe a new deal: who it is with, what it covers, where it will be signed"
-          note="Drafted, screened, then signed off by an advocate"
+          note="Draft, yet to be vetted by a legal expert"
         />
       </section>
 

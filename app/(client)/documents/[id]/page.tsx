@@ -249,7 +249,7 @@ export default function DocumentPage() {
             onPaid={(paid) => {
               setDoc(paid);
               getClientTrail(ORG, paid.id).then((entries) => entries && setTrail(entries));
-              toast.success("Fee paid. Your document is in the advocate queue.");
+              toast.success("Preview step done. No payment was taken.");
             }}
           />
           <ContextPanel title="Where it is" compact className="h-full">
