@@ -9,6 +9,8 @@ import { DURATION, EASE, duration } from "@/lib/motion";
 import type { WorkspaceDocument, WorkspaceFinding } from "@/lib/types";
 import { PIPELINE_LAYERS, clauseNumberFromReference } from "@/lib/types";
 import { AddedByLabel } from "./added-by-label";
+import { UnverifiedLabel } from "./unverified-label";
+import { showsUnverifiedLabel } from "@/lib/reviewState";
 import { useFindingStateOf, useReviewScope } from "./review-scope-context";
 import { ScopeTagLabel } from "./scope-tag-label";
 import { scopeNote } from "@/lib/reviewScope";
@@ -153,6 +155,7 @@ export function FindingDetail({
             <SeverityMark severity={finding.severity} />
             <StateLabel state={state} />
             {finding.source === "advocate" && <AddedByLabel />}
+            {showsUnverifiedLabel(finding) && <UnverifiedLabel />}
             {tag && <ScopeTagLabel tag={tag} />}
           </div>
           {/* Said only where there is a decision to make. What was decided
