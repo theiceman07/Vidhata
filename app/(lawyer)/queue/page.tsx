@@ -771,8 +771,8 @@ function UpNext({
         </ul>
       ) : (
         <p className="rounded-card bg-paper p-4 text-meta text-muted-fg">
-          The first pass raised no findings. The review is a read of the text
-          and the sign-off.
+          The first pass raised no findings. That is not a finding that the draft
+          is sound: the review is still a read of the text and the sign-off.
         </p>
       )}
 

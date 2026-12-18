@@ -256,7 +256,7 @@ export function ClauseIndex({
         >
           {findings.length === 0 ? (
             <p className="px-2 text-meta text-muted-fg">
-              The first pass raised no findings against this document.
+              The first pass raised no findings. That is not a finding that the draft is sound.
             </p>
           ) : shown.length === 0 ? (
             <p className="px-2 text-meta text-muted-fg">
