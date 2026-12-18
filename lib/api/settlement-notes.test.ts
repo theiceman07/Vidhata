@@ -46,10 +46,10 @@ describe("writing a settlement note", () => {
     expect(Number.isNaN(new Date(note.createdAt).getTime())).toBe(false);
   });
 
-  it("is refused for anyone but the advocate who holds the document, who is named", async () => {
+  it("is refused for anyone but the advocate who holds the document, who is not named", async () => {
     const { id, clause } = await held();
     expect(await refusal(addSettlementNote(otherAdvocate.id, id, clause, "A note."))).toBe(
-      "Test Advocate holds this document.",
+      "Another advocate holds this document.",
     );
     expect(await settle(listSettlementNotes(advocate.id, id))).toEqual([]);
   });
@@ -144,7 +144,7 @@ describe("marking and editing a settlement note", () => {
   it("is refused to another advocate, and for a note that is not there", async () => {
     const { id, note } = await withNote();
     expect(await refusal(updateSettlementNote(otherAdvocate.id, id, note.id, { text: "Mine now." }))).toBe(
-      "Test Advocate holds this document.",
+      "Another advocate holds this document.",
     );
     expect(await refusal(updateSettlementNote(advocate.id, id, "settlement-note-99", { text: "x" }))).toBe(
       "Note not found.",

@@ -102,7 +102,7 @@ describe("the client's activity trail, after sign-off", () => {
 
   it("matches the old client trail entry for entry, apart from how a finding is numbered", () => {
     const old = clientAuditTrail(nda);
-    const asLegalExpert = (actor: string) => (actor.endsWith(", advocate") ? "A legal expert" : actor);
+    const asLegalExpert = (actor: string) => (actor === "Advocate" || actor.endsWith(", advocate") ? "A legal expert" : actor);
     expect(trail.map((e) => [e.at, e.actor, e.action, e.kind])).toEqual(
       old.map((e) => [e.at, asLegalExpert(e.actor), e.action, e.kind]),
     );

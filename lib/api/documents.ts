@@ -598,7 +598,7 @@ export async function claimDocument(
   // of the hands of the one already reviewing it.
   if (doc.advocate && doc.advocate.id !== advocate.id) {
     throw new MockApiError(
-      `${doc.advocate.name} has already claimed this document.`,
+      "Another advocate has already claimed this document.",
     );
   }
   // Already theirs: nothing to claim, and nothing to reset.
@@ -648,7 +648,7 @@ export function heldDocument(docId: string, advocateId: string): ContractDocumen
     throw new MockApiError("Claim this document before you decide anything on it.");
   }
   if (doc.advocate.id !== advocateId) {
-    throw new MockApiError(`${doc.advocate.name} holds this document.`);
+    throw new MockApiError("Another advocate holds this document.");
   }
   return doc;
 }

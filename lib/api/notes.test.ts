@@ -47,10 +47,10 @@ describe("a working note goes through the one gate the other advocate writes use
     expect(await settle(listNotes(released.id, advocate.id))).toEqual([]);
   });
 
-  it("is refused to an advocate who does not hold the document, who is named", async () => {
+  it("is refused to an advocate who does not hold the document, who is not named", async () => {
     const doc = await claimedDocument();
     expect(await refusal(write(doc.id, doc.clauses[0].id, otherAdvocate))).toBe(
-      "Test Advocate holds this document.",
+      "Another advocate holds this document.",
     );
     expect(await settle(listNotes(doc.id, otherAdvocate.id))).toEqual([]);
   });

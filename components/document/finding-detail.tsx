@@ -273,7 +273,7 @@ export function FindingDetail({
               </div>
             ) : (
               <p className="text-meta text-muted-fg">
-                {doc.advocate ? `${doc.advocate.name} holds this document.` : "Read only."}
+                {doc.advocate ? "Another advocate holds this document." : "Read only."}
               </p>
             )
           ) : settled ? (
