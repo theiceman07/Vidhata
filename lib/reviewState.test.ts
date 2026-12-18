@@ -4,6 +4,7 @@ import {
   emptyFindingsLine,
   isSampleReview,
   readReviewState,
+  showsUnverifiedLabel,
   reviewStateLine,
   type ReviewStateReading,
 } from "@/lib/reviewState";
@@ -59,6 +60,23 @@ describe("readReviewState", () => {
     const long = readReviewState({ state: "could_not_verify", reason: "a".repeat(1000) }, 0).reason ?? "";
     expect(long.length).toBeLessThanOrEqual(240);
     expect(long.endsWith("…")).toBe(true);
+  });
+});
+
+describe("who carries the Unverified label", () => {
+  it("shows it only on an agent finding that no advocate has settled", () => {
+    expect(showsUnverifiedLabel({ source: "pipeline", disposition: "pending" })).toBe(true);
+  });
+
+  it("does not show it on an advocate-added finding, in any state", () => {
+    for (const disposition of ["pending", "confirmed", "overridden"]) {
+      expect(showsUnverifiedLabel({ source: "advocate", disposition })).toBe(false);
+    }
+  });
+
+  it("does not show it on a settled agent finding", () => {
+    expect(showsUnverifiedLabel({ source: "pipeline", disposition: "confirmed" })).toBe(false);
+    expect(showsUnverifiedLabel({ source: "pipeline", disposition: "overridden" })).toBe(false);
   });
 });
 

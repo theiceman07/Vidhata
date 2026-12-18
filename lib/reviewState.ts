@@ -2,7 +2,7 @@
  * What state a document's review is in, and the words for it.
  *
  * Three rules sit behind every line here (Tejaswi, 18 Dec):
- *  1. Every finding reads as unverified, whether the agent or an advocate added it.
+ *  1. A finding the agent raised reads as unverified until an advocate settles it (showsUnverifiedLabel).
  *  2. "Reviewed with no findings" never reads as clean, safe or verified.
  *  3. A stub review always carries the "Sample review" label.
  *
@@ -34,6 +34,15 @@ export interface ReviewStateReading {
 
 /** The label every finding carries. One word, one place, so it cannot drift between screens. */
 export const UNVERIFIED_LABEL = "Unverified";
+
+/**
+ * Whether a finding carries the Unverified label (Tejaswi, 18 Dec): only a finding the review
+ * agent raised that no advocate has settled yet. Not an advocate-added finding, not a settled one
+ * (it shows its decision and date as it does today), and never the client's copy.
+ */
+export function showsUnverifiedLabel(finding: { source: string; disposition: string }): boolean {
+  return finding.source === "pipeline" && finding.disposition === "pending";
+}
 
 /** The label a stub review carries. */
 export const SAMPLE_REVIEW_LABEL = "Sample review";
@@ -99,7 +108,7 @@ export function reviewStateLine(reading: ReviewStateReading): string {
     case "in_review":
       return "The review is running. No findings are shown until it ends.";
     case "reviewed":
-      return "The automatic review raised findings. Each one is unverified until a legal expert has looked at it.";
+      return "The automatic review raised findings. They are not yet vetted by a legal expert.";
     case "reviewed_no_findings":
       return "The automatic review raised no findings. This does not mean the draft is clean, safe or verified. A legal expert has not vetted it.";
     case "could_not_verify":

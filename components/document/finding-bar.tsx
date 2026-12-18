@@ -9,6 +9,7 @@ import { ScopeTagLabel } from "./scope-tag-label";
 import { SeverityMark } from "./severity";
 import { StateLabel } from "./state-label";
 import { UnverifiedLabel } from "./unverified-label";
+import { showsUnverifiedLabel } from "@/lib/reviewState";
 
 /**
  * A finding as it appears in the margin of its clause.
@@ -62,7 +63,7 @@ export function FindingBar({
         {!settled && <SeverityMark severity={finding.severity} />}
         <StateLabel state={state} />
         {finding.source === "advocate" && <AddedByLabel />}
-        <UnverifiedLabel />
+        {showsUnverifiedLabel(finding) && <UnverifiedLabel />}
         {tag && <ScopeTagLabel tag={tag} />}
       </span>
 
