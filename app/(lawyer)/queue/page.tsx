@@ -33,6 +33,7 @@ import {
   getAdvocateProfile,
 } from "@/lib/api/advocate";
 import { planLabel } from "@/lib/config/plans";
+import { ALL_TYPES, matchesQueueType, queueTypeOptions } from "@/lib/queueTypes";
 import {
   partiesVisibleInQueue,
   queueSearchFields,
@@ -112,6 +113,7 @@ export default function QueuePage() {
   const [declaredConflicts, setDeclaredConflicts] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter>("open");
   const [sort, setSort] = useState<Sort>("priority");
+  const [typeChoice, setTypeChoice] = useState<string>(ALL_TYPES);
   const [query, setQuery] = useState("");
   // Which of the actionable documents "Up next" is showing.
   const [pick, setPick] = useState(0);
@@ -159,8 +161,14 @@ export default function QueuePage() {
     [docs, advocate.id],
   );
 
+  // The types in the queue, counted before any type is chosen, so the list does not shrink to the one picked.
+  const typeOptions = useMemo(() => queueTypeOptions(visible), [visible]);
+  // A choice whose type has left the queue (after a reload, say) reads as every type.
+  const chosenType = typeOptions.some((o) => o.key === typeChoice) ? typeChoice : ALL_TYPES;
+  const scoped = useMemo(() => visible.filter((d) => matchesQueueType(d, chosenType)), [visible, chosenType]);
+
   const buckets = useMemo(() => {
-    const open = visible.filter((d) => !isSettled(d));
+    const open = scoped.filter((d) => !isSettled(d));
     const result: Record<Filter, ContractDocument[]> = {
       open,
       mine: open.filter(
@@ -168,10 +176,10 @@ export default function QueuePage() {
       ),
       unclaimed: open.filter((d) => d.status === "pending_review"),
       client: open.filter((d) => d.status === "revision"),
-      settled: visible.filter(isSettled),
+      settled: scoped.filter(isSettled),
     };
     return result;
-  }, [visible, advocate.id]);
+  }, [scoped, advocate.id]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -491,6 +499,24 @@ export default function QueuePage() {
                 className="h-11 w-full rounded-full border border-line bg-paper pl-11 pr-4 text-meta text-ink placeholder:text-muted-fg focus-visible:outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent"
               />
             </label>
+            {typeOptions.length > 1 && (
+              <Select value={chosenType} onValueChange={setTypeChoice}>
+                <SelectTrigger
+                  className="h-11 w-[13rem] rounded-full px-4 text-meta"
+                  aria-label="Filter the queue by contract type"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL_TYPES}>All contract types</SelectItem>
+                  {typeOptions.map((o) => (
+                    <SelectItem key={o.key} value={o.key}>
+                      {o.label} ({o.count})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
               <SelectTrigger
                 className="h-11 w-[12rem] rounded-full px-4 text-meta"
