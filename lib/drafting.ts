@@ -8,9 +8,20 @@
  * place to change when that list is in hand.
  */
 
+/** Where notices under the agreement go for one party (backend party-notice-details). */
+export interface PartyNotice {
+  address: string;
+  email: string;
+  /** Optional: left out of the request when empty. */
+  contact_person?: string;
+}
+
 export interface DraftRequest {
   disclosing_party: string;
   receiving_party: string;
+  /** Notice details per party. Sent for every contract except the Offer Letter. */
+  disclosing_party_notice?: PartyNotice;
+  receiving_party_notice?: PartyNotice;
   /** ISO date, YYYY-MM-DD. */
   effective_date: string;
   term_months: number;

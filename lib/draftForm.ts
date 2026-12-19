@@ -1,4 +1,4 @@
-import type { DraftQuestionGroup, DraftRequest } from "@/lib/drafting";
+import type { DraftQuestionGroup, DraftRequest, PartyNotice } from "@/lib/drafting";
 import type { ModelledContractType } from "@/lib/types";
 
 export type PartyType = "company" | "individual";
@@ -104,6 +104,34 @@ export interface PartyFields {
   name: string;
   type: PartyType;
   address: string;
+  /** Where notices under the agreement are sent. */
+  noticeAddress: string;
+  noticeEmail: string;
+  /** Optional. */
+  noticeContact: string;
+}
+
+/** Every contract asks for notice details except the Offer Letter (Tejaswi, 17 Dec 2026). */
+export function asksNotice(code?: string): boolean {
+  return !!code && code in PARTY_ROLES_BY_CODE && code !== "offer_letter";
+}
+
+export const NOTICE_HELP = "Notices under this agreement will be sent to this address and email.";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export function isValidEmail(v: string): boolean {
+  return EMAIL_RE.test(v.trim());
+}
+
+/** True when a party's notice address is given and the notice email is a valid email. */
+export function noticeReady(p: PartyFields): boolean {
+  return p.noticeAddress.trim() !== "" && isValidEmail(p.noticeEmail);
+}
+
+export function noticeOf(p: PartyFields): PartyNotice {
+  const n: PartyNotice = { address: p.noticeAddress.trim(), email: p.noticeEmail.trim() };
+  if (p.noticeContact.trim()) n.contact_person = p.noticeContact.trim();
+  return n;
 }
 
 export interface DraftForm {
@@ -116,13 +144,14 @@ export interface DraftForm {
 }
 
 export function emptyDraftForm(): DraftForm {
-  const party = (): PartyFields => ({ name: "", type: "company", address: "" });
+  const party = (): PartyFields => ({ name: "", type: "company", address: "", noticeAddress: "", noticeEmail: "", noticeContact: "" });
   return { first: party(), second: party(), effective_date: "", term_months: "12", seat: "", mutual: true };
 }
 
 /** True when the five required deal facts are there and in range. Addresses are optional. */
 export function draftFormReady(f: DraftForm, code?: string, answers: Record<string, string> = {}): boolean {
   const term = Number(f.term_months);
+  if (asksNotice(code) && !(noticeReady(f.first) && noticeReady(f.second))) return false;
   if (asksMobilisationDate(code) && !/^\d{4}-\d{2}-\d{2}$/.test(answers.mobilisation_date ?? "")) return false;
   return (
     f.first.name.trim() !== "" &&
@@ -170,6 +199,10 @@ export function buildDraftRequest(
     preview: true,
   };
   if (asksMutual(type)) request.mutual = f.mutual;
+  if (asksNotice(code)) {
+    request.disclosing_party_notice = noticeOf(f.first);
+    request.receiving_party_notice = noticeOf(f.second);
+  }
   return request;
 }
 

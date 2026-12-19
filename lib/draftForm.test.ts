@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { asksMobilisationDate, asksPaymentTimeOfEssence, formSlotsFor, PARTY_ROLES, asksMutual, buildDraftRequest, draftFormReady, emptyDraftForm, questionsToAsk } from "@/lib/draftForm";
+import { asksMobilisationDate, asksPaymentTimeOfEssence, formSlotsFor, PARTY_ROLES, PARTY_ROLES_BY_CODE, NOTICE_HELP, asksMutual, asksNotice, buildDraftRequest, draftFormReady, emptyDraftForm, isValidEmail, questionsToAsk } from "@/lib/draftForm";
 import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
 
 const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), "utf8");
 
 function filled() {
   const f = emptyDraftForm();
-  f.first = { name: "Anaya Textiles Pvt Ltd", type: "company", address: "12 MG Road, Mumbai" };
-  f.second = { name: "Ravi Kumar", type: "individual", address: "" };
+  f.first = { ...f.first, name: "Anaya Textiles Pvt Ltd", type: "company", address: "12 MG Road, Mumbai" };
+  f.second = { ...f.second, name: "Ravi Kumar", type: "individual", address: "" };
   f.effective_date = "2026-12-15";
   f.term_months = "24";
   f.seat = "Mumbai";
@@ -180,6 +180,57 @@ describe("SOW supplier category and the partnership note (Tejaswi's go, 13 Dec)"
   });
 });
 
+describe("notice details (Tejaswi, 17 Dec 2026; backend party-notice-details)", () => {
+  const withNotice = () => {
+    const f = filled();
+    f.first = { ...f.first, noticeAddress: "12 MG Road, Mumbai", noticeEmail: "legal@anaya.example", noticeContact: "" };
+    f.second = { ...f.second, noticeAddress: "4 Park Street, Pune", noticeEmail: "ravi@example.com", noticeContact: "Ravi" };
+    return f;
+  };
+
+  it("asks for every type except the Offer Letter: 18 of the 19 codes", () => {
+    const codes = Object.keys(PARTY_ROLES_BY_CODE);
+    expect(codes.filter((c) => asksNotice(c))).toHaveLength(18);
+    expect(asksNotice("offer_letter")).toBe(false);
+    expect(asksNotice(undefined)).toBe(false);
+  });
+
+  it("sends disclosing_party_notice and receiving_party_notice with address, email and contact_person", () => {
+    const req = buildDraftRequest(withNotice(), "other", {}, "service_agreement");
+    expect(req.disclosing_party_notice).toEqual({ address: "12 MG Road, Mumbai", email: "legal@anaya.example" });
+    expect(req.receiving_party_notice).toEqual({ address: "4 Park Street, Pune", email: "ravi@example.com", contact_person: "Ravi" });
+  });
+
+  it("leaves the contact person out when empty and sends nothing for the Offer Letter", () => {
+    expect(buildDraftRequest(withNotice(), "other", {}, "nda").disclosing_party_notice).not.toHaveProperty("contact_person");
+    const offer = buildDraftRequest(withNotice(), "other", {}, "offer_letter");
+    expect(offer).not.toHaveProperty("disclosing_party_notice");
+    expect(offer).not.toHaveProperty("receiving_party_notice");
+  });
+
+  it("blocks the preview until both addresses are given and both emails are valid", () => {
+    const f = withNotice();
+    expect(draftFormReady(f, "msa")).toBe(true);
+    f.second.noticeEmail = "not-an-email";
+    expect(draftFormReady(f, "msa")).toBe(false);
+    f.second.noticeEmail = "ravi@example.com";
+    f.first.noticeAddress = "  ";
+    expect(draftFormReady(f, "msa")).toBe(false);
+    expect(draftFormReady(f, "offer_letter")).toBe(true);
+    expect(isValidEmail("a@b.co")).toBe(true);
+    expect(isValidEmail("a@b")).toBe(false);
+  });
+
+  it("shows the help line under the fields, per party, only where asked", () => {
+    expect(NOTICE_HELP).toBe("Notices under this agreement will be sent to this address and email.");
+    const src = read("components/domain/client-draft-live.tsx");
+    expect(src).toContain("NOTICE_HELP");
+    expect(src).toContain("Address for notices");
+    expect(src).toContain("Email for notices");
+    expect(src).toContain("Contact person for notices (optional)");
+  });
+});
+
 describe("the late delivery help text", () => {
   it("is shown on SOW, Service, Vendor, SLA, Sales and MSA, word for word, and nowhere else", async () => {
     const { timeOfEssenceHelp, TIME_OF_ESSENCE_HELP } = await import("@/lib/draftForm");
@@ -198,6 +249,9 @@ describe("the late delivery help text", () => {
 describe("016 slots: mobilisation date and Vendor payment time of the essence (Poornaa, 17 Dec 2026)", () => {
   it("Service needs a mobilisation date before the preview and sends it", () => {
     const f = filled();
+    // #88: Service and Vendor also need both parties' notice address and email before the preview.
+    f.first = { ...f.first, noticeAddress: "12 MG Road, Mumbai", noticeEmail: "legal@anaya.example" };
+    f.second = { ...f.second, noticeAddress: "4 Park Street, Pune", noticeEmail: "ravi@example.com" };
     expect(asksMobilisationDate("service_agreement")).toBe(true);
     expect(asksMobilisationDate("vendor_supplier")).toBe(false);
     expect(draftFormReady(f, "service_agreement", {})).toBe(false);
