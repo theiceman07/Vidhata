@@ -348,7 +348,8 @@ export interface IntakeInput {
   clientName: string;
   counterpartyName: string;
   stateOfExecution: string;
-  transactionValue: number;
+  /** Absent when the client left the box blank. */
+  transactionValue?: number;
   counterpartyIsMsme: boolean;
   durationMonths: number;
   governingLaw: string;
@@ -499,7 +500,7 @@ export async function createDraftDocument(
     clientName: input.clientName,
     counterpartyName: input.counterpartyName,
     stateOfExecution: input.stateOfExecution,
-    transactionValue: input.transactionValue,
+    transactionValue: input.transactionValue ?? 0,
     counterpartyIsMsme: input.counterpartyIsMsme,
     durationMonths: input.durationMonths,
     governingLaw: input.governingLaw,
