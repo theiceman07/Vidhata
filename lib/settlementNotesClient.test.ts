@@ -84,11 +84,12 @@ describe("a released note, in the clause's margin", () => {
 });
 
 describe("the client's reader", () => {
-  it("shows a signed-off document's released note beside its clause, named by the sign-off record", () => {
+  it("shows a signed-off document's released note beside its clause, from a legal expert and never by name", () => {
     expect(client.signOff).not.toBeNull();
     const html = reader({ settlementNotes: [released] });
     expect(html).toContain(NOTE);
-    expect(html).toContain(`Your advocate&#x27;s note · ${client.signOff!.advocate}`);
+    expect(html).toContain("A legal expert&#x27;s note");
+    expect(html).not.toContain(client.signOff!.advocate);
   });
 
   it("shows no note when none was released, and says nothing of them", () => {

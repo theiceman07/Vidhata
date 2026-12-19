@@ -73,7 +73,7 @@ export function lifecycle(doc: LifecycleSource, findingsKnown = true): Stage[] {
     // Who is the sign-off record's to say. Before it, a client is told nothing of who
     // holds the document, or whether anyone does.
     detail: doc.signOff
-      ? [doc.signOff.advocate, day(doc.claimedAt)].filter(Boolean).join(" · ")
+      ? ["A legal expert", day(doc.claimedAt)].filter(Boolean).join(" · ")
       : s === "ai_draft"
         ? "Not part of the Freemium plan"
         : null,
@@ -84,7 +84,7 @@ export function lifecycle(doc: LifecycleSource, findingsKnown = true): Stage[] {
     label: "Signed off",
     state: s === "settled" || s === "executed" ? "done" : "ahead",
     detail: doc.signOff
-      ? `${doc.signOff.advocate} · ${day(doc.signOff.at)}`
+      ? `A legal expert · ${day(doc.signOff.at)}`
       : s === "ai_draft"
         ? "No advocate sign-off on Freemium"
         : null,
@@ -200,7 +200,7 @@ export function stageNote(doc: LifecycleSource, stage: Stage): string {
       return short(doc.createdAt);
     case "review":
       if (stage.state === "attention") return "Waiting on you";
-      if (stage.state === "done") return doc.signOff?.advocate ?? "Complete";
+      if (stage.state === "done") return doc.signOff ? "A legal expert" : "Complete";
       if (stage.state === "current") return "Under review";
       return "After screening";
     case "signed":

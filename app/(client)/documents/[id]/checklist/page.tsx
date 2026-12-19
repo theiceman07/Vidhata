@@ -187,7 +187,7 @@ export default function ChecklistPage() {
         </p>
         {doc.signOff && (
           <p className="text-body text-muted-fg">
-            Signed off by {doc.signOff.advocate} · Enrolment {doc.signOff.enrolment} ·{" "}
+            Signed off by a legal expert ·{" "}
             {format(new Date(doc.signOff.at), "d MMM yyyy")}
           </p>
         )}
@@ -331,11 +331,9 @@ function ExecutionSummary({
                 {doc.signOff ? (
                   <>
                     <span className="block truncate text-body font-medium text-ink">
-                      {doc.signOff.advocate}
+                      A legal expert
                     </span>
                     <span className="block text-label text-muted-fg">
-                      <span className="font-mono">{doc.signOff.enrolment}</span>
-                      {" · "}
                       {format(new Date(doc.signOff.at), "d MMM yyyy")}
                     </span>
                   </>
@@ -546,7 +544,7 @@ function ActivityTimeline({ trail }: { trail: ClientAuditEntry[] }) {
  */
 function AgreementAndDocument({ doc }: { doc: ClientDocument }) {
   const [parties, ...facts] = dealRows(doc);
-  const advocate = doc.signOff?.advocate ?? "the advocate";
+  const advocate = "a legal expert";
 
   return (
     <div className="grid gap-4 rounded-card bg-surface p-5 xl:grid-cols-[minmax(0,1fr)_21rem]">

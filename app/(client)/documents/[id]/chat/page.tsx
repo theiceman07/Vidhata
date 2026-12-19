@@ -212,7 +212,7 @@ function ChatPageOpen() {
               Advocate notes
             </p>
             <p className="text-small text-ink">
-              Settled by {signOff.advocate} ({signOff.enrolment}). Ask me
+              Settled by a legal expert. Ask me
               about any clause above.
             </p>
           </div>
@@ -232,7 +232,7 @@ function ChatPageOpen() {
               m.isEscalation ? (
                 <EscalationPrompt
                   key={m.id}
-                  advocateName={signOff.advocate}
+                  advocateName="a legal expert"
                   href={`/documents/${doc.id}/consultation`}
                 />
               ) : (

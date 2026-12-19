@@ -182,7 +182,7 @@ export function buildAuditTrail(doc: ContractDocument): AuditEntry[] {
     entries.push({
       at: doc.settledAt,
       actor: advocate,
-      action: `Signed off · enrolment ${doc.advocate.bar}`,
+      action: "Signed off",
       findingId: null,
       ref: null,
       kind: "decision",

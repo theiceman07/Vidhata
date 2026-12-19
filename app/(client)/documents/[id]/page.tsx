@@ -267,13 +267,13 @@ export default function DocumentPage() {
                   <h3 className="text-meta font-medium text-ink">What you receive at the end</h3>
                   <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-meta leading-[1.45] text-muted-fg sm:grid-cols-2">
                     {[
-                      "The settled document, with your advocate's sign-off recorded on it.",
+                      "The settled document, with the sign-off recorded on it.",
                       "A summary that explains the settled clauses in plain words.",
                       "An execution checklist: stamping, registration and e-signature validity.",
-                      "The version history, with your advocate's dispositions, read-only.",
+                      "The version history, with each decision recorded, read-only.",
                     ].map((line) => (
                       <li key={line} className="flex items-start gap-2">
-                        <Icon name="check" size={16} className="mt-0.5 shrink-0 text-done" />
+                        <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-fg" />
                         {line}
                       </li>
                     ))}
@@ -497,11 +497,8 @@ function SettledDocument({
         <>
           <ReviewedByAdvocate signOff={doc.signOff} />
           {doc.signOff && (
-            <span
-              className="inline-flex items-center gap-1 text-meta text-muted-fg"
-              title={`Bar enrolment ${doc.signOff.enrolment}`}
-            >
-              Signed off by {doc.signOff.advocate} ·{" "}
+            <span className="inline-flex items-center gap-1 text-meta text-muted-fg">
+              Signed off by a legal expert ·{" "}
               {format(new Date(doc.signOff.at), "d MMM yyyy")}
             </span>
           )}

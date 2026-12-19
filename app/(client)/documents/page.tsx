@@ -273,9 +273,7 @@ function YourRecord({ docs, findingsKnown }: { docs: ClientDocumentSummary[]; fi
   const stepsDone = docs.reduce((n, d) => n + d.checklist.done, 0);
   // Named by their sign-offs and by nothing else: before one, a client is told
   // "an advocate".
-  const advocates = Array.from(
-    new Set(signedOff.map((d) => d.signOff?.advocate).filter((n): n is string => Boolean(n))),
-  );
+  const advocates: string[] = signedOff.length > 0 ? ["a legal expert"] : [];
 
   const figures: { label: string; value: number | null; note: string; dot: string }[] = [
     {

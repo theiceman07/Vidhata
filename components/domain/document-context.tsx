@@ -223,22 +223,12 @@ export function DealOnFile({
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 /**
  * Who is answerable for this document.
  *
- * Named only by the sign-off record. Before it, a client is told that an
- * advocate holds the document and since when, and that the name and enrolment
- * number come with the sign-off: who holds a document is not for a client to
- * know before an advocate has put their name to it.
+ * Never named. Before a sign-off, a client is told that an
+ * advocate holds the document and since when. After it, a client is told "a
+ * legal expert" and the sign-off date. The advocate is never named on any output.
  */
 export function AdvocatePanel({
   doc,
@@ -256,21 +246,12 @@ export function AdvocatePanel({
     : "mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-meta";
 
   return (
-    <ContextPanel title="Your advocate" className={className}>
+    <ContextPanel title="Legal expert" className={className}>
       {signOff ? (
         <>
           <div className="flex items-center gap-3.5">
-            <span
-              aria-hidden
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface font-display text-body text-ink"
-            >
-              {initials(signOff.advocate)}
-            </span>
             <div className="min-w-0">
-              <p className="truncate text-body font-medium text-ink">{signOff.advocate}</p>
-              <p className="text-meta text-muted-fg">
-                Empanelled advocate · <span className="font-mono">{signOff.enrolment}</span>
-              </p>
+              <p className="truncate text-body font-medium text-ink">A legal expert</p>
             </div>
           </div>
           <dl className={rows}>
@@ -287,20 +268,16 @@ export function AdvocatePanel({
       ) : doc.claimedAt ? (
         <>
           <p className={body}>
-            An empanelled advocate has claimed this document and holds it alone until sign-off.
+            A legal expert has claimed this document and holds it alone until sign-off.
           </p>
           <dl className={rows}>
             <dt className={calm ? "text-calm-secondary" : "text-muted-fg"}>Claimed</dt>
             <dd className={calm ? "text-calm-ink" : "text-ink"}>{format(new Date(doc.claimedAt), "d MMM yyyy")}</dd>
           </dl>
-          <p className={cn("mt-3", note)}>
-            Their name and enrolment number are recorded with the sign-off.
-          </p>
         </>
       ) : (
         <p className={note}>
-          No advocate sign-off is recorded for this document. The advocate is named with their
-          enrolment number once a sign-off is recorded.
+          No sign-off is recorded for this document.
         </p>
       )}
     </ContextPanel>
@@ -321,7 +298,7 @@ function stationsFor(doc: ClientDocument): Station[] {
   };
   const signOff: Station = {
     title: "Sign-off",
-    body: "The advocate records the sign-off. Only then do you read the settled document, and its agent can explain any clause.",
+    body: "A legal expert records the sign-off. Only then do you read the settled document, and its agent can explain any clause.",
     current: false,
   };
 
@@ -330,11 +307,11 @@ function stationsFor(doc: ClientDocument): Station[] {
     return [
       {
         title: "You answer",
-        body: `${n} ${n === 1 ? "request" : "requests"} from your advocate. Your answers go back together.`,
+        body: `${n} ${n === 1 ? "request" : "requests"} from a legal expert. Your answers go back together.`,
         current: true,
       },
       {
-        title: "Your advocate settles each finding",
+        title: "A legal expert settles each finding",
         body: `Your answer is weighed against the finding it concerns, and the document becomes Draft ${doc.version + 1}.`,
         current: false,
       },
@@ -363,13 +340,13 @@ function stationsFor(doc: ClientDocument): Station[] {
   if (doc.status === "pending_review") {
     return [
       {
-        title: "An advocate claims it",
-        body: "It is in the queue. The advocate who claims it holds it alone until sign-off.",
+        title: "A legal expert takes it up",
+        body: "It is in the queue. The legal expert who takes it up holds it alone until sign-off.",
         current: true,
       },
       {
         title: "Review of each finding",
-        body: "Every finding from the first pass is settled by the advocate, with its source.",
+        body: "Every finding from the first pass is settled by the legal expert, with its source.",
         current: false,
       },
       signOff,
@@ -379,7 +356,7 @@ function stationsFor(doc: ClientDocument): Station[] {
 
   return [
     {
-      title: "An advocate reviews the findings",
+      title: "A legal expert reviews the findings",
       body: "Each finding from the first pass is settled with its source. If an answer is needed from you, it appears on your documents.",
       current: true,
     },
@@ -590,7 +567,7 @@ export function OnYourDesk({ currentId, className }: { currentId: string; classN
         <p className="text-meta text-muted-fg">
           Nothing else is waiting on you.
           {withAdvocate > 0 &&
-            ` ${withAdvocate} ${withAdvocate === 1 ? "document is" : "documents are"} with an advocate.`}
+            ` ${withAdvocate} ${withAdvocate === 1 ? "document is" : "documents are"} with a legal expert.`}
         </p>
       ) : (
         <ul className="space-y-2">

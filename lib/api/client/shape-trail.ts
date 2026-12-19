@@ -12,8 +12,8 @@ import { asClientReads, isSignedOff, numberedForClient, type ShapeOptions } from
  * - Before sign-off a client is told what is raised and never what was decided,
  *   so a finding settled, a finding reopened and the advocate's own conflict
  *   declaration are left out. After it, the record is theirs.
- * - Before sign-off the advocate is "Advocate", never a name. After it the
- *   record names them, as the sign-off already does.
+ * - The advocate is never named. Before sign-off the entry says "Advocate", after it
+ *   "A legal expert". The enrolment number is not in the text either.
  * - A finding is named by the number the client was given, in the entry and in
  *   its text, and never by an id.
  */
@@ -35,7 +35,7 @@ export function shapeClientTrail(record: ContractDocument, options: ShapeOptions
       const about = e.findingId ? findings.get(e.findingId) : undefined;
       const entry: ClientAuditEntry = {
         at: e.at,
-        actor: signedOff || !e.actor.endsWith(", advocate") ? e.actor : "Advocate",
+        actor: !e.actor.endsWith(", advocate") ? e.actor : signedOff ? "A legal expert" : "Advocate",
         action: e.action,
         findingNumber: about?.number ?? null,
         ref: about ? `Finding ${about.number} · ${about.clauseReference}` : e.ref,

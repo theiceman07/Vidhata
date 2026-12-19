@@ -93,15 +93,18 @@ describe("the client's activity trail, before sign-off", () => {
 describe("the client's activity trail, after sign-off", () => {
   const trail = shapeClientTrail(nda);
 
-  it("is the record, with the advocate's name and the decisions", () => {
-    expect(trail.some((e) => e.action.startsWith("Signed off") && e.actor.includes(nda.advocate!.name))).toBe(true);
+  it("is the record, with the decisions and never the advocate's name or enrolment number", () => {
+    expect(trail.some((e) => e.action === "Signed off" && e.actor === "A legal expert")).toBe(true);
+    expect(JSON.stringify(trail)).not.toContain(nda.advocate!.name);
+    expect(JSON.stringify(trail)).not.toContain(nda.advocate!.bar);
     expect(trail.some((e) => /Finding settled/.test(e.action))).toBe(true);
   });
 
   it("matches the old client trail entry for entry, apart from how a finding is numbered", () => {
     const old = clientAuditTrail(nda);
+    const asLegalExpert = (actor: string) => (actor.endsWith(", advocate") ? "A legal expert" : actor);
     expect(trail.map((e) => [e.at, e.actor, e.action, e.kind])).toEqual(
-      old.map((e) => [e.at, e.actor, e.action, e.kind]),
+      old.map((e) => [e.at, asLegalExpert(e.actor), e.action, e.kind]),
     );
   });
 

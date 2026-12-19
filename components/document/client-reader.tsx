@@ -43,7 +43,7 @@ export function ClientReader({
       // are no notes and no record, so nothing is passed, and nothing is said of them.
       settlementNotes={
         doc.signOff && settlementNotes.length > 0
-          ? { items: settlementNotes, label: `Your advocate's note · ${doc.signOff.advocate}` }
+          ? { items: settlementNotes, label: "A legal expert's note" }
           : undefined
       }
       {...rest}

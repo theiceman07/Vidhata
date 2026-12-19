@@ -43,7 +43,7 @@ function heroFor(doc: ClientDocument): Hero | null {
         headline: "Not submitted yet",
         mover: "you",
         move: "Submit it for screening",
-        next: "Nothing reaches an advocate until you submit it.",
+        next: "Nothing reaches a legal expert until you submit it.",
       };
     case "analysing":
       return {
@@ -64,12 +64,12 @@ function heroFor(doc: ClientDocument): Hero | null {
       };
     case "pending_review":
       return {
-        headline: "In the advocate queue",
+        headline: "Waiting for a legal expert",
         mover: "advocate",
-        move: "An advocate claims it",
+        move: "A legal expert takes it up",
         next: (
           <>
-            An <Gloss term="empanelled" /> advocate settles each{" "}
+            A legal expert settles each{" "}
             <Gloss term="finding" />. You read the document after{" "}
             <Gloss term="sign-off" />.
           </>
@@ -82,7 +82,7 @@ function heroFor(doc: ClientDocument): Hero | null {
         move: "Settling each finding",
         next: (
           <>
-            You read the document after <Gloss term="sign-off" />. If your advocate needs
+            You read the document after <Gloss term="sign-off" />. If the legal expert needs
             an answer, it appears here.
           </>
         ),
@@ -90,7 +90,7 @@ function heroFor(doc: ClientDocument): Hero | null {
     case "revision": {
       const n = doc.findingList.filter((f) => f.request && !f.request.response).length;
       return {
-        headline: "Your advocate needs your answer",
+        headline: "A legal expert needs your answer",
         mover: "you",
         move: `Answer ${n} ${n === 1 ? "request" : "requests"}`,
         next: `Your answers go back together, and it becomes Draft ${doc.version + 1} before sign-off.`,
@@ -230,7 +230,7 @@ export function Assurances({ className }: { className?: string }) {
         </>
       ),
     },
-    { icon: "person", text: "One advocate holds it alone" },
+    { icon: "person", text: "One legal expert holds it alone" },
     {
       icon: "description",
       text: (
