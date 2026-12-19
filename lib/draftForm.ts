@@ -312,29 +312,10 @@ export interface DraftPrefill {
   firstName?: string;
   secondName?: string;
   termMonths?: number;
-  /** The wizard's State of execution, used to suggest the city. */
-  state?: string;
   /** From the brief only when it states them clearly. */
   effectiveDate?: string;
   mutual?: boolean;
 }
-
-/**
- * The city suggested for each State the wizard offers, so the State and the city start out the same.
- * Only a suggestion: the client can change the city.
- */
-export const STATE_CITY: Record<string, string> = {
-  Delhi: "New Delhi",
-  Maharashtra: "Mumbai",
-  Karnataka: "Bengaluru",
-  "Tamil Nadu": "Chennai",
-  Telangana: "Hyderabad",
-  Gujarat: "Ahmedabad",
-  "West Bengal": "Kolkata",
-  Haryana: "Gurugram",
-  "Uttar Pradesh": "Lucknow",
-  Kerala: "Thiruvananthapuram",
-};
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
@@ -382,7 +363,6 @@ export function draftFormWithPrefill(docId: string): DraftForm {
   if (typeof p.firstName === "string") form.first.name = p.firstName.trim();
   if (typeof p.secondName === "string") form.second.name = p.secondName.trim();
   if (typeof p.termMonths === "number" && p.termMonths >= 1 && p.termMonths <= 120) form.term_months = String(p.termMonths);
-  if (typeof p.state === "string" && STATE_CITY[p.state]) form.seat = STATE_CITY[p.state];
   if (typeof p.effectiveDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.effectiveDate)) form.effective_date = p.effectiveDate;
   if (typeof p.mutual === "boolean") form.mutual = p.mutual;
   return form;

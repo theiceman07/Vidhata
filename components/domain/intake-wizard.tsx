@@ -186,7 +186,6 @@ export function IntakeWizard() {
           firstName: data.clientName,
           secondName: data.counterpartyName,
           termMonths: data.durationMonths,
-          state: data.stateOfExecution,
           ...briefHints(data.keyTerms ?? ""),
         });
         router.push(`/documents/${doc.id}`);
