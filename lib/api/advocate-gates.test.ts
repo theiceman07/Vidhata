@@ -77,11 +77,11 @@ describe("an advocate's writes", () => {
     expect(await settle(getDocument(released.id))).toEqual(released);
   });
 
-  it("are refused to any advocate but the one who holds it, who is named, and change nothing", async () => {
+  it("are refused to any advocate but the one who holds it, who is not named, and change nothing", async () => {
     const claimed = await claimedDocument({}, otherAdvocate);
     const finding = claimed.findings[0];
     for (const [name, write] of Object.entries(writes(claimed.id, finding.findingId))) {
-      expect(await refusal(write()), name).toBe("Other Advocate holds this document.");
+      expect(await refusal(write()), name).toBe("Another advocate holds this document.");
     }
     expect(await settle(getDocument(claimed.id))).toEqual(claimed);
   });
@@ -199,7 +199,7 @@ describe("signing off", () => {
     const claimed = await claimedDocument();
     await settleEverything(claimed.id);
     expect(await refusal(signOffDocument(claimed.id, otherAdvocate.id))).toBe(
-      "Test Advocate holds this document.",
+      "Another advocate holds this document.",
     );
     expect((await settle(getDocument(claimed.id)))!.status).toBe("under_review");
   });

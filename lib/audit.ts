@@ -45,9 +45,13 @@ export interface AuditEntry {
   afterSignOff?: boolean;
 }
 
+/** What the trail calls an advocate. The shaped client trail reads this value, so keep them in step. */
+export const ADVOCATE_ACTOR = "Advocate";
+
 export function buildAuditTrail(doc: ContractDocument): AuditEntry[] {
   const numbers = findingNumbers(doc);
-  const advocate = doc.advocate ? `${doc.advocate.name}, advocate` : "Advocate";
+  // A role label only: the advocate is never named on any output, advocate-only pages included.
+  const advocate = ADVOCATE_ACTOR;
 
   const entries: AuditEntry[] = [
     {
@@ -131,7 +135,7 @@ export function buildAuditTrail(doc: ContractDocument): AuditEntry[] {
     if (request) {
       entries.push({
         at: request.requestedAt,
-        actor: `${request.requestedBy}, advocate`,
+        actor: ADVOCATE_ACTOR,
         action: "Change requested from the client",
         findingId: finding.findingId,
         ref,

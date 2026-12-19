@@ -35,7 +35,7 @@ export function shapeClientTrail(record: ContractDocument, options: ShapeOptions
       const about = e.findingId ? findings.get(e.findingId) : undefined;
       const entry: ClientAuditEntry = {
         at: e.at,
-        actor: !e.actor.endsWith(", advocate") ? e.actor : signedOff ? "A legal expert" : "Advocate",
+        actor: e.actor !== "Advocate" && !e.actor.endsWith(", advocate") ? e.actor : signedOff ? "A legal expert" : "Advocate",
         action: e.action,
         findingNumber: about?.number ?? null,
         ref: about ? `Finding ${about.number} · ${about.clauseReference}` : e.ref,

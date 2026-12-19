@@ -193,7 +193,7 @@ export function FindingDetail({
                 <p className="mt-1 text-meta text-muted-fg">
                   {role === "client"
                     ? "Your advocate asked for your answer"
-                    : `${request.requestedBy}, advocate`}{" "}
+                    : "Advocate"}{" "}
                   · {format(new Date(request.requestedAt), "d MMM yyyy")}
                 </p>
               </div>
@@ -273,7 +273,7 @@ export function FindingDetail({
               </div>
             ) : (
               <p className="text-meta text-muted-fg">
-                {doc.advocate ? `${doc.advocate.name} holds this document.` : "Read only."}
+                {doc.advocate ? "Another advocate holds this document." : "Read only."}
               </p>
             )
           ) : settled ? (

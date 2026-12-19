@@ -32,7 +32,7 @@ export function canWriteNotes(
   });
   if (!isReleased(doc)) return refused("This document is not open for review yet");
   if (!doc.advocate) return refused("Claim this document to add notes");
-  if (doc.advocate.id !== advocateId) return refused(`Held by ${doc.advocate.name}`);
+  if (doc.advocate.id !== advocateId) return refused("Held by another advocate");
   const signedOff = doc.status === "settled" || doc.status === "executed";
   return {
     add: { allowed: true },
