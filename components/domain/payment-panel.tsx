@@ -17,7 +17,7 @@ import type { ClientDocument } from "@/lib/types";
  * plan they chose at intake, its price per contract, and the deal facts. A
  * client reads no finding before sign-off, so nothing here comes from one.
  *
- * The payment is a plainly fake "Pay (preview)", with nothing to type. It can
+ * The step is a plainly fake "Continue with the [plan] plan" button, with nothing to type. It can
  * be pressed again after a failure, and pressing it twice pays once.
  */
 export function PaymentPanel({
@@ -63,10 +63,10 @@ export function PaymentPanel({
       <div className="min-w-0">
         <p className="text-label font-medium text-muted-fg">Screened</p>
         <h2 id="pay-title" className="mt-1 font-display text-h2 text-ink">
-          Pay the fee to send it to an advocate
+          Your plan
         </h2>
         <p className="mt-3 max-w-measure text-body text-ink">
-          You chose the {plan.label} plan for this document. Nothing reaches an advocate until the fee is paid.
+          You chose the {plan.label} plan for this document. This is a preview: no payment is taken.
         </p>
 
         <h3 className="mt-5 text-meta font-medium text-ink">The deal</h3>
@@ -96,7 +96,7 @@ export function PaymentPanel({
         )}
 
         <Button className="mt-5 w-full" size="lg" onClick={pay} disabled={paying}>
-          {paying ? "Paying" : failed ? "Try again" : "Pay (preview)"}
+          {paying ? "Continuing" : failed ? "Try again" : `Continue with the ${plan.label} plan`}
         </Button>
         <p className="mt-3 text-meta text-muted-fg">Preview. No payment is taken.</p>
       </div>

@@ -12,7 +12,7 @@ export default function NewDealPage() {
       <PageHeader
         back={{ fallbackHref: "/documents", label: "Documents" }}
         title="Draft a document"
-        description="Describe the deal. Vidhataa drafts and screens it, then routes it to an advocate."
+        description="Describe the deal. Vidhataa drafts and screens it. Draft, yet to be vetted by a legal expert."
       />
 
       <div className="flex flex-1 flex-col">

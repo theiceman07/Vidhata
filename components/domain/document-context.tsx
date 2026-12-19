@@ -346,13 +346,13 @@ function stationsFor(doc: ClientDocument): Station[] {
   if (doc.status === "awaiting_payment") {
     return [
       {
-        title: "You pay the fee",
-        body: "The price of the plan you chose. Nothing reaches an advocate until it is paid.",
+        title: "Your plan",
+        body: "The plan you chose for this document. No payment is taken.",
         current: true,
       },
       {
-        title: "An advocate claims it",
-        body: "Once paid it is in the queue. The advocate who claims it holds it alone until sign-off.",
+        title: "A legal expert takes it up",
+        body: "After your plan step it is in the queue. The legal expert who takes it up holds it alone until sign-off.",
         current: false,
       },
       signOff,
