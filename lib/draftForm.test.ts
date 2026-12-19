@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { asksMobilisationDate, asksPaymentTimeOfEssence, formSlotsFor, PARTY_ROLES, PARTY_ROLES_BY_CODE, NOTICE_HELP, asksMutual, asksNotice, buildDraftRequest, draftFormReady, emptyDraftForm, isValidEmail, questionsToAsk } from "@/lib/draftForm";
+import { asksMobilisationDate, asksPaymentTimeOfEssence, formSlotsFor, PARTY_ROLES, PARTY_ROLES_BY_CODE, NOTICE_HELP, asksMutual, asksNotice, buildDraftRequest, draftFormReady, emptyDraftForm, isValidEmail, questionsToAsk, usesPartiesList, partiesLimits, emptyPartiesForm, partiesListReady, isValidPartyName, emptyListParty } from "@/lib/draftForm";
 import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
 
 const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), "utf8");
@@ -283,5 +283,81 @@ describe("016 slots: mobilisation date and Vendor payment time of the essence (P
     expect(questionsToAsk(group("payment_time_of_essence"), "sales_agreement")).toHaveLength(1);
     expect(questionsToAsk(group("mobilisation_date"), "service_agreement")).toHaveLength(0);
     expect(formSlotsFor("nda").has("mobilisation_date")).toBe(false);
+  });
+});
+
+describe("parties list: Founders', SHA and Pre-SHA (Tejaswi, 17 Dec 2026; backend #74)", () => {
+  const person = (name: string, extra: Record<string, string> = {}) => ({
+    ...emptyListParty(),
+    name,
+    noticeAddress: `${name}, 1 Main Road, Pune`,
+    noticeEmail: `${name.toLowerCase().replace(/\s/g, ".")}@example.com`,
+    ...extra,
+  });
+  const shaForm = () => {
+    const f = filled();
+    f.list = { company: person("Acme Pvt Ltd", { description: "A fintech startup" }), founders: [person("Asha Rao")], investors: [person("Bluebird Capital", { description: "Seed fund" })] };
+    return f;
+  };
+
+  it("applies to exactly the three list contracts, with their limits", () => {
+    expect(["founders_agreement", "sha", "pre_sha"].every(usesPartiesList)).toBe(true);
+    expect(usesPartiesList("nda")).toBe(false);
+    expect(partiesLimits("sha")).toEqual({ company: "required", founders: { min: 1, max: 4 }, investors: { min: 1, max: 3 } });
+    expect(partiesLimits("pre_sha")?.investors).toEqual({ min: 1, max: 3 });
+    expect(partiesLimits("founders_agreement")).toEqual({ company: "optional", founders: { min: 2, max: 4 }, investors: null });
+  });
+
+  it("sends `parties` with a notice on each, and leaves out disclosing_party and receiving_party", () => {
+    const req = buildDraftRequest(shaForm(), "other", {}, "sha");
+    expect(req).not.toHaveProperty("disclosing_party");
+    expect(req).not.toHaveProperty("receiving_party");
+    expect(req).not.toHaveProperty("disclosing_party_notice");
+    expect(req.terms).not.toHaveProperty("party_a_type");
+    expect(req.parties?.company).toEqual({ name: "Acme Pvt Ltd", description: "A fintech startup", notice: { address: "Acme Pvt Ltd, 1 Main Road, Pune", email: "acme.pvt.ltd@example.com" } });
+    expect(req.parties?.founders).toEqual([{ name: "Asha Rao", notice: { address: "Asha Rao, 1 Main Road, Pune", email: "asha.rao@example.com" } }]);
+    expect(req.parties?.investors?.[0]).toMatchObject({ name: "Bluebird Capital", description: "Seed fund" });
+  });
+
+  it("Founders' Agreement: company optional, no investors sent", () => {
+    const f = shaForm();
+    f.list.company = emptyListParty();
+    f.list.investors = [];
+    f.list.founders = [person("Asha Rao")];
+    expect(draftFormReady(f, "founders_agreement")).toBe(false);
+    f.list.founders = [person("Asha Rao"), person("Dev Menon")];
+    expect(draftFormReady(f, "founders_agreement")).toBe(true);
+    const req = buildDraftRequest(f, "other", {}, "founders_agreement");
+    expect(req.parties).not.toHaveProperty("company");
+    expect(req.parties).not.toHaveProperty("investors");
+    f.list.company = { ...emptyListParty(), name: "Acme" };
+    expect(draftFormReady(f, "founders_agreement")).toBe(false);
+  });
+
+  it("enforces the counts, the company on a SHA, notice details and name rules", () => {
+    const f = shaForm();
+    expect(draftFormReady(f, "sha")).toBe(true);
+    f.list.investors = [];
+    expect(draftFormReady(f, "pre_sha")).toBe(false);
+    f.list.investors = [person("Inv One"), person("Inv Two"), person("Inv Three"), person("Inv Four")];
+    expect(partiesListReady(f.list, "sha")).toBe(false);
+    f.list.investors = [person("Inv One")];
+    f.list.founders = [1, 2, 3, 4, 5].map((n) => person(`Founder ${n}`));
+    expect(partiesListReady(f.list, "sha")).toBe(false);
+    f.list.founders = [person("Asha Rao", { noticeEmail: "bad" })];
+    expect(partiesListReady(f.list, "sha")).toBe(false);
+    f.list.founders = [person("Asha Rao")];
+    f.list.company = emptyListParty();
+    expect(partiesListReady(f.list, "sha")).toBe(false);
+    expect(isValidPartyName("Bad [name]")).toBe(false);
+    expect(isValidPartyName("x".repeat(201))).toBe(false);
+    expect(isValidPartyName("Acme Pvt Ltd")).toBe(true);
+  });
+
+  it("starts with the minimum rows for each contract", () => {
+    expect(emptyPartiesForm("sha")).toMatchObject({ founders: [expect.anything()], investors: [expect.anything()] });
+    expect(emptyPartiesForm("founders_agreement").investors).toHaveLength(0);
+    expect(emptyPartiesForm("founders_agreement").founders).toHaveLength(2);
+    expect(emptyPartiesForm("sha").founders).toHaveLength(1);
   });
 });
