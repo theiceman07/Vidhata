@@ -64,6 +64,35 @@ export function asksSupplierCategory(code?: string): boolean {
   return code === "sow";
 }
 
+/**
+ * Help text on the forms where late delivery or late work matters (Tejaswi, 16 Dec 2026). Word for
+ * word as she wrote it: the wording is the advocate's, so it is not reworded here.
+ */
+export const TIME_OF_ESSENCE_HELP =
+  "If work or goods arrive late and you still wish to proceed, accept them in writing and state at that moment that you reserve your right to claim compensation for the delay. If you do not give notice at acceptance, you lose your right to claim for that delay. Reserving your rights preserves your compensation claim, but it does not preserve a right to reject those goods or avoid the contract for that late delivery. If you want to reject or terminate instead, do not accept \u2014 and for goods, reject promptly before a reasonable time passes.";
+export const TIME_OF_ESSENCE_CODES: readonly string[] = ["sow", "service_agreement", "vendor_supplier", "sla", "sales_agreement", "msa"];
+/**
+ * 016 slots the form asks itself (Poornaa, 17 Dec 2026). Service Agreement: `mobilisation_date`, a calendar
+ * date, required, no default. Vendor: `payment_time_of_essence`, yes/no sent as true/false, default false (No).
+ * Sales has the same yes/no slot, but the server asks it there, so these are per contract.
+ */
+export function asksMobilisationDate(code?: string): boolean {
+  return code === "service_agreement";
+}
+export function asksPaymentTimeOfEssence(code?: string): boolean {
+  return code === "vendor_supplier";
+}
+export function formSlotsFor(code?: string): Set<string> {
+  const slots = new Set(FORM_SLOTS);
+  if (asksMobilisationDate(code)) slots.add("mobilisation_date");
+  if (asksPaymentTimeOfEssence(code)) slots.add("payment_time_of_essence");
+  return slots;
+}
+
+export function timeOfEssenceHelp(code?: string): string | null {
+  return code && TIME_OF_ESSENCE_CODES.includes(code) ? TIME_OF_ESSENCE_HELP : null;
+}
+
 /** A note above the parties for a contract whose version can name only so many. The partnership deed names two. */
 export function partiesNote(code?: string): string | null {
   return code === "partnership_deed"
@@ -207,11 +236,12 @@ export function emptyDraftForm(): DraftForm {
 }
 
 /** True when the five required deal facts are there and in range. Addresses are optional. */
-export function draftFormReady(f: DraftForm, code?: string): boolean {
+export function draftFormReady(f: DraftForm, code?: string, answers: Record<string, string> = {}): boolean {
   const term = Number(f.term_months);
   const listed = usesPartiesList(code);
   if (listed && !partiesListReady(f.list, code)) return false;
   if (!listed && asksNotice(code) && !(noticeReady(f.first) && noticeReady(f.second))) return false;
+  if (asksMobilisationDate(code) && !/^\d{4}-\d{2}-\d{2}$/.test(answers.mobilisation_date ?? "")) return false;
   return (
     (listed || (f.first.name.trim() !== "" && f.second.name.trim() !== "")) &&
     /^\d{4}-\d{2}-\d{2}$/.test(f.effective_date) &&
@@ -237,9 +267,12 @@ export function buildDraftRequest(
   code?: string,
 ): DraftRequest {
   const terms: Record<string, string> = {};
+  const own = formSlotsFor(code);
   for (const [slot, value] of Object.entries(answers)) {
-    if (!FORM_SLOTS.has(slot) && value.trim() !== "") terms[slot] = value.trim();
+    if (!own.has(slot) && value.trim() !== "") terms[slot] = value.trim();
   }
+  if (asksMobilisationDate(code) && answers.mobilisation_date?.trim()) terms.mobilisation_date = answers.mobilisation_date.trim();
+  if (asksPaymentTimeOfEssence(code)) terms.payment_time_of_essence = answers.payment_time_of_essence === "true" ? "true" : "false";
   if (!usesPartiesList(code)) {
     terms.party_a_type = f.first.type;
     terms.party_b_type = f.second.type;
@@ -264,9 +297,10 @@ export function buildDraftRequest(
 }
 
 /** The server's questions minus the ones the form already asks; empty topics are dropped. */
-export function questionsToAsk(groups: readonly DraftQuestionGroup[]): DraftQuestionGroup[] {
+export function questionsToAsk(groups: readonly DraftQuestionGroup[], code?: string): DraftQuestionGroup[] {
+  const own = formSlotsFor(code);
   return groups
-    .map((g) => ({ ...g, questions: g.questions.filter((q) => !FORM_SLOTS.has(q.slot)) }))
+    .map((g) => ({ ...g, questions: g.questions.filter((q) => !own.has(q.slot)) }))
     .filter((g) => g.questions.length > 0);
 }
 

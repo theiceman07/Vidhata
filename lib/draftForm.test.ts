@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { PARTY_ROLES, PARTY_ROLES_BY_CODE, NOTICE_HELP, asksMutual, asksNotice, buildDraftRequest, draftFormReady, emptyDraftForm, isValidEmail, questionsToAsk, usesPartiesList, partiesLimits, emptyPartiesForm, partiesListReady, isValidPartyName, emptyListParty } from "@/lib/draftForm";
+import { asksMobilisationDate, asksPaymentTimeOfEssence, formSlotsFor, PARTY_ROLES, PARTY_ROLES_BY_CODE, NOTICE_HELP, asksMutual, asksNotice, buildDraftRequest, draftFormReady, emptyDraftForm, isValidEmail, questionsToAsk, usesPartiesList, partiesLimits, emptyPartiesForm, partiesListReady, isValidPartyName, emptyListParty } from "@/lib/draftForm";
 import { MARKER_RE, plainNote, segmentDraft } from "@/lib/drafting";
 
 const read = (...p: string[]) => readFileSync(join(process.cwd(), ...p), "utf8");
@@ -228,6 +228,61 @@ describe("notice details (Tejaswi, 17 Dec 2026; backend party-notice-details)", 
     expect(src).toContain("Address for notices");
     expect(src).toContain("Email for notices");
     expect(src).toContain("Contact person for notices (optional)");
+  });
+});
+
+describe("the late delivery help text", () => {
+  it("is shown on SOW, Service, Vendor, SLA, Sales and MSA, word for word, and nowhere else", async () => {
+    const { timeOfEssenceHelp, TIME_OF_ESSENCE_HELP } = await import("@/lib/draftForm");
+    expect(TIME_OF_ESSENCE_HELP).toBe(
+      "If work or goods arrive late and you still wish to proceed, accept them in writing and state at that moment that you reserve your right to claim compensation for the delay. If you do not give notice at acceptance, you lose your right to claim for that delay. Reserving your rights preserves your compensation claim, but it does not preserve a right to reject those goods or avoid the contract for that late delivery. If you want to reject or terminate instead, do not accept — and for goods, reject promptly before a reasonable time passes.",
+    );
+    for (const code of ["sow", "service_agreement", "vendor_supplier", "sla", "sales_agreement", "msa"]) {
+      expect(timeOfEssenceHelp(code), code).toBe(TIME_OF_ESSENCE_HELP);
+    }
+    for (const code of [undefined, "nda", "consultant_freelancer", "dpa", "sha", "employment_contract"]) {
+      expect(timeOfEssenceHelp(code as string | undefined), String(code)).toBeNull();
+    }
+  });
+});
+
+describe("016 slots: mobilisation date and Vendor payment time of the essence (Poornaa, 17 Dec 2026)", () => {
+  it("Service needs a mobilisation date before the preview and sends it", () => {
+    const f = filled();
+    // #88: Service and Vendor also need both parties' notice address and email before the preview.
+    f.first = { ...f.first, noticeAddress: "12 MG Road, Mumbai", noticeEmail: "legal@anaya.example" };
+    f.second = { ...f.second, noticeAddress: "4 Park Street, Pune", noticeEmail: "ravi@example.com" };
+    expect(asksMobilisationDate("service_agreement")).toBe(true);
+    expect(asksMobilisationDate("vendor_supplier")).toBe(false);
+    expect(draftFormReady(f, "service_agreement", {})).toBe(false);
+    expect(draftFormReady(f, "service_agreement", { mobilisation_date: "" })).toBe(false);
+    expect(draftFormReady(f, "service_agreement", { mobilisation_date: "2027-01-15" })).toBe(true);
+    expect(draftFormReady(f, "vendor_supplier", {})).toBe(true);
+    expect(buildDraftRequest(f, "other", { mobilisation_date: "2027-01-15" }, "service_agreement").terms?.mobilisation_date).toBe("2027-01-15");
+  });
+
+  it("Vendor sends payment_time_of_essence as true or false, default false", () => {
+    const f = filled();
+    expect(asksPaymentTimeOfEssence("vendor_supplier")).toBe(true);
+    expect(asksPaymentTimeOfEssence("sales_agreement")).toBe(false);
+    expect(buildDraftRequest(f, "other", {}, "vendor_supplier").terms?.payment_time_of_essence).toBe("false");
+    expect(buildDraftRequest(f, "other", { payment_time_of_essence: "true" }, "vendor_supplier").terms?.payment_time_of_essence).toBe("true");
+    expect(buildDraftRequest(f, "other", {}, "sales_agreement").terms).not.toHaveProperty("payment_time_of_essence");
+  });
+
+  it("words the Vendor question as agreed, Yes/No, default No", () => {
+    const src = read("components/domain/client-draft-live.tsx");
+    expect(src).toContain("Should payment dates also be of the essence?");
+    expect(src).not.toContain("Is time of the essence for payment?");
+    expect(src).toContain('(answers.payment_time_of_essence ?? "false") === v');
+  });
+
+  it("hides the server's question only where the form asks it itself (Sales keeps its own)", () => {
+    const group = (slot: string) => [{ topic: "t", questions: [{ slot, prompt: "p", kind: "yes_no", status: "open" }] }] as never;
+    expect(questionsToAsk(group("payment_time_of_essence"), "vendor_supplier")).toHaveLength(0);
+    expect(questionsToAsk(group("payment_time_of_essence"), "sales_agreement")).toHaveLength(1);
+    expect(questionsToAsk(group("mobilisation_date"), "service_agreement")).toHaveLength(0);
+    expect(formSlotsFor("nda").has("mobilisation_date")).toBe(false);
   });
 });
 
