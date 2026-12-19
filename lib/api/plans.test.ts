@@ -68,6 +68,13 @@ describe("a plan at intake", () => {
     expect(ndaBrief.missing).toContain("plan");
     expect(intakeFromReading(ndaBrief)).toBeNull();
   });
+
+  it("never fills in the company name: a brief never states it, so intake asks for it", async () => {
+    const reading = await settle(readBrief("Vendor agreement with Orchid Packaging in Gujarat, ₹18 lakh, 12 months"));
+    expect(reading.found.clientName).toBeUndefined();
+    expect(reading.missing).toContain("clientName");
+    expect(intakeFromReading(reading)).toBeNull();
+  });
 });
 
 describe("Freemium", () => {

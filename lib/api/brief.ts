@@ -1,6 +1,5 @@
 import type { ContractDocument } from "@/lib/types";
 import { CONTRACT_TYPES, INDIAN_STATES } from "@/lib/mock/intake-options.mock";
-import { MOCK_CLIENT_ORG } from "@/lib/mock/client.mock";
 import type { IntakeInput } from "./documents";
 import { randomDelay } from "./delay";
 import { plansFor } from "@/lib/config/plans";
@@ -24,9 +23,13 @@ export interface BriefReading {
   missing: (keyof IntakeInput)[];
 }
 
-/** What a draft cannot be started without. */
+/**
+ * What a draft cannot be started without. The company name is here because nothing may fill it in
+ * for the client: a brief never states it, so intake always asks for it.
+ */
 export const DRAFT_NEEDS: (keyof IntakeInput)[] = [
   "type",
+  "clientName",
   "counterpartyName",
   "transactionValue",
   "durationMonths",
@@ -114,7 +117,6 @@ export async function readBrief(brief: string): Promise<BriefReading> {
   await randomDelay(150, 300);
   const text = brief.trim();
   const found: Partial<IntakeInput> = {
-    clientName: MOCK_CLIENT_ORG.name,
     keyTerms: text,
   };
 
@@ -155,7 +157,7 @@ export function intakeFromReading(reading: BriefReading): IntakeInput | null {
   return {
     title: f.title ?? "Untitled",
     type: f.type!,
-    clientName: f.clientName ?? MOCK_CLIENT_ORG.name,
+    clientName: f.clientName!,
     counterpartyName: f.counterpartyName!,
     stateOfExecution: f.stateOfExecution!,
     transactionValue: f.transactionValue!,
